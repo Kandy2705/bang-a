@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e936359993364297a7837bcde0c2d25, type: 3}
+  m_Name: UIAssets
+  m_EditorClassIdentifier: Game::Game.Foundation.UI.UIAssetsSO
+  _entries:
+  - Id: 1
+    Prefab: {fileID: 3546650585018459918, guid: 00d17ad765ef24059a9961f1f704f2cb, type: 3}
+    Cached: 1
+  - Id: 2
+    Prefab: {fileID: 2253548828548109287, guid: 6d6bf8c3f4d604031b7b688352a74c1c, type: 3}
+    Cached: 1
+  - Id: 3
+    Prefab: {fileID: 7185754013565466504, guid: 9be58f281a924482badacac8865e9a57, type: 3}
+    Cached: 1
+  - Id: 4
+    Prefab: {fileID: 8813855551571252602, guid: 3186486cef7d74ed6bec398ec88f84a1, type: 3}
+    Cached: 1

@@ -1,0 +1,137 @@
+[
+  {
+    "id": "boy",
+    "name": "Bi",
+    "type": "boy",
+    "c": "#8FD3FF",
+    "h": "#FFE1C6",
+    "pat": "stripes",
+    "hand": "#FFE1C6"
+  },
+  {
+    "id": "bunny",
+    "name": "Thỏ",
+    "type": "bunny",
+    "c": "#FFB3C7",
+    "h": "#FFF6F8",
+    "pat": "dots",
+    "hand": "#FFF6F8"
+  },
+  {
+    "id": "fox",
+    "name": "Cáo",
+    "type": "fox",
+    "c": "#B5F2B0",
+    "h": "#FFB27A",
+    "pat": "stripes",
+    "hand": "#FFB27A"
+  },
+  {
+    "id": "duck",
+    "name": "Vịt",
+    "type": "duck",
+    "c": "#FFD59E",
+    "h": "#FFE873",
+    "pat": "sailor",
+    "hand": "#FFE873"
+  },
+  {
+    "id": "cat",
+    "name": "Mèo",
+    "type": "cat",
+    "c": "#CDB8FF",
+    "h": "#DCD5EE",
+    "pat": "bell",
+    "hand": "#DCD5EE"
+  },
+  {
+    "id": "bear",
+    "name": "Gấu",
+    "type": "bear",
+    "c": "#FFF29E",
+    "h": "#D9A77C",
+    "pat": "scarf",
+    "hand": "#D9A77C"
+  },
+  {
+    "id": "panda",
+    "name": "Gấu Trúc",
+    "type": "panda",
+    "c": "#9EE7E0",
+    "h": "#FFFFFF",
+    "pat": "bow",
+    "hand": "#3A3A48"
+  },
+  {
+    "id": "pig",
+    "name": "Heo",
+    "type": "pig",
+    "c": "#A8C8FF",
+    "h": "#FFC4D0",
+    "pat": "overall",
+    "hand": "#FFC4D0"
+  },
+  {
+    "id": "frog",
+    "name": "Ếch",
+    "type": "frog",
+    "c": "#FFC9A8",
+    "h": "#9BE08F",
+    "pat": "dots",
+    "hand": "#9BE08F"
+  },
+  {
+    "id": "dog",
+    "name": "Cún",
+    "type": "dog",
+    "c": "#FFA8A8",
+    "h": "#F2D3A8",
+    "pat": "scarf",
+    "hand": "#F2D3A8"
+  },
+  {
+    "id": "mouse",
+    "name": "Chuột",
+    "type": "mouse",
+    "c": "#D7F7A0",
+    "h": "#CBD0DC",
+    "pat": "stripes",
+    "hand": "#CBD0DC"
+  },
+  {
+    "id": "penguin",
+    "name": "Cánh Cụt",
+    "type": "penguin",
+    "c": "#FF9FD6",
+    "h": "#4A5677",
+    "pat": "bow",
+    "hand": "#4A5677"
+  },
+  {
+    "id": "monkey",
+    "name": "Khỉ",
+    "type": "monkey",
+    "c": "#FFCF8A",
+    "h": "#B07A55",
+    "pat": "overall",
+    "hand": "#B07A55"
+  },
+  {
+    "id": "tiger",
+    "name": "Hổ",
+    "type": "tiger",
+    "c": "#E2C8FF",
+    "h": "#FFB347",
+    "pat": "bell",
+    "hand": "#FFB347"
+  },
+  {
+    "id": "girl",
+    "name": "Na",
+    "type": "girl",
+    "c": "#FF8FAB",
+    "h": "#FFE1C6",
+    "pat": "sailor",
+    "hand": "#FFE1C6"
+  }
+]

@@ -1,0 +1,662 @@
+[
+ {
+  "path": "Assets/Game/Bundles/UI/Common/Arts/Common/btn_yellow_9slice.png",
+  "border": "L48 R48 T40 B52",
+  "use": "Nút chữ nhật màu yellow, co giãn 9 phần"
+ },
+ {
+  "path": "Assets/Game/Bundles/UI/Common/Arts/Common/btn_purple_9slice.png",
+  "border": "L48 R48 T40 B52",
+  "use": "Nút chữ nhật màu purple, co giãn 9 phần"
+ },
+ {
+  "path": "Assets/Game/Bundles/UI/Common/Arts/Common/btn_red_9slice.png",
+  "border": "L48 R48 T40 B52",
+  "use": "Nút chữ nhật màu red, co giãn 9 phần"
+ },
+ {
+  "path": "Assets/Game/Bundles/UI/Common/Arts/Common/btn_green_9slice.png",
+  "border": "L48 R48 T40 B52",
+  "use": "Nút chữ nhật màu green, co giãn 9 phần"
+ },
+ {
+  "path": "Assets/Game/Bundles/UI/Common/Arts/Common/btn_round_purple.png",
+  "border": "",
+  "use": "Nút tròn tím: cài đặt, trợ giúp, quay lại (đặt icon trắng lên trên)"
+ },
+ {
+  "path": "Assets/Game/Bundles/UI/Common/Arts/Common/btn_round_yellow.png",
+  "border": "",
+  "use": ""
+ },
+ {
+  "path": "Assets/Game/Bundles/UI/Common/Arts/Common/btn_round_dark.png",
+  "border": "",
+  "use": "Nút tròn tối trong game (tạm dừng)"
+ },
+ {
+  "path": "Assets/Game/Bundles/UI/Common/Arts/Common/btn_close.png",
+  "border": "",
+  "use": "Nút đóng (X) góc popup"
+ },
+ {
+  "path": "Assets/Game/Bundles/UI/PlayUI/Arts/Atlas/PlayUI/btn_shout_aa.png",
+  "border": "",
+  "use": "Nút Á to góc dưới phải (đã có chữ)"
+ },
+ {
+  "path": "Assets/Game/Bundles/UI/Common/Arts/Common/cont_panel_cream_9slice.png",
+  "border": "L64 R64 T64 B72",
+  "use": "Panel kem: popup kết quả lượt"
+ },
+ {
+  "path": "Assets/Game/Bundles/UI/Common/Arts/Common/cont_panel_navy_9slice.png",
+  "border": "L60 R60 T60 B68",
+  "use": "Panel tím than: popup tạm dừng"
+ },
+ {
+  "path": "Assets/Game/Bundles/UI/Common/Arts/Common/cont_panel_lavender_9slice.png",
+  "border": "L60 R60 T60 B68",
+  "use": "Panel tím nhạt: khung chọn nhân vật, danh sách người chơi"
+ },
+ {
+  "path": "Assets/Game/Bundles/UI/Common/Arts/Common/cont_pill_dark_9slice.png",
+  "border": "L40 R40 T38 B38",
+  "use": "Thanh tối bo tròn: mã phòng, đồng hồ, 3/8"
+ },
+ {
+  "path": "Assets/Game/Bundles/UI/Common/Arts/Common/cont_tag_dark_9slice.png",
+  "border": "L28 R28 T26 B26",
+  "use": "Nhãn tối nhỏ: \"Chọn nhân vật\""
+ },
+ {
+  "path": "Assets/Game/Bundles/UI/Common/Arts/Common/cont_name_tag_9slice.png",
+  "border": "L22 R22 T20 B20",
+  "use": "Nhãn tên dưới nhân vật (Fox, Meo…)"
+ },
+ {
+  "path": "Assets/Game/Bundles/UI/Common/Arts/Common/cont_avatar_frame.png",
+  "border": "",
+  "use": "Khung tròn sau avatar nhân vật (danh sách, bảng điểm)"
+ },
+ {
+  "path": "Assets/Game/Bundles/UI/Common/Arts/Common/cont_dim.png",
+  "border": "",
+  "use": "Lớp phủ tối sau popup (đặt alpha 0.55)"
+ },
+ {
+  "path": "Assets/Game/Bundles/UI/Common/Arts/Common/ico_gear.png",
+  "border": "",
+  "use": ""
+ },
+ {
+  "path": "Assets/Game/Bundles/UI/Common/Arts/Common/ico_question.png",
+  "border": "",
+  "use": ""
+ },
+ {
+  "path": "Assets/Game/Bundles/UI/Common/Arts/Common/ico_arrow_back.png",
+  "border": "",
+  "use": ""
+ },
+ {
+  "path": "Assets/Game/Bundles/UI/Common/Arts/Common/ico_copy.png",
+  "border": "",
+  "use": ""
+ },
+ {
+  "path": "Assets/Game/Bundles/UI/Common/Arts/Common/ico_players.png",
+  "border": "",
+  "use": ""
+ },
+ {
+  "path": "Assets/Game/Bundles/UI/Common/Arts/Common/ico_lock.png",
+  "border": "",
+  "use": ""
+ },
+ {
+  "path": "Assets/Game/Bundles/UI/Common/Arts/Common/ico_check_badge.png",
+  "border": "",
+  "use": ""
+ },
+ {
+  "path": "Assets/Game/Bundles/UI/Common/Arts/Common/ico_play.png",
+  "border": "",
+  "use": ""
+ },
+ {
+  "path": "Assets/Game/Bundles/UI/Common/Arts/Common/ico_home.png",
+  "border": "",
+  "use": ""
+ },
+ {
+  "path": "Assets/Game/Bundles/UI/Common/Arts/Common/ico_exit.png",
+  "border": "",
+  "use": ""
+ },
+ {
+  "path": "Assets/Game/Bundles/UI/Common/Arts/Common/ico_door_enter.png",
+  "border": "",
+  "use": ""
+ },
+ {
+  "path": "Assets/Game/Bundles/UI/Common/Arts/Common/ico_replay.png",
+  "border": "",
+  "use": ""
+ },
+ {
+  "path": "Assets/Game/Bundles/UI/Common/Arts/Common/ico_pause.png",
+  "border": "",
+  "use": ""
+ },
+ {
+  "path": "Assets/Game/Bundles/UI/Common/Arts/Common/ico_close.png",
+  "border": "",
+  "use": ""
+ },
+ {
+  "path": "Assets/Game/Bundles/UI/Common/Arts/Common/ico_stopwatch.png",
+  "border": "",
+  "use": ""
+ },
+ {
+  "path": "Assets/Game/Bundles/UI/Common/Arts/Common/ico_crown_gold.png",
+  "border": "",
+  "use": ""
+ },
+ {
+  "path": "Assets/Game/Bundles/UI/Common/Arts/Common/ico_sparkle.png",
+  "border": "",
+  "use": ""
+ },
+ {
+  "path": "Assets/Game/Bundles/UI/OnlineUI/Arts/Atlas/OnlineUI/ico_lock_slot.png",
+  "border": "",
+  "use": ""
+ },
+ {
+  "path": "Assets/Game/Bundles/UI/OnlineUI/Arts/Atlas/OnlineUI/cont_slot_9slice.png",
+  "border": "L32 R32 T32 B32",
+  "use": "Ô nhân vật bình thường"
+ },
+ {
+  "path": "Assets/Game/Bundles/UI/OnlineUI/Arts/Atlas/OnlineUI/cont_slot_selected_9slice.png",
+  "border": "L32 R32 T32 B32",
+  "use": "Ô nhân vật đang chọn (viền cam)"
+ },
+ {
+  "path": "Assets/Game/Bundles/UI/OnlineUI/Arts/Atlas/OnlineUI/cont_slot_locked_9slice.png",
+  "border": "L32 R32 T32 B32",
+  "use": "Ô trống/khóa (đặt ico_lock_slot giữa)"
+ },
+ {
+  "path": "Assets/Game/Bundles/UI/OnlineUI/Arts/Atlas/OnlineUI/cont_slot_taken_9slice.png",
+  "border": "L32 R32 T32 B32",
+  "use": "Phủ lên ô nhân vật người khác đã lấy"
+ },
+ {
+  "path": "Assets/Game/Bundles/UI/OnlineUI/Arts/Atlas/OnlineUI/cont_list_row_9slice.png",
+  "border": "L24 R24 T24 B24",
+  "use": "Dòng người chơi trong danh sách phòng"
+ },
+ {
+  "path": "Assets/Game/Bundles/UI/OnlineUI/Arts/Atlas/OnlineUI/cont_input_9slice.png",
+  "border": "L32 R32 T32 B32",
+  "use": "Ô nhập tên / mã phòng"
+ },
+ {
+  "path": "Assets/Game/Bundles/UI/OnlineUI/Arts/Atlas/OnlineUI/logo_bang_a.png",
+  "border": "",
+  "use": "Logo \"Bằng Á\" + súng, màn hình chính"
+ },
+ {
+  "path": "Assets/Game/Bundles/UI/PlayUI/Arts/Atlas/PlayUI/cont_scoreboard_9slice.png",
+  "border": "L32 R32 T32 B32",
+  "use": "Bảng điểm bên trái"
+ },
+ {
+  "path": "Assets/Game/Bundles/UI/PlayUI/Arts/Atlas/PlayUI/cont_score_row_me_9slice.png",
+  "border": "L18 R18 T18 B18",
+  "use": "Tô sáng dòng điểm của người dẫn đầu/bản thân"
+ },
+ {
+  "path": "Assets/Game/Bundles/UI/PlayUI/Arts/Atlas/PlayUI/cont_ribbon_gold.png",
+  "border": "",
+  "use": "Dải ruy băng vàng tiêu đề \"Kết quả lượt này\" (chữ TMP đặt lên, uốn nhẹ)"
+ },
+ {
+  "path": "Assets/Game/Bundles/UI/PlayUI/Arts/Atlas/PlayUI/cont_divider_dashed.png",
+  "border": "",
+  "use": "Vạch ngăn giữa các cột trong popup kết quả"
+ },
+ {
+  "path": "Assets/Game/Bundles/UI/ResultUI/Arts/Atlas/ResultUI/fx_laurel_left.png",
+  "border": "",
+  "use": "Cành nguyệt quế trái cạnh tiêu đề thắng"
+ },
+ {
+  "path": "Assets/Game/Bundles/UI/ResultUI/Arts/Atlas/ResultUI/fx_laurel_right.png",
+  "border": "",
+  "use": "Cành nguyệt quế phải"
+ },
+ {
+  "path": "Assets/Game/Bundles/UI/ResultUI/Arts/Atlas/ResultUI/fx_crown_big.png",
+  "border": "",
+  "use": "Vương miện to trên tiêu đề thắng"
+ },
+ {
+  "path": "Assets/Game/Bundles/UI/ResultUI/Arts/Atlas/ResultUI/cont_subtitle_cream_9slice.png",
+  "border": "L28 R28 T28 B28",
+  "use": "Nhãn kem \"Chạm 15 điểm trước!\""
+ },
+ {
+  "path": "Assets/Game/Bundles/UI/ResultUI/Arts/Atlas/ResultUI/fx_confetti_rect.png",
+  "border": "",
+  "use": "Mảnh pháo giấy (trắng, tô màu khi sinh)"
+ },
+ {
+  "path": "Assets/Game/Bundles/UI/ResultUI/Arts/Atlas/ResultUI/fx_confetti_curl.png",
+  "border": "",
+  "use": "Mảnh pháo giấy xoăn (trắng, tô màu)"
+ },
+ {
+  "path": "Assets/Game/Bundles/UI/ResultUI/Arts/Atlas/ResultUI/fx_confetti_dot.png",
+  "border": "",
+  "use": "Chấm pháo giấy (trắng, tô màu)"
+ },
+ {
+  "path": "Assets/Game/Bundles/UI/ResultUI/Arts/Textures/fx_sunburst.png",
+  "border": "",
+  "use": "Tia sáng xoay chậm sau người thắng"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Gameplay/fx_bang_text.png",
+  "border": "",
+  "use": "Chữ BANG! truyện tranh, bật ra ở người bắn"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Gameplay/fx_aa_green.png",
+  "border": "",
+  "use": "Chữ Á xanh trên đầu khi bấm đúng"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Gameplay/fx_aa_red.png",
+  "border": "",
+  "use": "Chữ Á đỏ trên đầu khi bấm sai"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Gameplay/fx_ring_green.png",
+  "border": "",
+  "use": "Vòng xanh dưới chân (đúng)"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Gameplay/fx_ring_red.png",
+  "border": "",
+  "use": "Vòng đỏ dưới chân (sai)"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Gameplay/fx_ring_gold.png",
+  "border": "",
+  "use": "Vòng vàng dưới chân người đang cầm súng"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Gameplay/fx_ring_seat.png",
+  "border": "",
+  "use": "Vòng ngồi bình thường (tím)"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Gameplay/fx_ring_me.png",
+  "border": "",
+  "use": "Vòng ngồi của chính mình (xanh dương)"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Gameplay/fx_aura_green.png",
+  "border": "",
+  "use": "Hào quang xanh sau nhân vật"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Gameplay/fx_aura_red.png",
+  "border": "",
+  "use": "Hào quang đỏ sau nhân vật"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Gameplay/fx_exclaim.png",
+  "border": "",
+  "use": "Dấu !! vàng (phấn khích, quanh nhân vật)"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Gameplay/fx_sparkle_star.png",
+  "border": "",
+  "use": "Ngôi sao lấp lánh"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Gameplay/gun_blaster.png",
+  "border": "",
+  "use": "Súng đồ chơi rời (nếu muốn gắn riêng)"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Gameplay/fx_motion_lines.png",
+  "border": "",
+  "use": "Vệt chuyển động khi BANG"
+ },
+ {
+  "path": "Assets/Game/Bundles/UI/OnlineUI/Arts/Textures/bg_home.png",
+  "border": "",
+  "use": "Nền màn hình chính (phố trời xanh, mờ nhẹ)"
+ },
+ {
+  "path": "Assets/Game/Bundles/UI/OnlineUI/Arts/Textures/bg_lobby.png",
+  "border": "",
+  "use": "Nền phòng chờ (phòng ấm tím, mờ)"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Textures/bg_play_room.png",
+  "border": "",
+  "use": "Nền trong game: sàn tím nhìn từ trên, thảm tròn"
+ },
+ {
+  "path": "Assets/Game/Bundles/UI/ResultUI/Arts/Textures/bg_win.png",
+  "border": "",
+  "use": "Nền màn hình thắng: nắng vàng + đám đông bóng tím"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Characters/char_boy_sit.png",
+  "border": "",
+  "use": "boy tư thế sit"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Characters/char_boy_gun.png",
+  "border": "",
+  "use": "boy tư thế gun"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Characters/char_boy_shout.png",
+  "border": "",
+  "use": "boy tư thế shout"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Characters/char_boy_avatar.png",
+  "border": "",
+  "use": "boy avatar đầu"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Characters/char_bunny_sit.png",
+  "border": "",
+  "use": "bunny tư thế sit"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Characters/char_bunny_gun.png",
+  "border": "",
+  "use": "bunny tư thế gun"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Characters/char_bunny_shout.png",
+  "border": "",
+  "use": "bunny tư thế shout"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Characters/char_bunny_avatar.png",
+  "border": "",
+  "use": "bunny avatar đầu"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Characters/char_fox_sit.png",
+  "border": "",
+  "use": "fox tư thế sit"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Characters/char_fox_gun.png",
+  "border": "",
+  "use": "fox tư thế gun"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Characters/char_fox_shout.png",
+  "border": "",
+  "use": "fox tư thế shout"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Characters/char_fox_avatar.png",
+  "border": "",
+  "use": "fox avatar đầu"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Characters/char_duck_sit.png",
+  "border": "",
+  "use": "duck tư thế sit"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Characters/char_duck_gun.png",
+  "border": "",
+  "use": "duck tư thế gun"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Characters/char_duck_shout.png",
+  "border": "",
+  "use": "duck tư thế shout"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Characters/char_duck_avatar.png",
+  "border": "",
+  "use": "duck avatar đầu"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Characters/char_cat_sit.png",
+  "border": "",
+  "use": "cat tư thế sit"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Characters/char_cat_gun.png",
+  "border": "",
+  "use": "cat tư thế gun"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Characters/char_cat_shout.png",
+  "border": "",
+  "use": "cat tư thế shout"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Characters/char_cat_avatar.png",
+  "border": "",
+  "use": "cat avatar đầu"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Characters/char_bear_sit.png",
+  "border": "",
+  "use": "bear tư thế sit"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Characters/char_bear_gun.png",
+  "border": "",
+  "use": "bear tư thế gun"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Characters/char_bear_shout.png",
+  "border": "",
+  "use": "bear tư thế shout"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Characters/char_bear_avatar.png",
+  "border": "",
+  "use": "bear avatar đầu"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Characters/char_panda_sit.png",
+  "border": "",
+  "use": "panda tư thế sit"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Characters/char_panda_gun.png",
+  "border": "",
+  "use": "panda tư thế gun"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Characters/char_panda_shout.png",
+  "border": "",
+  "use": "panda tư thế shout"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Characters/char_panda_avatar.png",
+  "border": "",
+  "use": "panda avatar đầu"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Characters/char_pig_sit.png",
+  "border": "",
+  "use": "pig tư thế sit"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Characters/char_pig_gun.png",
+  "border": "",
+  "use": "pig tư thế gun"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Characters/char_pig_shout.png",
+  "border": "",
+  "use": "pig tư thế shout"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Characters/char_pig_avatar.png",
+  "border": "",
+  "use": "pig avatar đầu"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Characters/char_frog_sit.png",
+  "border": "",
+  "use": "frog tư thế sit"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Characters/char_frog_gun.png",
+  "border": "",
+  "use": "frog tư thế gun"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Characters/char_frog_shout.png",
+  "border": "",
+  "use": "frog tư thế shout"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Characters/char_frog_avatar.png",
+  "border": "",
+  "use": "frog avatar đầu"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Characters/char_dog_sit.png",
+  "border": "",
+  "use": "dog tư thế sit"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Characters/char_dog_gun.png",
+  "border": "",
+  "use": "dog tư thế gun"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Characters/char_dog_shout.png",
+  "border": "",
+  "use": "dog tư thế shout"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Characters/char_dog_avatar.png",
+  "border": "",
+  "use": "dog avatar đầu"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Characters/char_mouse_sit.png",
+  "border": "",
+  "use": "mouse tư thế sit"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Characters/char_mouse_gun.png",
+  "border": "",
+  "use": "mouse tư thế gun"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Characters/char_mouse_shout.png",
+  "border": "",
+  "use": "mouse tư thế shout"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Characters/char_mouse_avatar.png",
+  "border": "",
+  "use": "mouse avatar đầu"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Characters/char_penguin_sit.png",
+  "border": "",
+  "use": "penguin tư thế sit"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Characters/char_penguin_gun.png",
+  "border": "",
+  "use": "penguin tư thế gun"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Characters/char_penguin_shout.png",
+  "border": "",
+  "use": "penguin tư thế shout"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Characters/char_penguin_avatar.png",
+  "border": "",
+  "use": "penguin avatar đầu"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Characters/char_monkey_sit.png",
+  "border": "",
+  "use": "monkey tư thế sit"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Characters/char_monkey_gun.png",
+  "border": "",
+  "use": "monkey tư thế gun"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Characters/char_monkey_shout.png",
+  "border": "",
+  "use": "monkey tư thế shout"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Characters/char_monkey_avatar.png",
+  "border": "",
+  "use": "monkey avatar đầu"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Characters/char_tiger_sit.png",
+  "border": "",
+  "use": "tiger tư thế sit"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Characters/char_tiger_gun.png",
+  "border": "",
+  "use": "tiger tư thế gun"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Characters/char_tiger_shout.png",
+  "border": "",
+  "use": "tiger tư thế shout"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Characters/char_tiger_avatar.png",
+  "border": "",
+  "use": "tiger avatar đầu"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Characters/char_girl_sit.png",
+  "border": "",
+  "use": "girl tư thế sit"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Characters/char_girl_gun.png",
+  "border": "",
+  "use": "girl tư thế gun"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Characters/char_girl_shout.png",
+  "border": "",
+  "use": "girl tư thế shout"
+ },
+ {
+  "path": "Assets/Game/Bundles/Gameplay/Arts/Atlas/Characters/char_girl_avatar.png",
+  "border": "",
+  "use": "girl avatar đầu"
+ }
+]

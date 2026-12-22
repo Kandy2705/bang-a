@@ -1,0 +1,97 @@
+// Gói tin giữa Unity và server (JSON qua WebSocket). Dùng chung cho cả hai bên:
+// Unity đọc/ghi bằng JsonUtility, server bằng System.Text.Json (IncludeFields).
+// Mọi gói tin có trường t cho biết loại; các trường khác chỉ dùng khi loại đó cần.
+using System;
+
+namespace Game.Features.Online.Shared
+{
+    public static class NetType
+    {
+        // client → server
+        public const string Create = "create";   // name, character, settings
+        public const string Join = "join";       // code, name, character
+        public const string Pick = "pick";       // character
+        public const string Settings = "settings"; // settings (chỉ chủ phòng)
+        public const string Start = "start";     // (chỉ chủ phòng)
+        public const string Shoot = "shoot";     // target
+        public const string Aa = "aa";
+        public const string Again = "again";     // về phòng chờ sau khi hết ván (chỉ chủ phòng)
+        public const string Leave = "leave";
+        public const string Ping = "ping";
+
+        // server → client
+        public const string Room = "room";       // code, you, host, state, players, settings
+        public const string Error = "error";     // msg
+        public const string Begin = "begin";     // players, settings, shooter: ván bắt đầu
+        public const string Turn = "turn";       // turn, shooter
+        public const string Bang = "bang";       // shooter, target, windowMs
+        public const string Press = "press";     // seat, ms
+        public const string Result = "result";   // turn, scores, winner
+        public const string Pong = "pong";
+    }
+
+    public static class RoomState
+    {
+        public const string Lobby = "lobby", Playing = "playing", Over = "over";
+    }
+
+    [Serializable]
+    public class NetPlayer
+    {
+        public string name = "";
+        public int character;
+        public bool bot;
+        public bool connected = true;
+    }
+
+    [Serializable]
+    public class NetSettings
+    {
+        public int winScore = 15;
+        public bool speedUp;
+        public bool noPenalty;
+        public int level = 1;      // 0 Chậm, 1 Vừa, 2 Nhanh (cho bot)
+        public int fillTo = 4;     // bot lấp chỗ cho đủ số người này khi bắt đầu (3–8)
+    }
+
+    [Serializable]
+    public class NetMsg
+    {
+        public string t = "";
+        public string code = "";
+        public string name = "";
+        public string msg = "";
+        public string state = "";
+        public int character;
+        public int you = -1;
+        public int host = -1;
+        public int seat = -1;
+        public int target = -1;
+        public int shooter = -1;
+        public int ms;
+        public int windowMs;
+        public int turn;
+        public int winner = -1;
+        public int[] scores = new int[0];
+        public NetPlayer[] players = new NetPlayer[0];
+        public NetSettings settings = new NetSettings();
+
+        public NetMsg() { }
+        public NetMsg(string type) { t = type; }
+    }
+
+    public static class NetConst
+    {
+        public const int DefaultPort = 5080;
+        public const int MaxPlayers = 8, MinPlayers = 3;
+        /// <summary>Thời gian màn chọn người bắn đầu (súng nhảy qua các ghế), giống bản bot.</summary>
+        public static int IntroMs(int players, int firstShooter) => (players + firstShooter + 1) * 110 + 1400;
+        /// <summary>Thời gian hiện kết quả lượt và chuyền súng trước khi sang lượt mới.</summary>
+        public const int ResultMs = 4600;
+        /// <summary>Cho phép tiếng Á tới trễ một chút vì đường truyền.</summary>
+        public const int GraceMs = 250;
+        /// <summary>Tên 15 nhân vật, cùng thứ tự với GameplayConfig.Characters (server đặt tên bot theo đây).</summary>
+        public static readonly string[] CharacterNames =
+            { "Bi", "Thỏ", "Cáo", "Vịt", "Mèo", "Gấu", "Gấu Trúc", "Heo", "Ếch", "Cún", "Chuột", "Cánh Cụt", "Khỉ", "Hổ", "Koala" };
+    }
+}

@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bằng Á · Mockup hiệu ứng</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Bangers&display=swap&subset=vietnamese" rel="stylesheet">
+<style>
+:root{
+  --ink:#241d38;
+  --paper:#FFF7EC;
+  --green:#5BE08A;
+  --red:#FF5A6A;
+  --yellow:#FFE14D;
+  --round:"Baloo 2", ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+  --comic:"Bangers", "Baloo 2", Impact, sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--round);
+  padding:20px clamp(12px,3vw,36px) 40px;
+}
+h1{font-size:28px;margin:0;line-height:1.1;font-weight:800}
+.sub{margin:4px 0 16px;opacity:.75;font-weight:600}
+
+/* ---------- control panel ---------- */
+.panel{
+  display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;
+  background:#fff;border:3px solid var(--ink);border-radius:18px;
+  padding:14px;box-shadow:0 5px 0 var(--ink);margin-bottom:18px;
+}
+.group{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.group + .group{padding-left:14px;border-left:2px dashed #d8cfe6}
+button.fx{
+  font:800 15px/1 var(--round);color:var(--ink);
+  background:var(--c,#fff);border:3px solid var(--ink);border-radius:14px;
+  padding:9px 13px 7px;cursor:pointer;box-shadow:0 4px 0 var(--ink);
+  transition:transform .06s, box-shadow .06s;
+}
+button.fx:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+button.fx kbd{
+  font:700 11px var(--round);background:rgba(255,255,255,.7);border:2px solid var(--ink);
+  border-radius:6px;padding:0 4px;margin-left:6px;vertical-align:2px;
+}
+button.big{font-size:17px;padding:11px 16px 9px}
+label.opt{font-weight:700;font-size:14px;display:flex;gap:6px;align-items:center}
+select{font:700 14px var(--round);border:2px solid var(--ink);border-radius:10px;padding:3px 6px;background:#fff;color:var(--ink)}
+.legend{font-size:14px;font-weight:600;opacity:.85;margin:-6px 0 14px}
+.legend b{font-weight:800}
+
+/* ---------- frames ---------- */
+.frames{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap}
+.frame-col{display:flex;flex-direction:column;gap:8px}
+.frame-col.pc{flex:1 1 560px;min-width:0}
+.frame-col.mob{flex:0 0 auto}
+.frame-label{font-weight:800;font-size:15px}
+.frame-label span{font-weight:600;opacity:.6}
+.pc-bezel{
+  border:4px solid var(--ink);border-radius:16px;overflow:hidden;background:var(--ink);
+  box-shadow:0 6px 0 var(--ink);
+}
+.pc-bezel .bar{height:22px;display:flex;gap:6px;align-items:center;padding:0 10px;background:#1b2f66}
+.pc-bezel .bar i{width:10px;height:10px;border-radius:50%;background:#ff8fab;display:block}
+.pc-bezel .bar i:nth-child(2){background:#ffd59e}.pc-bezel .bar i:nth-child(3){background:#b5f2b0}
+.pc-bezel .stage{aspect-ratio:16/9;width:100%}
+.phone{
+  width:300px;border:4px solid var(--ink);border-radius:38px;padding:10px;background:#1b2f66;
+  box-shadow:0 6px 0 var(--ink);
+}
+.phone .stage{aspect-ratio:9/19.5;width:100%;border-radius:28px}
+
+/* ---------- stage (the game screen) ---------- */
+.stage{
+  position:relative;overflow:hidden;user-select:none;
+  background:
+    radial-gradient(circle at 50% 46%, #1d3a80 0%, #12275c 55%, #0a1838 100%);
+  --S:60px;
+}
+.floor{position:absolute;inset:0;width:100%;height:100%}
+.floor .tw{animation:tw 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes tw{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:.95;transform:scale(1.1)}}
+.floor .lampglow{animation:glow 3.2s ease-in-out infinite}
+@keyframes glow{0%,100%{opacity:.75}50%{opacity:1}}
+.layer{position:absolute;inset:0;pointer-events:none}
+.hud{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:3% 3.5%;}
+.room{
+  font:800 calc(var(--S)*.22)/1 var(--round);color:var(--ink);background:#FFF29E;
+  border:3px solid var(--ink);border-radius:999px;padding:.35em .7em .25em;
+}
+.pause{
+  width:calc(var(--S)*.55);height:calc(var(--S)*.55);border-radius:50%;
+  background:#fff;border:3px solid var(--ink);display:grid;place-items:center;
+  font:800 calc(var(--S)*.22)/1 var(--round);color:var(--ink);
+}
+
+/* player */
+.player{position:absolute;width:var(--S);height:var(--S);transform:translate(-50%,-50%)}
+.bob{position:absolute;inset:0;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4%)}}
+.char{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.hand{
+  position:absolute;width:23%;height:23%;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, #fff8 0 18%, transparent 20%), var(--hc);
+  border:3px solid var(--ink);left:38.5%;top:60%;
+}
+.hand.l{transform:translate(-125%,0%)}
+.hand.r{transform:translate(125%,0%)}
+.player.has-gun .hand.r{visibility:hidden}
+.char .m-open,.char .e-yell{display:none}
+.player.yell .char .m-open,.player.yell .char .e-yell{display:inline}
+.player.yell .char .m-norm,.player.yell .char .e-norm{display:none}
+
+.tag{
+  position:absolute;left:50%;top:100%;transform:translate(-50%,10%);
+  display:flex;gap:4px;align-items:center;white-space:nowrap;
+  font:800 calc(var(--S)*.2)/1 var(--round);
+}
+.tag .name{color:#fff;background:rgba(6,14,40,.78);border-radius:999px;padding:.18em .5em .08em}
+.tag .score{
+  background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:999px;
+  min-width:1.7em;text-align:center;padding:.18em .35em .08em;
+}
+.crown{
+  position:absolute;left:50%;top:-24%;width:42%;transform:translateX(-50%);
+}
+
+/* aura */
+.aura{
+  position:absolute;left:50%;top:50%;width:230%;height:230%;
+  transform:translate(-50%,-50%) scale(0);border-radius:50%;opacity:0;
+  --a:var(--green);
+}
+.aura.red{--a:var(--red)}
+.aura::before{
+  content:"";position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(circle, var(--a) 0%, color-mix(in srgb,var(--a) 85%,transparent) 22%, color-mix(in srgb,var(--a) 45%,transparent) 42%, color-mix(in srgb,var(--a) 15%,transparent) 58%, transparent 70%);
+}
+
+/* gun */
+.gun-arm{position:absolute;left:50%;top:50%;width:0;height:0}
+.gun-img{position:absolute;left:calc(var(--S)*.38);top:calc(var(--S)*-.2);width:calc(var(--S)*.75);height:calc(var(--S)*.42)}
+.gun-img svg{width:100%;height:100%;overflow:visible}
+
+/* timer */
+.timer{position:absolute;transform:translate(-50%,-50%) scale(0);opacity:0}
+.timer svg{width:100%;height:100%;overflow:visible;transform:rotate(-90deg)}
+.timer .num{
+  position:absolute;inset:0;display:grid;place-items:center;
+  font:800 calc(var(--T)*.3)/1 var(--round);color:#fff;text-shadow:0 3px 0 var(--ink);
+}
+.timer .lbl{
+  position:absolute;left:50%;top:100%;transform:translate(-50%,6%);
+  font:800 calc(var(--T)*.16)/1 var(--round);color:#fff;opacity:.85;white-space:nowrap;
+}
+
+/* fx */
+.fxtext{
+  position:absolute;left:0;top:0;white-space:nowrap;
+  font-family:var(--round);font-weight:800;
+  -webkit-text-stroke:calc(var(--S)*.07) var(--ink);paint-order:stroke fill;
+}
+.aa{font-size:calc(var(--S)*.75);color:var(--yellow);line-height:1}
+.aa svg{position:absolute;left:50%;top:50%;width:190%;height:190%;transform:translate(-50%,-50%);overflow:visible}
+.plus{font-size:calc(var(--S)*.55);color:var(--green)}
+.minus{font-size:calc(var(--S)*.55);color:var(--red)}
+.late{font-size:calc(var(--S)*.28);color:#fff}
+.bang{position:absolute;left:0;top:0;width:calc(var(--S)*2.6);height:calc(var(--S)*1.9)}
+.bang svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.bang .word{
+  position:absolute;inset:0;display:grid;place-items:center;
+  font:400 calc(var(--S)*.72)/1 var(--comic);letter-spacing:.02em;color:#FF4757;
+  -webkit-text-stroke:calc(var(--S)*.06) var(--ink);paint-order:stroke fill;
+  text-shadow:calc(var(--S)*.05) calc(var(--S)*.05) 0 var(--ink);
+  transform:rotate(-8deg);padding-top:.08em;
+}
+.streak{
+  position:absolute;height:calc(var(--S)*.09);border-radius:99px;transform-origin:0 50%;
+  background:repeating-linear-gradient(90deg,#fff 0 12px,transparent 12px 20px);
+}
+.pop{position:absolute;width:calc(var(--S)*.8);height:calc(var(--S)*.8)}
+.toast{
+  position:absolute;left:50%;top:16%;transform:translate(-50%,-50%) scale(0);
+  background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:16px;
+  box-shadow:0 4px 0 var(--ink);padding:.5em .9em .35em;text-align:center;
+  font:800 calc(var(--S)*.24)/1.25 var(--round);max-width:86%;
+}
+.toast .r{color:#e23b4c}.toast .g{color:#1fa35a}
+
+/* input hints */
+.a-btn{
+  position:absolute;right:6%;bottom:4.5%;width:calc(var(--S)*1.25);height:calc(var(--S)*1.25);
+  border-radius:50%;background:#FF8FAB;border:4px solid var(--ink);box-shadow:0 6px 0 var(--ink);
+  display:grid;place-items:center;font:800 calc(var(--S)*.62)/1 var(--round);color:#fff;
+  -webkit-text-stroke:calc(var(--S)*.05) var(--ink);paint-order:stroke fill;padding-top:.12em;
+  pointer-events:auto;cursor:pointer;
+}
+.keyhint{
+  position:absolute;right:3%;bottom:5%;display:flex;gap:8px;align-items:center;
+  font:800 calc(var(--S)*.22)/1 var(--round);color:#fff;
+}
+.keycap{
+  background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:10px;
+  box-shadow:0 5px 0 var(--ink);padding:.45em 1.6em .3em;
+}
+</style>
+</head>
+<body>
+
+<h1>Bằng Á · Mockup hiệu ứng</h1>
+<p class="sub">BANG!, chữ Á, hào quang xanh/đỏ, +1/−1 và đồng hồ phản ứng. Cùng một cảnh trên khung ngang PC và khung dọc mobile.</p>
+
+<div class="panel">
+  <div class="group">
+    <button class="fx big" data-act="turn" style="--c:#FFE14D">▶ Chạy cả lượt <kbd>Enter</kbd></button>
+    <button class="fx" data-act="reset" style="--c:#fff">↺ Đặt lại</button>
+  </div>
+  <div class="group">
+    <button class="fx" data-act="bang" style="--c:#FFB3C7">BANG! <kbd>B</kbd></button>
+    <button class="fx" data-act="aaOk" style="--c:#B5F2B0">Á đúng <kbd>Space</kbd></button>
+    <button class="fx" data-act="aaBad" style="--c:#FFC2C2">Á sai (người bị bắn)</button>
+    <button class="fx" data-act="late" style="--c:#FFD59E">Không kịp</button>
+  </div>
+  <div class="group">
+    <button class="fx" data-act="auraG" style="--c:#B5F2B0">Hào quang xanh</button>
+    <button class="fx" data-act="auraR" style="--c:#FFC2C2">Hào quang đỏ</button>
+    <button class="fx" data-act="plus" style="--c:#B5F2B0">+1</button>
+    <button class="fx" data-act="minus" style="--c:#FFC2C2">−1</button>
+    <button class="fx" data-act="timer" style="--c:#A8DDFF">Đồng hồ <kbd>T</kbd></button>
+  </div>
+  <div class="group">
+    <label class="opt">Tốc độ
+      <select id="speed"><option value="1">1×</option><option value="0.5">0,5×</option><option value="0.25">0,25×</option></select>
+    </label>
+    <label class="opt">Thời gian Á
+      <select id="dur"><option value="2000">2,0 giây (0–4 điểm)</option><option value="1500">1,5 giây (5–9)</option><option value="1000">1,0 giây (10–14)</option></select>
+    </label>
+    <label class="opt"><input type="checkbox" id="snd" checked> Âm thanh tạm</label>
+  </div>
+</div>
+<p class="legend">Trong cảnh: <b>Mèo</b> cầm súng (người bắn) · <b>Thỏ</b> bị bắn · <b>Bạn</b> và <b>Cáo</b> ngồi cạnh Thỏ nên phải kêu Á. Cả lượt: Bạn kêu kịp, Thỏ lỡ kêu, Cáo không kịp → Mèo +2, súng chuyển sang Thỏ.</p>
+
+<div class="frames">
+  <div class="frame-col pc">
+    <div class="frame-label">PC <span>· ngang 16:9</span></div>
+    <div class="pc-bezel"><div class="bar"><i></i><i></i><i></i></div><div class="stage" id="stagePC"></div></div>
+  </div>
+  <div class="frame-col mob">
+    <div class="frame-label">Mobile <span>· dọc 9:19,5</span></div>
+    <div class="phone"><div class="stage" id="stageMob"></div></div>
+  </div>
+</div>
+
+<script>
+(() => {
+const INK = '#241d38';
+const PLAYERS = [
+  {name:'Bạn', type:'human', c:'#8FD3FF', h:'#FFE1C6', pat:'stripes'},
+  {name:'Thỏ', type:'bunny', c:'#FFB3C7', h:'#FFF6F8', pat:'dots'},
+  {name:'Cáo', type:'fox',   c:'#B5F2B0', h:'#FFB27A', pat:'stripes'},
+  {name:'Vịt', type:'duck',  c:'#FFD59E', h:'#FFE873', pat:'sailor'},
+  {name:'Mèo', type:'cat',   c:'#CDB8FF', h:'#DCD5EE', pat:'bell'},
+  {name:'Gấu', type:'bear',  c:'#FFF29E', h:'#D9A77C', pat:'scarf'},
+];
+const START_SCORES = [3,2,4,1,6,5];
+const HOST = 0, SHOOTER = 4, TARGET = 1, NB_OK = 0, NB_LATE = 2;
+
+let speed = 1;
+const T = ms => ms / speed;
+let gen = 0;
+const sleep = ms => new Promise(r => setTimeout(r, T(ms)));
+let scores = START_SCORES.slice();
+
+/* ---------- drawing helpers ---------- */
+function shade(hex, f){
+  const n = parseInt(hex.slice(1),16);
+  let r=n>>16, g=(n>>8)&255, b=n&255;
+  r=Math.round(r*f); g=Math.round(g*f); b=Math.round(b*f);
+  return `rgb(${r},${g},${b})`;
+}
+function tint(hex, f){ // f>0 lighten toward white
+  const n = parseInt(hex.slice(1),16);
+  const ch = v => Math.round(v + (255-v)*f);
+  return `rgb(${ch(n>>16)},${ch((n>>8)&255)},${ch(n&255)})`;
+}
+function charSVG(p, uid){
+  const s = `stroke="${INK}" stroke-width="5" stroke-linejoin="round"`;
+  const s3 = `stroke="${INK}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"`;
+  const H = p.h, Hd = shade(p.h,.8), C = p.c, Cd = shade(p.c,.82);
+  const hg = `hg${uid}`, bg = `bg${uid}`, cp = `cp${uid}`;
+  let back = '', face = '', top = '', muzzle = '', shirtDeco = '';
+  // ---------- species ----------
+  switch(p.type){
+    case 'human':
+      back = `<path d="M-33 -6 C-40 -30 -30 -46 -6 -48 C20 -50 38 -34 33 -6 Z" fill="#6B4234" ${s}/>`;
+      top = `<path d="M-34 -10 C-36 -38 -14 -48 4 -46 C24 -44 38 -30 34 -10 C30 -20 22 -24 14 -20 C10 -28 0 -30 -6 -22 C-14 -28 -26 -24 -34 -10Z" fill="#7A4C3B" ${s}/>
+             <path d="M-20 -36 C-14 -42 -4 -44 4 -42" fill="none" stroke="#A26B55" stroke-width="4" stroke-linecap="round"/>
+             <path d="M4 -46 C0 -60 16 -62 13 -52" fill="none" ${s3}/>`;
+      break;
+    case 'bunny':
+      back = `<g transform="rotate(-14 -14 -40)"><ellipse cx="-14" cy="-58" rx="11" ry="27" fill="${H}" ${s}/><ellipse cx="-14" cy="-58" rx="5" ry="18" fill="#FFB3C7"/></g>
+              <g transform="rotate(10 14 -40)"><ellipse cx="14" cy="-58" rx="11" ry="27" fill="${H}" ${s}/><ellipse cx="14" cy="-58" rx="5" ry="18" fill="#FFB3C7"/></g>`;
+      top = `<g transform="translate(-20 -36) rotate(-20)"><path d="M0 0 L-12 -8 L-12 8Z M0 0 L12 -8 L12 8Z" fill="#FFE14D" ${s3}/><circle r="4" fill="#FFB800" ${s3}/></g>`;
+      muzzle = `<path d="M-3 4 L3 4 L0 7.5Z" fill="#FF8FAB" ${s3}/>`;
+      break;
+    case 'fox':
+      back = `<polygon points="-34,-18 -40,-62 -6,-40" fill="${H}" ${s}/><polygon points="34,-18 40,-62 6,-40" fill="${H}" ${s}/>
+              <polygon points="-31,-28 -36,-54 -16,-40" fill="#FFF1E0"/><polygon points="31,-28 36,-54 16,-40" fill="#FFF1E0"/>
+              <polygon points="-39,-52 -40,-62 -32,-56" fill="#5B3A2E"/><polygon points="39,-52 40,-62 32,-56" fill="#5B3A2E"/>`;
+      face = `<path d="M-32 0 Q-18 -2 -8 8 Q0 4 8 8 Q18 -2 32 0 Q28 22 0 26 Q-28 22 -32 0Z" fill="#FFF6EC"/>`;
+      top = `<path d="M-6 -40 L0 -32 L6 -40" fill="none" stroke="${Hd}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
+      muzzle = `<ellipse cx="0" cy="4" rx="4.5" ry="3.2" fill="${INK}"/>`;
+      break;
+    case 'duck':
+      back = '';
+      top = `<path d="M-2 -40 C-8 -56 6 -60 4 -50 C10 -58 18 -50 8 -42" fill="${H}" ${s}/>`;
+      break;
+    case 'cat':
+      back = `<polygon points="-34,-16 -38,-58 -6,-38" fill="${H}" ${s}/><polygon points="34,-16 38,-58 6,-38" fill="${H}" ${s}/>
+              <polygon points="-30,-24 -33,-48 -14,-36" fill="#FFB3C7"/><polygon points="30,-24 33,-48 14,-36" fill="#FFB3C7"/>`;
+      top = `<g stroke="${Hd}" stroke-width="4" stroke-linecap="round"><line x1="0" y1="-40" x2="0" y2="-30"/><line x1="-8" y1="-39" x2="-6" y2="-31"/><line x1="8" y1="-39" x2="6" y2="-31"/></g>
+             <g stroke="${INK}" stroke-width="2.2" stroke-linecap="round" opacity=".8"><line x1="-20" y1="6" x2="-36" y2="3"/><line x1="-20" y1="10" x2="-36" y2="12"/><line x1="20" y1="6" x2="36" y2="3"/><line x1="20" y1="10" x2="36" y2="12"/></g>`;
+      muzzle = `<path d="M-3.5 3 L3.5 3 L0 6.5Z" fill="#FF8FAB" ${s3}/>`;
+      break;
+    case 'bear':
+      back = `<circle cx="-27" cy="-34" r="13" fill="${H}" ${s}/><circle cx="27" cy="-34" r="13" fill="${H}" ${s}/>
+              <circle cx="-27" cy="-34" r="6" fill="#F3D3B5"/><circle cx="27" cy="-34" r="6" fill="#F3D3B5"/>`;
+      face = `<ellipse cx="0" cy="9" rx="15" ry="11" fill="#F6DCC2" ${s3}/>`;
+      muzzle = `<ellipse cx="0" cy="4" rx="5" ry="3.5" fill="${INK}"/>`;
+      top = `<path d="M12 -38 q6 -10 14 -6 q-4 8 -14 6z" fill="#7ED6A0" ${s3}/>`;
+      break;
+  }
+  const isDuck = p.type === 'duck', isCat = p.type === 'cat';
+  // ---------- shirt ----------
+  if(p.pat === 'stripes') shirtDeco = `<g clip-path="url(#${cp})" stroke="#fff" stroke-width="4" opacity=".75"><line x1="-40" y1="26" x2="40" y2="26"/><line x1="-40" y1="36" x2="40" y2="36"/><line x1="-40" y1="46" x2="40" y2="46"/></g>`;
+  if(p.pat === 'dots') shirtDeco = `<g clip-path="url(#${cp})" fill="#fff" opacity=".85">${[[-18,30],[0,40],[18,30],[-10,48],[12,48],[-24,42],[24,42]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3"/>`).join('')}</g>`;
+  if(p.pat === 'sailor') shirtDeco = `<path d="M-22 14 L0 34 L22 14 L18 30 L0 44 L-18 30Z" fill="#fff" ${s3}/><path d="M-5 34 L0 46 L5 34Z" fill="#FF5A6A" ${s3}/>`;
+  if(p.pat === 'bell') shirtDeco = `<path d="M-22 20 Q0 30 22 20" fill="none" stroke="#FF5A6A" stroke-width="6" stroke-linecap="round"/><circle cx="0" cy="30" r="6" fill="#FFD23F" ${s3}/><line x1="0" y1="31" x2="0" y2="35" stroke="${INK}" stroke-width="2"/>`;
+  if(p.pat === 'scarf') shirtDeco = `<path d="M-26 18 Q0 32 26 18 L24 26 Q0 40 -24 26Z" fill="#FF8FA3" ${s3}/><path d="M12 28 L18 46 L8 44Z" fill="#FF8FA3" ${s3}/>`;
+  const mouthN = isDuck
+    ? `<ellipse cx="0" cy="9" rx="14" ry="7" fill="#FF9F43" ${s3}/><circle cx="-4" cy="7" r="1.4" fill="${INK}"/><circle cx="4" cy="7" r="1.4" fill="${INK}"/>`
+    : isCat ? `<path d="M-7 8 Q-3.5 13 0 8 Q3.5 13 7 8" fill="none" ${s3}/>`
+    : `<path d="M-6 9 Q0 15 6 9" fill="none" ${s3}/>`;
+  const mouthO = isDuck
+    ? `<ellipse cx="0" cy="13" rx="10" ry="9" fill="#5a1f2e" ${s3}/><ellipse cx="0" cy="4" rx="14" ry="5.5" fill="#FF9F43" ${s3}/><ellipse cx="0" cy="23" rx="11" ry="4" fill="#FF9F43" ${s3}/>`
+    : `<path d="M-9 8 Q0 4 9 8 Q10 24 0 25 Q-10 24 -9 8Z" fill="#5a1f2e" ${s3}/><ellipse cx="0" cy="20" rx="5" ry="3.5" fill="#FF6B81"/>`;
+  return `<svg class="char" viewBox="-60 -60 120 120">
+    <defs>
+      <radialGradient id="${hg}" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="${tint(H,.45)}"/><stop offset=".55" stop-color="${H}"/><stop offset="1" stop-color="${shade(H,.86)}"/></radialGradient>
+      <radialGradient id="${bg}" cx="40%" cy="20%" r="80%"><stop offset="0" stop-color="${tint(C,.35)}"/><stop offset=".6" stop-color="${C}"/><stop offset="1" stop-color="${Cd}"/></radialGradient>
+      <clipPath id="${cp}"><ellipse cx="0" cy="34" rx="29" ry="19"/></clipPath>
+    </defs>
+    <ellipse cx="0" cy="52" rx="34" ry="8" fill="rgba(0,6,24,.45)"/>
+    <ellipse cx="0" cy="34" rx="31" ry="20" fill="url(#${bg})" ${s}/>
+    ${shirtDeco}
+    <g transform="translate(0 -6)">
+      ${back}
+      <circle r="35" fill="url(#${hg})" ${s}/>
+      ${face}
+      <path d="M-24 -18 A28 28 0 0 1 -8 -29" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".6"/>
+      ${top}
+      <g class="e-norm">
+        <path d="M-17 -16 Q-12 -19 -7 -16" fill="none" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M17 -16 Q12 -19 7 -16" fill="none" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/>
+        <ellipse cx="-12" cy="-5" rx="6" ry="7.5" fill="${INK}"/><ellipse cx="12" cy="-5" rx="6" ry="7.5" fill="${INK}"/>
+        <circle cx="-9.8" cy="-8" r="2.7" fill="#fff"/><circle cx="14.2" cy="-8" r="2.7" fill="#fff"/>
+        <circle cx="-13.5" cy="-2" r="1.2" fill="#fff"/><circle cx="10.5" cy="-2" r="1.2" fill="#fff"/>
+      </g>
+      <g class="e-yell" fill="none" stroke="${INK}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M-19 -11 L-9 -5 L-19 1"/><path d="M19 -11 L9 -5 L19 1"/>
+        <path d="M-18 -19 L-8 -16" stroke-width="3"/><path d="M18 -19 L8 -16" stroke-width="3"/>
+        <path d="M27 -26 q4 6 0 9 q-4 -3 0 -9z" fill="#9EE7FF" stroke-width="2.5"/>
+      </g>
+      <ellipse cx="-22" cy="5" rx="6.5" ry="4" fill="#FF8FAB" opacity=".7"/><ellipse cx="22" cy="5" rx="6.5" ry="4" fill="#FF8FAB" opacity=".7"/>
+      ${muzzle}
+      <g class="m-norm">${mouthN}</g><g class="m-open">${mouthO}</g>
+    </g>
+  </svg>`;
+}
+function floorSVG(W, H, cx, cy, rx, ry, S, mode){
+  const k = S/60;
+  let rnd = 7; const R = () => (rnd = (rnd*9301 + 49297) % 233280) / 233280;
+  // carpet scallops
+  const ex = rx + S*.5, ey = ry + S*.72, n = Math.round((ex+ey)*Math.PI/(S*.34));
+  let scal = '';
+  for(let i=0;i<n;i++){ const a = i/n*Math.PI*2; scal += `<circle cx="${(cx+Math.cos(a)*ex).toFixed(1)}" cy="${(cy+Math.sin(a)*ey).toFixed(1)}" r="${(S*.2).toFixed(1)}" fill="#FFC2D6" stroke="${INK}" stroke-width="${3*k}"/>`; }
+  let dots = '';
+  for(let i=0;i<n;i++){ const a = (i+.5)/n*Math.PI*2; dots += `<circle cx="${(cx+Math.cos(a)*(ex-S*.28)).toFixed(1)}" cy="${(cy+Math.sin(a)*(ey-S*.28)).toFixed(1)}" r="${(S*.045).toFixed(1)}" fill="#FFE7A0"/>`; }
+  // twinkles
+  let stars = '';
+  for(let i=0;i<26;i++){
+    const x = R()*W, y = R()*H, r = (2+R()*3)*k;
+    const inCarpet = ((x-cx)/(ex+S*.3))**2 + ((y-cy)/(ey+S*.3))**2 < 1;
+    if(inCarpet) continue;
+    stars += `<path class="tw" style="animation-delay:${(-R()*2.6).toFixed(2)}s" d="M${x} ${y-r*2} Q${x} ${y} ${x+r*2} ${y} Q${x} ${y} ${x} ${y+r*2} Q${x} ${y} ${x-r*2} ${y} Q${x} ${y} ${x} ${y-r*2}Z" fill="#CFE3FF"/>`;
+  }
+  const plant = (x,y,sz) => {
+    const z = sz*S;
+    const leaves = [0,72,144,216,288].map(a => `<g transform="rotate(${a} ${x} ${y})"><ellipse cx="${x}" cy="${y-z*.42}" rx="${z*.17}" ry="${z*.34}" fill="#7ED6A0" stroke="${INK}" stroke-width="${3*k}"/><line x1="${x}" y1="${y-z*.18}" x2="${x}" y2="${y-z*.66}" stroke="#4FAE78" stroke-width="${2*k}" stroke-linecap="round"/></g>`).join('');
+    return `<ellipse cx="${x}" cy="${y+z*.5}" rx="${z*.5}" ry="${z*.14}" fill="rgba(0,6,24,.45)"/>
+      <circle cx="${x}" cy="${y}" r="${z*.42}" fill="#F2A07B" stroke="${INK}" stroke-width="${3.5*k}"/>
+      <circle cx="${x}" cy="${y}" r="${z*.3}" fill="#6B4A3A"/>${leaves}
+      <circle cx="${x}" cy="${y}" r="${z*.12}" fill="#A6EBC0" stroke="${INK}" stroke-width="${2.5*k}"/>`;
+  };
+  const lamp = (x,y,sz) => {
+    const z = sz*S;
+    return `<circle class="lampglow" cx="${x}" cy="${y}" r="${z*1.6}" fill="url(#lg${mode})"/>
+      <circle cx="${x}" cy="${y}" r="${z*.45}" fill="#FFF3B0" stroke="${INK}" stroke-width="${3.5*k}"/>
+      <circle cx="${x}" cy="${y}" r="${z*.22}" fill="#FFE14D" stroke="${INK}" stroke-width="${2.5*k}"/>`;
+  };
+  const cushion = (x,y,sz,c,rot) => {
+    const z = sz*S;
+    return `<g transform="rotate(${rot} ${x} ${y})"><rect x="${x-z/2+z*.06}" y="${y-z/2+z*.1}" width="${z}" height="${z}" rx="${z*.3}" fill="rgba(0,6,24,.45)"/>
+      <rect x="${x-z/2}" y="${y-z/2}" width="${z}" height="${z}" rx="${z*.3}" fill="${c}" stroke="${INK}" stroke-width="${3.5*k}"/>
+      <rect x="${x-z*.32}" y="${y-z*.32}" width="${z*.64}" height="${z*.64}" rx="${z*.2}" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="${2.5*k}" stroke-dasharray="${4*k} ${4*k}"/>
+      <circle cx="${x}" cy="${y}" r="${z*.07}" fill="${INK}"/></g>`;
+  };
+  const props = mode === 'pc'
+    ? lamp(W*.92, H*.33, .9) + cushion(W*.09, H*.45, .9, '#FFB3C7', -12) + plant(W*.08, H*.8, 1.1) + cushion(W*.9, H*.6, .8, '#B5F2B0', 10) + plant(W*.07, H*.17, .55)
+    : lamp(W*.86, H*.15, .7) + cushion(W*.14, H*.15, .7, '#FFB3C7', -12) + plant(W*.15, H*.88, .9);
+  return `<defs>
+      <pattern id="tile${mode}" width="${64*k}" height="${64*k}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <rect width="${64*k}" height="${64*k}" fill="#14295f"/><rect width="${32*k}" height="${32*k}" fill="#172e69"/><rect x="${32*k}" y="${32*k}" width="${32*k}" height="${32*k}" fill="#172e69"/>
+      </pattern>
+      <radialGradient id="vg${mode}" cx="50%" cy="48%" r="70%"><stop offset=".55" stop-color="#050c24" stop-opacity="0"/><stop offset="1" stop-color="#050c24" stop-opacity=".65"/></radialGradient>
+      <radialGradient id="cg${mode}" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#3a6ad0"/><stop offset="1" stop-color="#26489f"/></radialGradient>
+      <radialGradient id="lg${mode}"><stop offset="0" stop-color="#FFE9A8" stop-opacity=".55"/><stop offset="1" stop-color="#FFE9A8" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="${W}" height="${H}" fill="url(#tile${mode})"/>
+    <ellipse cx="${cx}" cy="${cy+S*.14}" rx="${ex+S*.2}" ry="${ey+S*.2}" fill="rgba(0,6,24,.45)"/>
+    ${scal}
+    <ellipse cx="${cx}" cy="${cy}" rx="${ex}" ry="${ey}" fill="url(#cg${mode})"/>
+    ${dots}
+    <ellipse cx="${cx}" cy="${cy}" rx="${ex-S*.5}" ry="${ey-S*.5}" fill="none" stroke="#8FB8FF" stroke-width="${4*k}" stroke-dasharray="${10*k} ${8*k}" opacity=".7"/>
+    <ellipse cx="${cx}" cy="${cy}" rx="${Math.min(rx,ry)*.62}" ry="${Math.min(rx,ry)*.62}" fill="#2f5bbd" stroke="#FFE7A0" stroke-width="${3*k}" stroke-dasharray="${3*k} ${7*k}" stroke-linecap="round"/>
+    <ellipse cx="${cx}" cy="${cy}" rx="${Math.min(rx,ry)*.5}" ry="${Math.min(rx,ry)*.5}" fill="none" stroke="#8FB8FF" stroke-width="${2*k}" stroke-opacity=".5"/>
+    ${stars}
+    ${props}
+    <rect width="${W}" height="${H}" fill="url(#vg${mode})"/>`;
+}
+const CROWN = `<svg class="crown" viewBox="0 0 40 28"><path d="M4 24 L2 6 L12 14 L20 2 L28 14 L38 6 L36 24Z" fill="#FFD23F" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/></svg>`;
+const GUN = c => `<svg viewBox="0 0 60 34">
+  <rect x="14" y="16" width="12" height="16" rx="4" fill="#FF9F43" stroke="${INK}" stroke-width="3"/>
+  <rect x="4" y="4" width="44" height="16" rx="7" fill="#7FD6FF" stroke="${INK}" stroke-width="3"/>
+  <rect x="44" y="6" width="12" height="12" rx="3" fill="#FF5A6A" stroke="${INK}" stroke-width="3"/>
+  <circle cx="20" cy="26" r="9" fill="${c}" stroke="${INK}" stroke-width="3"/>
+  <circle cx="12" cy="10" r="2.5" fill="#fff"/></svg>`;
+function starPath(n, r1, r2, jitter, ry=0.72){
+  let d = '';
+  for(let i=0;i<n*2;i++){
+    const a = Math.PI*i/n - Math.PI/2;
+    const r = (i%2 ? r2 : r1) * (1 + (jitter ? (Math.sin(i*7.3)*jitter) : 0));
+    d += (i?'L':'M') + (Math.cos(a)*r).toFixed(1) + ' ' + (Math.sin(a)*r*ry).toFixed(1);
+  }
+  return d + 'Z';
+}
+const BANG_SVG = `<svg viewBox="-100 -75 200 150">
+  <g stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".9">
+    ${Array.from({length:10},(_,i)=>{const a=i/10*Math.PI*2+0.3;return `<line x1="${(Math.cos(a)*92).toFixed(1)}" y1="${(Math.sin(a)*68).toFixed(1)}" x2="${(Math.cos(a)*112).toFixed(1)}" y2="${(Math.sin(a)*82).toFixed(1)}"/>`}).join('')}
+  </g>
+  <path d="${starPath(14, 92, 62, .12)}" fill="#FF4757" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>
+  <path d="${starPath(14, 76, 52, .1)}" fill="#FFE14D" stroke="${INK}" stroke-width="4" stroke-linejoin="round" transform="rotate(6)"/>
+</svg>`;
+const POP_SVG = `<svg viewBox="-50 -50 100 100" width="100%" height="100%"><path d="${starPath(8,48,20,0,1)}" fill="#fff" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/></svg>`;
+const SHOUT_SVG = `<svg viewBox="-50 -50 100 100"><g stroke="${INK}" stroke-width="5" stroke-linecap="round">
+  <line x1="-44" y1="-14" x2="-34" y2="-10"/><line x1="-46" y1="4" x2="-35" y2="4"/><line x1="-42" y1="20" x2="-33" y2="15"/>
+  <line x1="44" y1="-14" x2="34" y2="-10"/><line x1="46" y1="4" x2="35" y2="4"/><line x1="42" y1="20" x2="33" y2="15"/></g></svg>`;
+
+/* ---------- a game screen ---------- */
+class Stage{
+  constructor(root, mode){
+    this.root = root; this.mode = mode; this.gunAt = SHOOTER; this.gunAngle = 0;
+    root.innerHTML = `
+      <svg class="floor"></svg>
+      <div class="layer players"></div>
+      <div class="timer"><svg viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="42" fill="rgba(6,14,40,.6)" stroke="rgba(255,255,255,.14)" stroke-width="11"/>
+          <circle class="prog" cx="50" cy="50" r="42" fill="none" stroke="${'#5BE08A'}" stroke-width="11" stroke-linecap="round"/>
+        </svg><div class="num">2,0</div><div class="lbl">Bấm Á!</div></div>
+      <div class="layer fx"></div>
+      <div class="hud"><div class="room">Phòng A7K2</div><div class="pause">II</div></div>
+      ${mode==='mob'
+        ? `<div class="a-btn">Á</div>`
+        : `<div class="keyhint">Á <span class="keycap">Space</span></div>`}
+      <div class="toast"></div>`;
+    this.$ = s => root.querySelector(s);
+    this.fx = this.$('.fx');
+    this.prog = this.$('.prog');
+    this.C = 2*Math.PI*42;
+    this.prog.style.strokeDasharray = this.C;
+    this.players = PLAYERS.map((p,i) => {
+      const el = document.createElement('div');
+      el.className = 'player';
+      el.style.setProperty('--c', p.c); el.style.setProperty('--hc', p.h);
+      el.innerHTML = `<div class="aura"></div><div class="bob" style="animation-delay:${-i*0.37}s">
+          <div class="hand l"></div><div class="hand r"></div>${charSVG(p, mode+i)}${i===HOST?CROWN:''}
+        </div><div class="tag"><span class="name">${p.name}</span><span class="score">${scores[i]}</span></div>`;
+      this.$('.players').appendChild(el);
+      return el;
+    });
+    const ab = this.$('.a-btn'); if(ab) ab.addEventListener('pointerdown', () => game.act('aaOk'));
+    new ResizeObserver(() => this.layout()).observe(root);
+    this.layout();
+    this.giveGun(SHOOTER, false);
+  }
+  layout(){
+    const W = this.root.clientWidth, H = this.root.clientHeight;
+    if(!W || !H) return;
+    this.W = W; this.H = H;
+    let S, cx, cy, rx, ry, TS;
+    if(this.mode === 'pc'){ S = H*.16; cx = W/2; cy = H*.5; rx = Math.min(W*.3, H*.62); ry = H*.29; TS = H*.22; }
+    else { S = W*.2; cx = W/2; cy = H*.48; rx = W*.33; ry = Math.min(H*.25, W*.62); TS = W*.27; }
+    this.S = S; this.cx = cx; this.cy = cy;
+    this.root.style.setProperty('--S', S+'px');
+    this.root.style.setProperty('--T', TS+'px');
+    const fl = this.$('.floor');
+    fl.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    fl.innerHTML = floorSVG(W, H, cx, cy, rx, ry, S, this.mode, this.mode);
+    this.$('.toast').style.top = cy+'px';
+    const t = this.$('.timer');
+    Object.assign(t.style, {left:cx+'px', top:cy+'px', width:TS+'px', height:TS+'px'});
+    this.pos = this.players.map((el,i) => {
+      const a = (90 + i*360/PLAYERS.length) * Math.PI/180;
+      const x = cx + Math.cos(a)*rx, y = cy + Math.sin(a)*ry;
+      el.style.left = x+'px'; el.style.top = y+'px';
+      return {x,y};
+    });
+    if(this.gunEl && !this.gunBusy) this.setGunAngle(this.angleTo(this.gunAt, this.gunAim));
+  }
+  angleTo(from, to){
+    const a = this.pos[from];
+    const b = (to == null) ? {x:this.cx, y:this.cy} : this.pos[to];
+    return Math.atan2(b.y-a.y, b.x-a.x)*180/Math.PI;
+  }
+  setGunAngle(deg){
+    this.gunAngle = deg;
+    this.gunEl.style.transform = `rotate(${deg}deg)`;
+    const flip = Math.cos(deg*Math.PI/180) < 0;
+    this.gunEl.querySelector('.gun-img').style.transform = flip ? 'scaleY(-1)' : '';
+  }
+  giveGun(i, animate=true){
+    if(this.gunEl) this.gunEl.remove();
+    this.players.forEach(p => p.classList.remove('has-gun'));
+    const arm = document.createElement('div');
+    arm.className = 'gun-arm';
+    arm.innerHTML = `<div class="gun-img">${GUN(PLAYERS[i].h)}</div>`;
+    this.players[i].querySelector('.bob').appendChild(arm);
+    this.players[i].classList.add('has-gun');
+    this.gunEl = arm; this.gunAt = i; this.gunAim = null;
+    this.setGunAngle(this.angleTo(i, null));
+    if(animate) arm.querySelector('svg').animate(
+      [{transform:'scale(0) rotate(-180deg)'},{transform:'scale(1.3) rotate(10deg)'},{transform:'scale(1)'}],
+      {duration:T(450), easing:'cubic-bezier(.3,1.6,.5,1)'});
+  }
+  aim(to, ms=300){
+    const from = this.gunAngle;
+    let target = this.angleTo(this.gunAt, to);
+    while(target - from > 180) target -= 360;
+    while(target - from < -180) target += 360;
+    this.gunAim = to;
+    const start = performance.now(), dur = T(ms);
+    const step = now => {
+      const k = Math.min(1, (now-start)/dur), e = 1-Math.pow(1-k,3);
+      this.setGunAngle(from + (target-from)*e);
+      if(k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+  addFx(cls, html, x, y){
+    const el = document.createElement('div');
+    el.className = cls; el.innerHTML = html;
+    el.style.left = x+'px'; el.style.top = y+'px';
+    this.fx.appendChild(el);
+    return el;
+  }
+  bang(from, to){
+    const a = this.pos[from], b = this.pos[to], S = this.S;
+    const ang = this.angleTo(from, to) * Math.PI/180;
+    const tip = {x:a.x + Math.cos(ang)*S*1.05, y:a.y + Math.sin(ang)*S*1.05};
+    // recoil
+    this.gunEl.querySelector('svg').animate(
+      [{transform:'translateX(0)'},{transform:`translateX(${-S*.22}px) rotate(-14deg)`},{transform:'translateX(0)'}],
+      {duration:T(260), easing:'ease-out'});
+    // muzzle pop
+    const pop = this.addFx('pop', POP_SVG, tip.x, tip.y);
+    pop.animate([{transform:'translate(-50%,-50%) scale(0)',opacity:1},{transform:'translate(-50%,-50%) scale(1.2) rotate(20deg)',opacity:1},{transform:'translate(-50%,-50%) scale(.6) rotate(40deg)',opacity:0}],
+      {duration:T(320), easing:'ease-out'}).finished.then(()=>pop.remove(), ()=>{});
+    // streak to target
+    const dist = Math.hypot(b.x-tip.x, b.y-tip.y) - S*.45;
+    const st = this.addFx('streak', '', tip.x, tip.y);
+    st.style.width = dist+'px';
+    st.animate([{transform:`translateY(-50%) rotate(${ang}rad) scaleX(0)`,opacity:1},{transform:`translateY(-50%) rotate(${ang}rad) scaleX(1)`,opacity:1,offset:.45},{transform:`translateY(-50%) rotate(${ang}rad) scaleX(1)`,opacity:0}],
+      {duration:T(380), easing:'ease-out'}).finished.then(()=>st.remove(), ()=>{});
+    // target hit
+    setTimeout(() => {
+      const hit = this.addFx('pop', POP_SVG, b.x, b.y - S*.1);
+      hit.style.width = hit.style.height = S*1.2+'px';
+      hit.animate([{transform:'translate(-50%,-50%) scale(.2)',opacity:.95},{transform:'translate(-50%,-50%) scale(1.25)',opacity:0}],
+        {duration:T(380), easing:'ease-out'}).finished.then(()=>hit.remove(), ()=>{});
+      this.players[to].querySelector('.char').animate(
+        [{transform:'scale(1)',filter:'brightness(1)'},{transform:'scale(1.2,.8)',filter:'brightness(1.6)'},{transform:'scale(.9,1.1)'},{transform:'scale(1)',filter:'brightness(1)'}],
+        {duration:T(380), easing:'ease-out'});
+    }, T(140));
+    // BANG! burst
+    let bx = a.x + (b.x-a.x)*.42, by = a.y + (b.y-a.y)*.42 - S*.35;
+    const bw = S*2.6, bh = S*1.9;
+    bx = Math.max(bw/2+6, Math.min(this.W-bw/2-6, bx));
+    by = Math.max(bh/2+6, Math.min(this.H-bh/2-6, by));
+    const bg = this.addFx('bang', BANG_SVG + `<div class="word">BANG!</div>`, bx, by);
+    bg.animate([
+      {transform:'translate(-50%,-50%) scale(0) rotate(-25deg)', opacity:1},
+      {transform:'translate(-50%,-50%) scale(1.3) rotate(6deg)', opacity:1, offset:.14},
+      {transform:'translate(-50%,-50%) scale(.92) rotate(-3deg)', opacity:1, offset:.24},
+      {transform:'translate(-50%,-50%) scale(1.04) rotate(2deg)', opacity:1, offset:.34},
+      {transform:'translate(-50%,-50%) scale(1) rotate(0deg)', opacity:1, offset:.78},
+      {transform:'translate(-50%,-50%) scale(1.25) rotate(0deg)', opacity:0}
+    ], {duration:T(1050), easing:'ease-out'}).finished.then(()=>bg.remove(), ()=>{});
+    // screen shake
+    const k = S*.08;
+    this.root.animate([{transform:'translate(0,0)'},{transform:`translate(${k}px,${-k}px)`},{transform:`translate(${-k}px,${k*.6}px)`},{transform:`translate(${k*.6}px,${k}px)`},{transform:'translate(0,0)'}],
+      {duration:T(260)});
+  }
+  yell(i){
+    const el = this.players[i], S = this.S, p = this.pos[i];
+    el.classList.add('yell');
+    clearTimeout(el._yt);
+    el._yt = setTimeout(() => el.classList.remove('yell'), T(950));
+    const up = (side) => {
+      const sx = side*125, ux = side*95;
+      return [
+        {transform:`translate(${sx}%,0%)`},
+        {transform:`translate(${ux}%,-260%) rotate(${side*-20}deg)`, offset:.15},
+        {transform:`translate(${ux*1.1}%,-280%) rotate(${side*15}deg)`, offset:.3},
+        {transform:`translate(${ux}%,-260%) rotate(${side*-15}deg)`, offset:.45},
+        {transform:`translate(${ux*1.1}%,-280%) rotate(${side*15}deg)`, offset:.6},
+        {transform:`translate(${ux}%,-260%)`, offset:.8},
+        {transform:`translate(${sx}%,0%)`}
+      ];
+    };
+    el.querySelector('.hand.l').animate(up(-1), {duration:T(1000), easing:'ease-in-out'});
+    const hr = el.querySelector('.hand.r');
+    if(!el.classList.contains('has-gun')) hr.animate(up(1), {duration:T(1000), easing:'ease-in-out'});
+    el.querySelector('.char').animate(
+      [{transform:'scale(1)'},{transform:'scale(1.18,.82)',offset:.1},{transform:'scale(.9,1.14)',offset:.25},{transform:'scale(1.04,.97)',offset:.4},{transform:'scale(1)'}],
+      {duration:T(700), easing:'ease-out'});
+    const aa = this.addFx('fxtext aa', SHOUT_SVG + '<span style="position:relative">Á</span>', p.x, p.y - S*.75);
+    const tr = (y,s,r) => `translate(-50%,-50%) translateY(${y*S}px) scale(${s}) rotate(${r}deg)`;
+    aa.animate([
+      {transform:tr(.35,0,-25), opacity:1},
+      {transform:tr(-.4,1.4,10), opacity:1, offset:.18},
+      {transform:tr(-.2,.92,-7), opacity:1, offset:.32},
+      {transform:tr(-.3,1.06,5), opacity:1, offset:.46},
+      {transform:tr(-.25,1,-3), opacity:1, offset:.6},
+      {transform:tr(-.27,1,2), opacity:1, offset:.8},
+      {transform:tr(-.65,1.1,0), opacity:0}
+    ], {duration:T(1150), easing:'ease-out'}).finished.then(()=>aa.remove(), ()=>{});
+  }
+  aura(i, kind, hold=1600){
+    const a = this.players[i].querySelector('.aura');
+    a.getAnimations().forEach(x => x.cancel());
+    a.classList.toggle('red', kind === 'red');
+    const anim = a.animate([
+      {transform:'translate(-50%,-50%) scale(.3)', opacity:0},
+      {transform:'translate(-50%,-50%) scale(1.18)', opacity:1, offset:.6},
+      {transform:'translate(-50%,-50%) scale(1)', opacity:1}
+    ], {duration:T(380), easing:'ease-out', fill:'forwards'});
+    if(kind === 'red'){
+      const S = this.S*.08;
+      this.players[i].querySelector('.bob').animate(
+        [{transform:'translateX(0)'},{transform:`translateX(${-S}px)`},{transform:`translateX(${S}px)`},{transform:`translateX(${-S}px)`},{transform:`translateX(${S}px)`},{transform:'translateX(0)'}],
+        {duration:T(380)});
+    }
+    if(hold !== Infinity){
+      a._t = setTimeout(() => this.auraOff(i), T(hold));
+    }
+    return anim;
+  }
+  auraOff(i){
+    const a = this.players[i].querySelector('.aura');
+    if(getComputedStyle(a).opacity === '0') return;
+    a.getAnimations().forEach(x => x.cancel());
+    a.animate([{transform:'translate(-50%,-50%) scale(1)', opacity:1},{transform:'translate(-50%,-50%) scale(1.3)', opacity:0}],
+      {duration:T(300), fill:'forwards'});
+  }
+  float(i, text, kind, dx=0, dy=0){
+    const p = this.pos[i], S = this.S;
+    const el = this.addFx('fxtext '+kind, text, p.x + dx*S, p.y - S*.55 + dy*S);
+    const tr = (y,s) => `translate(-50%,-50%) translateY(${y*S}px) scale(${s})`;
+    el.animate([
+      {transform:tr(0,.3), opacity:0},
+      {transform:tr(-.35,1.35), opacity:1, offset:.18},
+      {transform:tr(-.55,1), opacity:1, offset:.4},
+      {transform:tr(-1.0,1), opacity:1, offset:.75},
+      {transform:tr(-1.35,.9), opacity:0}
+    ], {duration:T(1300), easing:'ease-out'}).finished.then(()=>el.remove(), ()=>{});
+  }
+  setScore(i, v){
+    const s = this.players[i].querySelector('.score');
+    s.textContent = v;
+    s.animate([{transform:'scale(1)'},{transform:'scale(1.5)'},{transform:'scale(1)'}], {duration:T(350), easing:'ease-out'});
+  }
+  timer(ms, g){
+    const t = this.$('.timer'), num = this.$('.num'), lbl = this.$('.lbl');
+    t.getAnimations().forEach(x => x.cancel());
+    lbl.textContent = 'Bấm Á!';
+    t.animate([{transform:'translate(-50%,-50%) scale(0)',opacity:0},{transform:'translate(-50%,-50%) scale(1.15)',opacity:1,offset:.7},{transform:'translate(-50%,-50%) scale(1)',opacity:1}],
+      {duration:T(260), easing:'ease-out', fill:'forwards'});
+    const dur = T(ms), start = performance.now();
+    return new Promise(res => {
+      const step = now => {
+        if(g !== gen) return res(false);
+        const k = Math.min(1, (now-start)/dur), f = 1-k;
+        this.prog.style.strokeDashoffset = this.C * k;
+        this.prog.style.stroke = `hsl(${Math.round(140*f)} 78% 60%)`;
+        num.textContent = (ms*f/1000).toFixed(1).replace('.', ',');
+        const pulse = f < .35 ? 1 + .06*Math.sin(now/40) : 1;
+        t.querySelector('svg').style.transform = `rotate(-90deg) scale(${pulse})`;
+        if(k < 1) return requestAnimationFrame(step);
+        num.textContent = '0';
+        lbl.textContent = 'Hết giờ!';
+        t.animate([{transform:'translate(-50%,-50%) rotate(0)'},{transform:'translate(-50%,-50%) rotate(-8deg)'},{transform:'translate(-50%,-50%) rotate(8deg)'},{transform:'translate(-50%,-50%) rotate(-5deg)'},{transform:'translate(-50%,-50%) rotate(0)'}],
+          {duration:T(320), composite:'add'});
+        res(true);
+      };
+      requestAnimationFrame(step);
+    });
+  }
+  timerOff(){
+    const t = this.$('.timer');
+    t.getAnimations().forEach(x => x.cancel());
+    t.animate([{transform:'translate(-50%,-50%) scale(1)',opacity:1},{transform:'translate(-50%,-50%) scale(0)',opacity:0}],
+      {duration:T(250), easing:'ease-in', fill:'forwards'});
+  }
+  toast(html, ms=1500){
+    const el = this.$('.toast');
+    el.innerHTML = html;
+    el.getAnimations().forEach(x => x.cancel());
+    el.animate([
+      {transform:'translate(-50%,-50%) scale(0)'},{transform:'translate(-50%,-50%) scale(1.1)',offset:.12},
+      {transform:'translate(-50%,-50%) scale(1)',offset:.2},{transform:'translate(-50%,-50%) scale(1)',offset:.88},
+      {transform:'translate(-50%,-50%) scale(0)'}], {duration:T(ms), easing:'ease-out'});
+  }
+  pressA(){
+    const b = this.$('.a-btn') || this.$('.keycap');
+    b.animate([{transform:'translateY(0)',boxShadow:`0 5px 0 ${INK}`},{transform:'translateY(4px) scale(.94)',boxShadow:`0 1px 0 ${INK}`,filter:'brightness(1.15)'},{transform:'translateY(0)',boxShadow:`0 5px 0 ${INK}`}],
+      {duration:T(220)});
+  }
+  passGun(from, to){
+    const a = this.pos[from], b = this.pos[to], S = this.S;
+    this.gunEl.remove(); this.gunEl = null;
+    this.players[from].classList.remove('has-gun');
+    const fly = this.addFx('pop', GUN(PLAYERS[to].h), a.x, a.y);
+    fly.style.width = S*.75+'px'; fly.style.height = S*.42+'px';
+    this.gunBusy = true;
+    return fly.animate([
+      {transform:'translate(-50%,-50%) rotate(0)', left:a.x+'px', top:a.y+'px'},
+      {transform:'translate(-50%,-50%) translateY(-40px) rotate(360deg) scale(1.4)', left:(a.x+b.x)/2+'px', top:(a.y+b.y)/2+'px'},
+      {transform:'translate(-50%,-50%) rotate(720deg)', left:b.x+'px', top:b.y+'px'}
+    ], {duration:T(650), easing:'ease-in-out'}).finished.then(() => {
+      fly.remove(); this.gunBusy = false; this.giveGun(to);
+    }, () => { this.gunBusy = false; });
+  }
+  reset(){
+    this.root.getAnimations({subtree:true}).forEach(a => {
+      // keep CSS idle/aura loops, cancel scripted ones
+      if(!(a instanceof CSSAnimation)) a.cancel();
+    });
+    this.fx.innerHTML = '';
+    this.players.forEach((el,i) => {
+      el.classList.remove('yell');
+      clearTimeout(el.querySelector('.aura')._t);
+      el.querySelector('.score').textContent = scores[i];
+    });
+    this.gunBusy = false;
+    this.giveGun(SHOOTER, false);
+  }
+}
+
+/* ---------- placeholder sounds (WebAudio, no files) ---------- */
+const Sound = {
+  ctx:null, on:true,
+  c(){ if(!this.ctx) this.ctx = new (window.AudioContext||window.webkitAudioContext)(); if(this.ctx.state==='suspended') this.ctx.resume(); return this.ctx; },
+  noise(len){
+    const c = this.c(), b = c.createBuffer(1, c.sampleRate*len, c.sampleRate), d = b.getChannelData(0);
+    for(let i=0;i<d.length;i++) d[i] = Math.random()*2-1;
+    const s = c.createBufferSource(); s.buffer = b; return s;
+  },
+  bang(){
+    if(!this.on) return; const c = this.c(), t = c.currentTime;
+    const n = this.noise(.35), f = c.createBiquadFilter(), g = c.createGain();
+    f.type='lowpass'; f.frequency.setValueAtTime(3000+Math.random()*2500,t); f.frequency.exponentialRampToValueAtTime(300,t+.3);
+    g.gain.setValueAtTime(.9,t); g.gain.exponentialRampToValueAtTime(.001,t+.33);
+    n.connect(f).connect(g).connect(c.destination); n.start(t);
+    const o = c.createOscillator(), og = c.createGain();
+    o.frequency.setValueAtTime(160,t); o.frequency.exponentialRampToValueAtTime(40,t+.25);
+    og.gain.setValueAtTime(.8,t); og.gain.exponentialRampToValueAtTime(.001,t+.3);
+    o.connect(og).connect(c.destination); o.start(t); o.stop(t+.3);
+  },
+  aa(){
+    if(!this.on) return; const c = this.c(), t = c.currentTime;
+    const base = 330 + Math.random()*260, len = .55 + Math.random()*.25;
+    const o = c.createOscillator(); o.type = 'sawtooth';
+    o.frequency.setValueAtTime(base*.8,t); o.frequency.linearRampToValueAtTime(base*1.35,t+.08); o.frequency.linearRampToValueAtTime(base*.75,t+len);
+    const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = 7+Math.random()*4; lg.gain.value = base*.05;
+    lfo.connect(lg).connect(o.frequency); lfo.start(t); lfo.stop(t+len);
+    const out = c.createGain();
+    out.gain.setValueAtTime(0,t); out.gain.linearRampToValueAtTime(.35,t+.03); out.gain.setValueAtTime(.35,t+len*.7); out.gain.exponentialRampToValueAtTime(.001,t+len);
+    [[850,5],[1250,6],[2600,8]].forEach(([fq,q]) => {
+      const b = c.createBiquadFilter(); b.type='bandpass'; b.frequency.value=fq; b.Q.value=q;
+      o.connect(b).connect(out);
+    });
+    out.connect(c.destination); o.start(t); o.stop(t+len);
+  },
+  fail(){
+    if(!this.on) return; const c = this.c(), t = c.currentTime;
+    [[392,0],[370,.22],[349,.44],[330,.66]].forEach(([fq,d],i) => {
+      const o = c.createOscillator(), g = c.createGain(); o.type='triangle';
+      o.frequency.setValueAtTime(fq,t+d); if(i===3) o.frequency.linearRampToValueAtTime(fq*.94,t+d+.5);
+      g.gain.setValueAtTime(0,t+d); g.gain.linearRampToValueAtTime(.25,t+d+.02); g.gain.exponentialRampToValueAtTime(.001,t+d+(i===3?.6:.2));
+      o.connect(g).connect(c.destination); o.start(t+d); o.stop(t+d+.65);
+    });
+  },
+  ding(){
+    if(!this.on) return; const c = this.c(), t = c.currentTime;
+    [988,1319].forEach((fq,i) => {
+      const o = c.createOscillator(), g = c.createGain(); o.type='sine'; o.frequency.value=fq;
+      g.gain.setValueAtTime(.3,t+i*.08); g.gain.exponentialRampToValueAtTime(.001,t+i*.08+.35);
+      o.connect(g).connect(c.destination); o.start(t+i*.08); o.stop(t+i*.08+.4);
+    });
+  }
+};
+
+/* ---------- controller ---------- */
+const stages = [new Stage(document.getElementById('stagePC'),'pc'), new Stage(document.getElementById('stageMob'),'mob')];
+const all = fn => stages.forEach(fn);
+const dur = () => +document.getElementById('dur').value;
+function addScore(i, d){
+  scores[i] = Math.max(0, scores[i] + d);
+  all(s => s.setScore(i, scores[i]));
+}
+
+const game = {
+  reset(){
+    gen++;
+    scores = START_SCORES.slice();
+    all(s => s.reset());
+  },
+  async act(name){
+    switch(name){
+      case 'reset': return this.reset();
+      case 'turn': return this.turn();
+      case 'bang': {
+        all(s => s.aim(TARGET, 220));
+        await sleep(240);
+        Sound.bang(); all(s => s.bang(SHOOTER, TARGET));
+        await sleep(1400); all(s => s.aim(null, 300)); return;
+      }
+      case 'aaOk': Sound.aa(); all(s => { s.pressA(); s.yell(NB_OK); s.aura(NB_OK,'green'); }); return;
+      case 'aaBad': Sound.aa(); all(s => { s.yell(TARGET); s.aura(TARGET,'red'); s.float(TARGET,'−1','minus',.75,.45); });
+        setTimeout(() => Sound.fail(), T(250)); addScore(TARGET,-1); return;
+      case 'late': Sound.fail(); all(s => { s.aura(NB_LATE,'red'); s.float(NB_LATE,'−1','minus'); s.float(NB_LATE,'Chậm!','late',0,-.55); });
+        addScore(NB_LATE,-1); return;
+      case 'auraG': all(s => s.aura(3,'green')); return;
+      case 'auraR': all(s => s.aura(5,'red')); return;
+      case 'plus':  Sound.ding(); all(s => s.float(SHOOTER,'+1','plus')); addScore(SHOOTER,1); return;
+      case 'minus': Sound.fail(); all(s => s.float(3,'−1','minus')); addScore(3,-1); return;
+      case 'timer': {
+        const g = ++gen;
+        const p = stages.map(s => s.timer(dur(), g));
+        const ok = await p[0];
+        if(!ok || g !== gen) return;
+        await sleep(600); if(g === gen) all(s => s.timerOff()); return;
+      }
+    }
+  },
+  async turn(){
+    this.reset();
+    const g = gen, D = dur(), alive = () => g === gen;
+    await sleep(250); if(!alive()) return;
+    all(s => s.aim(TARGET, 350));
+    await sleep(450); if(!alive()) return;
+    Sound.bang(); all(s => s.bang(SHOOTER, TARGET));
+    await sleep(200); if(!alive()) return;
+    stages.forEach(s => s.timer(D, g));
+    await sleep(D*.35); if(!alive()) return;
+    Sound.aa(); all(s => { s.pressA(); s.yell(NB_OK); s.aura(NB_OK,'green',Infinity); });
+    await sleep(D*.25); if(!alive()) return;
+    Sound.aa(); all(s => { s.yell(TARGET); s.aura(TARGET,'red',Infinity); s.float(TARGET,'−1','minus',.75,.45); });
+    addScore(TARGET,-1);
+    await sleep(D*.4 + 30); if(!alive()) return;
+    Sound.fail(); all(s => { s.aura(NB_LATE,'red',Infinity); s.float(NB_LATE,'−1','minus'); s.float(NB_LATE,'Chậm!','late',0,-.55); });
+    addScore(NB_LATE,-1);
+    await sleep(550); if(!alive()) return;
+    all(s => s.timerOff());
+    Sound.ding(); all(s => s.float(SHOOTER,'+1','plus',-.25)); addScore(SHOOTER,1);
+    await sleep(260); if(!alive()) return;
+    Sound.ding(); all(s => s.float(SHOOTER,'+1','plus',.25)); addScore(SHOOTER,1);
+    await sleep(350); if(!alive()) return;
+    all(s => s.toast(`<span class="r">Thỏ lỡ kêu Á!</span> · <span class="r">Cáo không kịp!</span><br><span class="g">Mèo +2</span>`, 1500));
+    await sleep(1500); if(!alive()) return;
+    all(s => { [NB_OK,TARGET,NB_LATE].forEach(i => s.auraOff(i)); });
+    await Promise.all(stages.map(s => s.passGun(SHOOTER, TARGET)));
+  }
+};
+window.game = game;
+
+document.querySelectorAll('button.fx').forEach(b => b.addEventListener('click', () => { Sound.c(); game.act(b.dataset.act); }));
+document.getElementById('speed').addEventListener('change', e => { speed = +e.target.value; });
+document.getElementById('snd').addEventListener('change', e => { Sound.on = e.target.checked; });
+document.addEventListener('keydown', e => {
+  if(e.target.tagName === 'SELECT' || e.repeat) return;
+  const map = {' ':'aaOk', 'b':'bang', 'B':'bang', 'Enter':'turn', 't':'timer', 'T':'timer'};
+  if(map[e.key]){ e.preventDefault(); Sound.c(); game.act(map[e.key]); }
+});
+})();
+</script>
+</body>
+</html>

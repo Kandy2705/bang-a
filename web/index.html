@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0a1838">
+<title>Bằng Á · Chơi với bot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Bangers&display=swap&subset=vietnamese" rel="stylesheet">
+<link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+
+<!-- Màn hình chọn bot (thay cho phòng chờ) -->
+<section id="setup" class="screen">
+  <div class="card">
+    <h1 class="logo">Bằng <span>Á</span></h1>
+    <p class="tagline">Chơi thử với bot trên máy này</p>
+
+    <div class="field">
+      <label for="name">Tên của bạn</label>
+      <input id="name" class="name-input" maxlength="12" autocomplete="off" placeholder="Bạn">
+    </div>
+
+    <div class="field">
+      <label>Số bot <small>(cả bạn là <span id="total">5</span> người)</small></label>
+      <div class="chips" id="botCount"></div>
+    </div>
+
+    <div class="field">
+      <label>Độ nhạy của bot</label>
+      <div class="chips" id="level"></div>
+    </div>
+
+    <div class="field">
+      <label>Điểm thắng <small>(15 là luật chuẩn, số nhỏ để thử nhanh)</small></label>
+      <div class="chips" id="winScore"></div>
+    </div>
+
+    <div class="field">
+      <label class="check"><input type="checkbox" id="speedUp"> Rút ngắn thời gian bấm Á khi có người dẫn điểm (2 → 1,5 → 1 giây)</label>
+    </div>
+
+    <div class="field">
+      <label class="check"><input type="checkbox" id="noPenalty"> Thử luật khác: người sai không bị −1, chỉ người bắn được +1</label>
+    </div>
+
+    <div class="preview" id="preview"></div>
+
+    <ul class="rules-mini">
+      <li>Cầm súng thì <b>click</b> vào một người để bắn, 5 giây không bắn thì tự bắn.</li>
+      <li>Ai ngồi <b>cạnh</b> người bị bắn thì bấm <b>Á</b> (phím Space hoặc nút Á) trong 2 giây.</li>
+      <li>Người bị bắn và người ngoài mà bấm là sai. Sai thì −1, người bắn +1 cho mỗi người sai.</li>
+    </ul>
+
+    <div class="start-row"><button class="btn big" id="startBtn" style="--c:#FFE14D">▶ Bắt đầu</button></div>
+  </div>
+</section>
+
+<!-- Trong game -->
+<section id="game" class="hidden">
+  <div class="stage" id="stage"></div>
+  <div class="hud">
+    <div class="room" id="modePill">Chơi với bot</div>
+    <button class="pause" id="pauseBtn" aria-label="Tạm dừng">II</button>
+  </div>
+  <button class="a-btn hidden" id="aBtn" aria-label="Bấm Á">Á</button>
+  <div class="keyhint hidden" id="keyHint">Á <button class="keycap" id="keyCap">Space</button></div>
+
+  <div class="overlay hidden" id="pauseOv">
+    <div class="card">
+      <h2>Tạm dừng</h2>
+      <div class="row">
+        <button class="btn" id="resumeBtn" style="--c:#B5F2B0">▶ Chơi tiếp</button>
+        <button class="btn" id="quitBtn">Về menu</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="endOv">
+    <div class="card end-card">
+      <div class="winner" id="winnerChar"></div>
+      <div class="win-title" id="winTitle"></div>
+      <ol class="rank" id="rank"></ol>
+      <div class="stats" id="stats"></div>
+      <div class="row">
+        <button class="btn big" id="againBtn" style="--c:#FFE14D">↻ Chơi lại</button>
+        <button class="btn big" id="menuBtn">Về menu</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script src="js/rules.js"></script>
+<script src="js/bots.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/stage.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

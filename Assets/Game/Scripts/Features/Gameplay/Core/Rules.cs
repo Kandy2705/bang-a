@@ -1,0 +1,204 @@
+// Bằng Á: luật chơi thuần C#, không dùng UnityEngine (asmdef BangA.Core bật noEngineReferences).
+// Server online sau này có thể dùng lại nguyên file này. Cùng luật với web/js/rules.js.
+// Thời gian luôn do bên gọi đưa vào: PressA nhận số ms tính từ lúc BANG.
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Game.Features.Gameplay.Core
+{
+    public enum Phase { Aiming, Window, Result, Over }
+    public enum Role { Target, Neighbor, Other }
+    public enum WrongReason { TargetPressed, Late, WrongPress }
+
+    [Serializable]
+    public class GameConfig
+    {
+        public int WinScore = 15;      // chạm 15 là thắng
+        public int AimMs = 5000;       // 5 giây để chọn, hết giờ tự bắn
+        public int WindowMs = 2000;    // cửa sổ bấm Á
+        public bool SpeedUp = false;   // rút ngắn cửa sổ theo điểm người dẫn đầu (GDD mục 6)
+        public bool Penalty = true;    // người sai bị -1 (luật GDD). Tắt thì chỉ người bắn được cộng.
+        public bool CorrectBonus = true; // người ngồi cạnh bấm Á kịp được +1
+        public int MinPlayers = 3;
+        public int MaxPlayers = 8;
+    }
+
+    public class PlayerInfo
+    {
+        public string Id;
+        public string Name;
+        public PlayerInfo(string id, string name) { Id = id; Name = name; }
+    }
+
+    public struct PressResult
+    {
+        public int Player;
+        public Role Role;
+        public bool Correct;
+        public int TMs;
+    }
+
+    public struct WrongEntry
+    {
+        public int Player;
+        public WrongReason Reason;
+    }
+
+    public class TurnResult
+    {
+        public int Turn, Shooter, Target;
+        public List<WrongEntry> Wrong = new List<WrongEntry>();
+        public List<int> Correct = new List<int>();
+        public bool ShooterWrong;
+        public int ShooterGain;
+        public int[] Before, After;
+        public bool Nobody => Wrong.Count == 0;
+        public int Winner = -1;
+    }
+
+    public class GameState
+    {
+        public GameConfig Cfg;
+        public List<PlayerInfo> Players;
+        public int[] Scores;
+        public Phase Phase = Phase.Aiming;
+        public int Turn = 1;
+        public int Shooter;
+        public int Target = -1;
+        public int WindowMs;
+        public Dictionary<int, int> Presses = new Dictionary<int, int>(); // ghế → ms từ BANG (chỉ lần đầu)
+        public TurnResult LastResult;
+        public int Winner = -1;
+        public int Count => Players.Count;
+    }
+
+    public static class Rules
+    {
+        /// <summary>Tạo ván mới. Người bắn đầu tiên chọn ngẫu nhiên. rng trả về số trong [0,1).</summary>
+        public static GameState CreateGame(IList<PlayerInfo> players, GameConfig cfg, Func<double> rng)
+        {
+            cfg = cfg ?? new GameConfig();
+            int n = players.Count;
+            if (n < cfg.MinPlayers || n > cfg.MaxPlayers)
+                throw new ArgumentException($"Cần từ {cfg.MinPlayers} tới {cfg.MaxPlayers} người chơi");
+            return new GameState
+            {
+                Cfg = cfg,
+                Players = new List<PlayerInfo>(players),
+                Scores = new int[n],
+                Shooter = (int)(rng() * n),
+                WindowMs = cfg.WindowMs,
+            };
+        }
+
+        public static int WindowMsFor(GameState s)
+        {
+            if (!s.Cfg.SpeedUp) return s.Cfg.WindowMs;
+            int lead = s.Scores.Max();
+            if (lead >= 10) return 1000;
+            if (lead >= 5) return 1500;
+            return 2000;
+        }
+
+        /// <summary>Hai ghế ngồi cạnh ghế i trên vòng tròn.</summary>
+        public static int[] Neighbors(int n, int i) => new[] { (i - 1 + n) % n, (i + 1) % n };
+
+        public static int[] MustPress(GameState s) => Neighbors(s.Count, s.Target);
+
+        /// <summary>Vai trò của ghế i trong cửa sổ Á hiện tại. Người bắn ngồi cạnh người bị bắn cũng phải bấm.</summary>
+        public static Role RoleOf(GameState s, int i)
+        {
+            if (s.Target < 0) return Role.Other;
+            if (i == s.Target) return Role.Target;
+            return Array.IndexOf(Neighbors(s.Count, s.Target), i) >= 0 ? Role.Neighbor : Role.Other;
+        }
+
+        /// <summary>Người bắn chọn target, mở cửa sổ Á.</summary>
+        public static bool Shoot(GameState s, int target)
+        {
+            if (s.Phase != Phase.Aiming) return false;
+            if (target < 0 || target >= s.Count || target == s.Shooter) return false;
+            s.Target = target;
+            s.Presses.Clear();
+            s.WindowMs = WindowMsFor(s);
+            s.Phase = Phase.Window;
+            return true;
+        }
+
+        /// <summary>Mục tiêu ngẫu nhiên khi hết 5 giây.</summary>
+        public static int RandomTarget(GameState s, Func<double> rng)
+        {
+            int t = (int)(rng() * (s.Count - 1));
+            if (t >= s.Shooter) t++;
+            return t;
+        }
+
+        /// <summary>Ghế i bấm Á lúc tMs (từ BANG). Chỉ lần bấm đầu trong cửa sổ được tính. Trả về null nếu không tính.</summary>
+        public static PressResult? PressA(GameState s, int i, int tMs)
+        {
+            if (s.Phase != Phase.Window) return null;
+            if (s.Presses.ContainsKey(i)) return null;
+            if (tMs < 0 || tMs > s.WindowMs) return null;
+            s.Presses[i] = tMs;
+            var role = RoleOf(s, i);
+            return new PressResult { Player = i, Role = role, Correct = role == Role.Neighbor, TMs = tMs };
+        }
+
+        /// <summary>
+        /// Đóng cửa sổ Á và tính điểm.
+        /// Sai: người bị bắn lỡ bấm, người ngồi cạnh không bấm kịp, người ngoài bấm nhầm.
+        /// Người ngồi cạnh bấm Á kịp được +1.
+        /// Mỗi người sai -1 (không xuống dưới 0). Người bắn +1 cho mỗi người sai, trừ khi chính
+        /// người bắn cũng sai (ví dụ ván 3 người không bấm kịp): khi đó không được +1 nào.
+        /// </summary>
+        public static TurnResult Resolve(GameState s)
+        {
+            if (s.Phase != Phase.Window) return null;
+            int n = s.Count;
+            var r = new TurnResult { Turn = s.Turn, Shooter = s.Shooter, Target = s.Target, Before = (int[])s.Scores.Clone() };
+            for (int i = 0; i < n; i++)
+            {
+                var role = RoleOf(s, i);
+                bool pressed = s.Presses.ContainsKey(i);
+                if (role == Role.Target && pressed) r.Wrong.Add(new WrongEntry { Player = i, Reason = WrongReason.TargetPressed });
+                else if (role == Role.Neighbor && !pressed) r.Wrong.Add(new WrongEntry { Player = i, Reason = WrongReason.Late });
+                else if (role == Role.Other && pressed) r.Wrong.Add(new WrongEntry { Player = i, Reason = WrongReason.WrongPress });
+                else if (role == Role.Neighbor && pressed) r.Correct.Add(i);
+            }
+            r.ShooterWrong = r.Wrong.Any(w => w.Player == s.Shooter);
+            r.ShooterGain = r.ShooterWrong ? 0 : r.Wrong.Count;
+
+            var delta = new int[n];
+            if (s.Cfg.Penalty) foreach (var w in r.Wrong) delta[w.Player] -= 1;
+            delta[s.Shooter] += r.ShooterGain;
+            if (s.Cfg.CorrectBonus) foreach (var c in r.Correct) delta[c] += 1;
+            for (int i = 0; i < n; i++) s.Scores[i] = Math.Max(0, s.Scores[i] + delta[i]);
+            r.After = (int[])s.Scores.Clone();
+
+            for (int i = 0; i < n; i++)
+                if (s.Scores[i] >= s.Cfg.WinScore && (r.Winner < 0 || s.Scores[i] > s.Scores[r.Winner])) r.Winner = i;
+
+            s.LastResult = r;
+            if (r.Winner >= 0) { s.Winner = r.Winner; s.Phase = Phase.Over; }
+            else s.Phase = Phase.Result;
+            return r;
+        }
+
+        /// <summary>Lượt sau: người vừa bị bắn cầm súng.</summary>
+        public static bool NextTurn(GameState s)
+        {
+            if (s.Phase != Phase.Result) return false;
+            s.Shooter = s.Target;
+            s.Target = -1;
+            s.Presses.Clear();
+            s.Turn++;
+            s.Phase = Phase.Aiming;
+            return true;
+        }
+
+        /// <summary>Bảng xếp hạng: ghế theo điểm cao trước.</summary>
+        public static List<int> Ranking(GameState s) =>
+            Enumerable.Range(0, s.Count).OrderByDescending(i => s.Scores[i]).ThenBy(i => i).ToList();
+    }
+}

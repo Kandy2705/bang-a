@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 712ba9ae942bb43078df715c4ad12486, type: 3}
+  m_Name: AudioConfig
+  m_EditorClassIdentifier: Game::Game.Foundation.Audio.AudioConfigSO
+  Bang:
+  - {fileID: 8300000, guid: b78fa3b0f0c5d498b93294a1d2e70cfb, type: 3}
+  - {fileID: 8300000, guid: 861ac54f3eb3e44c38a0509c99db2785, type: 3}
+  - {fileID: 8300000, guid: 42dffc19719464456b180ed3c4175fb8, type: 3}
+  - {fileID: 8300000, guid: c7a0e43baf2f24185a5acf27f19caeb5, type: 3}
+  - {fileID: 8300000, guid: e0272f8eb7b804639b0b7127d1f27b82, type: 3}
+  - {fileID: 8300000, guid: d7f9710b57f1b4194bdeed79bbc28282, type: 3}
+  - {fileID: 8300000, guid: 3e593e0c9dcdf481fbfb2019af759537, type: 3}
+  - {fileID: 8300000, guid: e8ffa4087627d42538e5553eaaeda90f, type: 3}
+  Aa:
+  - {fileID: 8300000, guid: 39102f0fcec3140baabd20b843fe4ac1, type: 3}
+  - {fileID: 8300000, guid: b03297a7d4db3439a8c39a1af1c28fdd, type: 3}
+  - {fileID: 8300000, guid: 9f7e40ee1759c4e30a2bb3e7f0f302a0, type: 3}
+  - {fileID: 8300000, guid: 1b3ae8d0976584313bb6f5abf3afd7a6, type: 3}
+  - {fileID: 8300000, guid: 4dfa156192990484d890571e6c6d3abe, type: 3}
+  - {fileID: 8300000, guid: 1c7b02e0f4d004378844f4ff6a89ff89, type: 3}
+  - {fileID: 8300000, guid: c256c683f8699420e952cee3e3bc2acc, type: 3}
+  - {fileID: 8300000, guid: 6ebd92620259b486f8f5eda83502807e, type: 3}
+  - {fileID: 8300000, guid: c6b760e335f554cf48ffd391a9a2a0c1, type: 3}
+  - {fileID: 8300000, guid: 20ff8d3a16b5e4fc7914ac7c101f5b41, type: 3}
+  Fail: {fileID: 8300000, guid: 16b079cedd24a49008765d97f6b26844, type: 3}
+  Ding: {fileID: 8300000, guid: f804b275326d24ebe8d45dc7cfcfb0b1, type: 3}
+  Win: {fileID: 8300000, guid: a09b4b0885c2c4b7f8f902120eba9a59, type: 3}
+  Tick: {fileID: 8300000, guid: 465cf50376f8a4311b05c475d009141a, type: 3}
+  Volume: 1
+  Music: {fileID: 8300000, guid: 36b084d090d654c7e8987b88d8b8cef1, type: 3}
+  MusicVolume: 0.45
+  DuckedVolume: 0.25
+  DuckFade: 0.25
