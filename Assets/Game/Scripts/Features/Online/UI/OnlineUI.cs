@@ -98,6 +98,12 @@ namespace Game.Features.Online.UI
             _joinClose.Click += () => Popup(_joinPopup, false);
             _settingsButton.Click += () => Popup(_settingsPopup, true);
             _settingsClose.Click += () => Popup(_settingsPopup, false);
+            // bật/tắt nhạc nền và âm thanh trong hộp Cài đặt (nút bánh răng), tạo lúc chạy
+            if (_settingsPopup != null)
+            {
+                var panel = _settingsPopup.transform.Find("Panel") as RectTransform;
+                SoundToggles.AddRow(panel, panel != null ? panel.Find("Label")?.GetComponent<TMP_Text>() : null);
+            }
             _helpButton.Click += () => Popup(_helpPopup, true);
             _helpClose.Click += () => Popup(_helpPopup, false);
             _backButton.Click += () => LeaveRequested?.Invoke();

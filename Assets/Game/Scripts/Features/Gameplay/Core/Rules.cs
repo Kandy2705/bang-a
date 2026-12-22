@@ -20,7 +20,7 @@ namespace Game.Features.Gameplay.Core
         public bool SpeedUp = false;   // rút ngắn cửa sổ theo điểm người dẫn đầu (GDD mục 6)
         public bool Penalty = true;    // người sai bị -1 (luật GDD). Tắt thì chỉ người bắn được cộng.
         public bool CorrectBonus = true; // người ngồi cạnh bấm Á kịp được +1
-        public int MinPlayers = 3;
+        public int MinPlayers = 4;
         public int MaxPlayers = 8;
     }
 
@@ -153,7 +153,7 @@ namespace Game.Features.Gameplay.Core
         /// <summary>
         /// Đóng cửa sổ Á và tính điểm.
         /// Sai: người bị bắn lỡ bấm, người ngồi cạnh không bấm kịp, người ngoài bấm nhầm.
-        /// Người ngồi cạnh bấm Á kịp được +1.
+        /// Người ngồi cạnh bấm Á kịp được +1 (trừ người bắn).
         /// Mỗi người sai -1 (điểm có thể âm). Người bắn +1 cho mỗi người sai, trừ khi chính
         /// người bắn cũng sai (ví dụ ván 3 người không bấm kịp): khi đó không được +1 nào.
         /// </summary>
@@ -177,7 +177,8 @@ namespace Game.Features.Gameplay.Core
             var delta = new int[n];
             if (s.Cfg.Penalty) foreach (var w in r.Wrong) delta[w.Player] -= 1;
             delta[s.Shooter] += r.ShooterGain;
-            if (s.Cfg.CorrectBonus) foreach (var c in r.Correct) delta[c] += 1;
+            // người bắn ngồi cạnh vẫn phải kêu Á (chậm thì -1) nhưng không được +1: tự chọn lúc bắn nên bấm kịp là chắc
+            if (s.Cfg.CorrectBonus) foreach (var c in r.Correct) if (c != s.Shooter) delta[c] += 1;
             for (int i = 0; i < n; i++) s.Scores[i] += delta[i];   // điểm được xuống âm
             r.After = (int[])s.Scores.Clone();
 

@@ -10,6 +10,8 @@ namespace Game.Foundation.Audio
         public AudioClip[] Bang;
         public AudioClip[] Aa;
         public AudioClip Fail, Ding, Win, Tick;
+        [Tooltip("Tiếng bấm nút. Để trống thì game tự tạo một tiếng tách ngắn.")]
+        public AudioClip Click;
         [Range(0, 1)] public float Volume = 1f;
 
         [Header("Nhạc nền")]

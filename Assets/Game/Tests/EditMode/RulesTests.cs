@@ -58,21 +58,21 @@ namespace Game.Tests
         }
 
         [Test]
-        public void ThreePlayers_ShooterLate_MinusOneNoGain()
+        public void NeighborShooter_Late_MinusOneNoGain()
         {
-            var s = Game(3, 0, new[] { 5, 5, 5 });
+            var s = Game(4, 0, new[] { 5, 5, 5, 5 });
             Rules.Shoot(s, 1); Rules.PressA(s, 1, 200); Rules.PressA(s, 2, 300);
             Rules.Resolve(s);
-            CollectionAssert.AreEqual(new[] { 4, 4, 6 }, s.Scores);
+            CollectionAssert.AreEqual(new[] { 4, 4, 6, 5 }, s.Scores);
         }
 
         [Test]
-        public void ThreePlayers_ShooterPresses_GainsForTargetSlip()
+        public void NeighborShooter_Presses_GainsForTargetSlip()
         {
-            var s = Game(3, 0, new[] { 5, 5, 5 });
+            var s = Game(4, 0, new[] { 5, 5, 5, 5 });
             Rules.Shoot(s, 1); Rules.PressA(s, 0, 300); Rules.PressA(s, 2, 300); Rules.PressA(s, 1, 350);
             Rules.Resolve(s);
-            CollectionAssert.AreEqual(new[] { 7, 4, 6 }, s.Scores);
+            CollectionAssert.AreEqual(new[] { 6, 4, 6, 5 }, s.Scores);   // người bắn kêu Á đúng nhưng không được +1
         }
 
         [Test]
@@ -90,7 +90,7 @@ namespace Game.Tests
             var s = Game(4, 0);
             Assert.IsFalse(Rules.Shoot(s, 0)); Assert.IsFalse(Rules.Shoot(s, 9));
             for (int k = 0; k < 200; k++) { int t = Rules.RandomTarget(s, Rng); Assert.That(t != 0 && t >= 0 && t < 4); }
-            Assert.Throws<ArgumentException>(() => Game(2, 0));
+            Assert.Throws<ArgumentException>(() => Game(3, 0));   // tối thiểu 4 người
         }
 
         [Test]
@@ -125,7 +125,7 @@ namespace Game.Tests
         }
 
         [Test]
-        public void BotsOnly_GameFinishes([Values(3, 5, 8)] int n)
+        public void BotsOnly_GameFinishes([Values(4, 5, 8)] int n)
         {
             var s = Game(n, 0, null, new GameConfig { WinScore = 5 });
             int turns = 0;

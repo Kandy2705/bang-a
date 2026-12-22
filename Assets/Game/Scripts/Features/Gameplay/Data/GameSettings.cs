@@ -6,7 +6,7 @@ namespace Game.Features.Gameplay.Data
     public class GameSettings
     {
         public string PlayerName = "";
-        public int BotCount = 4;        // 2..7
+        public int BotCount = 4;        // 3..7 (bàn tối thiểu 4 người)
         public int LevelIndex = 1;      // 0 Chậm, 1 Vừa, 2 Nhanh
         public int WinScore = 15;
         public int CharacterIndex;     // nhân vật của bạn trong bộ 15
@@ -20,7 +20,7 @@ namespace Game.Features.Gameplay.Data
         public static GameSettings Load() => new GameSettings
         {
             PlayerName = PlayerPrefs.GetString(K + "name", ""),
-            BotCount = Mathf.Clamp(PlayerPrefs.GetInt(K + "bots", 4), 2, 7),
+            BotCount = Mathf.Clamp(PlayerPrefs.GetInt(K + "bots", 4), 3, 7),
             LevelIndex = Mathf.Clamp(PlayerPrefs.GetInt(K + "level", 1), 0, 2),
             WinScore = PlayerPrefs.GetInt(K + "win", 15),
             CharacterIndex = Mathf.Max(0, PlayerPrefs.GetInt(K + "character", 0)),

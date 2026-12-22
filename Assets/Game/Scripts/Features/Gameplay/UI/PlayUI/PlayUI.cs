@@ -52,7 +52,7 @@ namespace Game.Features.Gameplay.UI
         void Awake()
         {
             _pauseButton.Click += () => PauseRequested?.Invoke();
-            _aaPress.Down += Press;
+            _aaPress.Down += Press; _aaPress.Quiet = true;
             _okButton.Clicked += HideResult;
             _hintGroup.alpha = 0; _toastGroup.alpha = 0;
             _result.alpha = 0; _result.blocksRaycasts = false;

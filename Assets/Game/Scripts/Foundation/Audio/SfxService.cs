@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace Game.Foundation.Audio
@@ -10,10 +11,35 @@ namespace Game.Foundation.Audio
         [SerializeField] AudioSource _music;
         public bool Muted;
 
+        /// <summary>Bản đang chạy, để nút bấm ở bất kỳ đâu phát tiếng click.</summary>
+        public static SfxService Instance { get; private set; }
+
+        const string KMusic = "banga.musicOn", KSfx = "banga.sfxOn";
+        /// <summary>Bật/tắt nhạc nền và hiệu ứng, lưu trên máy này (không ảnh hưởng người khác trong phòng).</summary>
+        public static bool MusicOn
+        {
+            get => PlayerPrefs.GetInt(KMusic, 1) == 1;
+            set { PlayerPrefs.SetInt(KMusic, value ? 1 : 0); PlayerPrefs.Save(); Changed?.Invoke(); }
+        }
+        public static bool SfxOn
+        {
+            get => PlayerPrefs.GetInt(KSfx, 1) == 1;
+            set { PlayerPrefs.SetInt(KSfx, value ? 1 : 0); PlayerPrefs.Save(); Changed?.Invoke(); }
+        }
+        public static event Action Changed;
+
+        bool _musicOn = true, _sfxOn = true;
+        AudioClip _click;
+        float _lastClick = -1;
+
         bool _ducked;
         float _duck = 1;
 
         public void Construct(AudioConfigSO config) { _config = config; }
+
+        void OnEnable() { Instance = this; Changed += Refresh; Refresh(); }
+        void OnDisable() { Changed -= Refresh; if (Instance == this) Instance = null; }
+        void Refresh() { _musicOn = MusicOn; _sfxOn = SfxOn; }
 
         void Awake()
         {
@@ -23,8 +49,8 @@ namespace Game.Foundation.Audio
             _music.playOnAwake = false; _music.loop = true;
         }
 
-        void Play(AudioClip c, float vol = 1f) { if (!Muted && c != null && _config != null) _source.PlayOneShot(c, vol * _config.Volume); }
-        static AudioClip Pick(AudioClip[] a) => a == null || a.Length == 0 ? null : a[Random.Range(0, a.Length)];
+        void Play(AudioClip c, float vol = 1f) { if (!Muted && _sfxOn && c != null && _config != null) _source.PlayOneShot(c, vol * _config.Volume); }
+        static AudioClip Pick(AudioClip[] a) => a == null || a.Length == 0 ? null : a[UnityEngine.Random.Range(0, a.Length)];
 
         public void Bang() => Play(Pick(_config?.Bang));
         public void Aa() => Play(Pick(_config?.Aa), .9f);
@@ -32,6 +58,30 @@ namespace Game.Foundation.Audio
         public void Ding() => Play(_config?.Ding);
         public void Win() => Play(_config?.Win);
         public void Tick() => Play(_config?.Tick, .6f);
+
+        /// <summary>Tiếng bấm nút (bỏ qua nếu vừa phát cách đây chưa tới 50ms, tránh chồng tiếng).</summary>
+        public void Click()
+        {
+            if (Time.unscaledTime - _lastClick < .05f) return;
+            _lastClick = Time.unscaledTime;
+            var c = _config != null && _config.Click != null ? _config.Click : (_click ??= MakeClick());
+            Play(c, .7f);
+        }
+
+        /// <summary>Tiếng "tách" ngắn tự tạo, dùng khi chưa gán file Click trong AudioConfig.</summary>
+        static AudioClip MakeClick()
+        {
+            const int rate = 44100; int n = rate * 45 / 1000;
+            var d = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)rate, f = Mathf.Lerp(1500f, 700f, i / (float)n);
+                d[i] = Mathf.Sin(2 * Mathf.PI * f * t) * Mathf.Exp(-t * 90f) * .6f;
+            }
+            var c = AudioClip.Create("click", n, 1, rate, false);
+            c.SetData(d, 0);
+            return c;
+        }
 
         /* ---------- nhạc nền ---------- */
         public void PlayMusic()
@@ -52,7 +102,7 @@ namespace Game.Foundation.Audio
             float target = _ducked ? _config.DuckedVolume : 1f;
             float step = Time.unscaledDeltaTime / Mathf.Max(.01f, _config.DuckFade);
             _duck = Mathf.MoveTowards(_duck, target, step);
-            _music.volume = Muted ? 0 : _config.MusicVolume * _duck;
+            _music.volume = Muted || !_musicOn ? 0 : _config.MusicVolume * _duck;
         }
     }
 }

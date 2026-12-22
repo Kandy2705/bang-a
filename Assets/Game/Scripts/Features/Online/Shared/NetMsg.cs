@@ -52,7 +52,7 @@ namespace Game.Features.Online.Shared
         public bool speedUp;
         public bool noPenalty;
         public int level = 1;      // 0 Chậm, 1 Vừa, 2 Nhanh (cho bot)
-        public int fillTo = 4;     // bot lấp chỗ cho đủ số người này khi bắt đầu (3–8)
+        public int fillTo = 4;     // bot lấp chỗ cho đủ số người này khi bắt đầu (4–8)
     }
 
     [Serializable]
@@ -87,8 +87,8 @@ namespace Game.Features.Online.Shared
     {
         public const int DefaultPort = 5080;
         /// <summary>Tăng khi gói tin đổi; máy khách thấy server cũ hơn thì bật lại server trên máy.</summary>
-        public const int Protocol = 5;
-        public const int MaxPlayers = 8, MinPlayers = 3;
+        public const int Protocol = 7;
+        public const int MaxPlayers = 8, MinPlayers = 4;
         /// <summary>Thời gian màn chọn người bắn đầu (súng nhảy qua các ghế), giống bản bot.</summary>
         public static int IntroMs(int players, int firstShooter) => (players + firstShooter + 1) * 110 + 1400;
         /// <summary>Thời gian hiện kết quả lượt và chuyền súng trước khi sang lượt mới.</summary>

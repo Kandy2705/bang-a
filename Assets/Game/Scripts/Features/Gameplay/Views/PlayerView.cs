@@ -55,16 +55,22 @@ namespace Game.Features.Gameplay.Views
             Index = index; IsMe = isMe; Look = look; Color = look != null ? look.Shirt : Color.white;
             _bobPhase = index * .37f;
             if (look != null) _body.sprite = look.Normal;
-            _name.text = playerName;
+            // Baloo2 có dòng cao hơn thanh tên: để Ellipsis thì TMP cắt mất cả dòng (thanh trống trơn).
+            // Cho tràn theo chiều dọc, không xuống dòng, tên dài thì tự rút gọn.
+            _name.overflowMode = TextOverflowModes.Overflow;
+            _name.textWrappingMode = TextWrappingModes.NoWrap;
+            _name.text = Short(playerName, 10);
             _name.color = isMe ? _meNameColor : Color.white;
             _aura.color = new Color(1, 1, 1, 0);
             _targetMark.color = new Color(1, 1, 1, 0);
             _exclaim.color = new Color(1, 1, 1, 0);
             SetScore(0, false);
-            _hit.Down += () => { if (Pickable) Picked?.Invoke(Index); };
+            _hit.Down += () => { if (Pickable) Picked?.Invoke(Index); }; _hit.Quiet = true;
             _hit.Enter += () => _hover = true;
             _hit.Exit += () => _hover = false;
         }
+
+        static string Short(string s, int max) => string.IsNullOrEmpty(s) || s.Length <= max ? s : s.Substring(0, max - 1) + "…";
 
         public void SetSize(float s)
         {

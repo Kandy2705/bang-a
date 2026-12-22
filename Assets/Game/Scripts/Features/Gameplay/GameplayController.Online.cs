@@ -126,7 +126,7 @@ namespace Game.Features.Gameplay
                 for (int k = 0; k < 30 && _pongVersion < 0; k++) { await System.Threading.Tasks.Task.Delay(50); if (this == null) return; }
                 if (_pongVersion < NetConst.Protocol)
                 {
-                    _onlineUI.Status("Server trên máy này là bản cũ, đang bật lại bản mới…");
+                    _onlineUI.Status("Server đang là bản cũ");
                     _net.Close();
                     LocalServer.KillAll();
                     await System.Threading.Tasks.Task.Delay(600);
@@ -161,7 +161,7 @@ namespace Game.Features.Gameplay
 
         void OnSettings(NetSettings s)
         {
-            _settings.WinScore = s.winScore; _settings.LevelIndex = s.level; _settings.BotCount = Mathf.Clamp(s.fillTo - 1, 2, 7);
+            _settings.WinScore = s.winScore; _settings.LevelIndex = s.level; _settings.BotCount = Mathf.Clamp(s.fillTo - 1, 3, 7);
             _settings.Save();
             _net?.Send(new NetMsg(NetType.Settings) { settings = s });
         }

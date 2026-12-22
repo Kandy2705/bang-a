@@ -191,6 +191,7 @@ namespace Game.Features.Gameplay
             foreach (int c in res.Correct)
             {
                 if (!State.Cfg.CorrectBonus) break;
+                if (c == res.Shooter) continue;   // người bắn không được +1 Á
                 int cc = c;
                 After(t, () =>
                 {
@@ -199,7 +200,7 @@ namespace Game.Features.Gameplay
                     if (cc != res.Shooter) _board.SetScore(cc, res.After[cc]);
                 });
             }
-            if (State.Cfg.CorrectBonus && res.Correct.Count > 0) After(t, () => { if (tid == _turnId && res.ShooterGain == 0) _sfx.Ding(); });
+            if (State.Cfg.CorrectBonus && res.Correct.Exists(c => c != res.Shooter)) After(t, () => { if (tid == _turnId && res.ShooterGain == 0) _sfx.Ding(); });
             t += res.ShooterGain * 260 + 250;
             After(t, () => { if (tid == _turnId) for (int i = 0; i < State.Count; i++) _board.SetScore(i, res.After[i], false); });
             After(t, () => { if (tid == _turnId) { UpdateScoreboard(); ShowTurnPopup(res); } });
@@ -221,7 +222,7 @@ namespace Game.Features.Gameplay
             var cols = new List<(Sprite, string, int, string)>();
             if (!res.Nobody || res.Correct.Count > 0)
             {
-                if (res.ShooterGain > 0 || res.ShooterWrong || res.Correct.Contains(res.Shooter))
+                if (res.ShooterGain > 0 || res.ShooterWrong)
                     cols.Add((Pose(res.Shooter, true), Who(res.Shooter), res.After[res.Shooter] - res.Before[res.Shooter], "Không điểm"));
                 foreach (var w in res.Wrong)
                 {
