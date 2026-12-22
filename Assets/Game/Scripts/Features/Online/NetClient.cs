@@ -1,3 +1,4 @@
+#if !UNITY_WEBGL || UNITY_EDITOR   // bản trình duyệt: Web/NetClient.Web.cs
 using System;
 using System.Collections.Concurrent;
 using System.Net.WebSockets;
@@ -35,6 +36,7 @@ namespace Game.Features.Online
             if (s.Length == 0) s = "localhost";
             if (!s.StartsWith("ws://") && !s.StartsWith("wss://")) s = "ws://" + s;
             var u = new Uri(s);
+            if (u.Scheme == "wss" && u.IsDefaultPort) return $"wss://{u.Host}{(u.AbsolutePath == "/" ? "/ws" : u.AbsolutePath)}";   // server trên mạng
             int port = u.IsDefaultPort && !s.Substring(s.IndexOf("//") + 2).Contains(":") ? NetConst.DefaultPort : u.Port;
             string path = u.AbsolutePath == "/" || u.AbsolutePath == "" ? "/ws" : u.AbsolutePath;
             return $"{u.Scheme}://{u.Host}:{port}{path}";
@@ -128,3 +130,4 @@ namespace Game.Features.Online
         public void Dispose() => Close();
     }
 }
+#endif

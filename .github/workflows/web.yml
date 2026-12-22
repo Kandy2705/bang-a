@@ -1,0 +1,122 @@
+# Có code mới trên main thì tự build và đưa game lên web.
+#   check  : biên dịch server, so với server đang chạy xem có cần thay không
+#   build  : máy Mac có Unity (self-hosted runner) đóng gói bản web
+#   server : gọi Render dựng server mới, chờ nó chạy (chỉ khi luật chơi hoặc server đổi)
+#   web    : đưa bản web lên Cloudflare Pages
+# Cách cài: Tools/Web/README.md
+name: Đưa game lên web
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "Assets/**"
+      - "Packages/**"
+      - "ProjectSettings/**"
+      - "Server/BangA.Server/**"
+      - "Server/Dockerfile"
+      - "Tools/Web/**"
+      - ".github/workflows/web.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: web-deploy
+
+permissions:
+  contents: read
+
+env:
+  SERVER_HOST: ${{ vars.SERVER_HOST }}      # vd. bang-a-server.onrender.com
+  PAGES_PROJECT: ${{ vars.PAGES_PROJECT }}  # vd. bang-a
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      server: ${{ steps.diff.outputs.server }}
+    steps:
+      - name: Kiểm tra đã cài đủ chưa
+        run: |
+          test -n "$SERVER_HOST" && test -n "$PAGES_PROJECT" || { echo "::error::Thiếu biến SERVER_HOST hoặc PAGES_PROJECT. Xem Tools/Web/README.md"; exit 1; }
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          sparse-checkout: |
+            Server/BangA.Server
+            Assets/Game/Scripts/Features
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet build Server/BangA.Server -c Release -p:ServerTfm=net10.0
+      - name: Server đang chạy có cũ hơn không
+        id: diff
+        run: |
+          live=$(curl -s --max-time 100 --retry 2 "https://$SERVER_HOST/health" | jq -r '.commit // empty' 2>/dev/null || true)
+          echo "Server đang chạy: ${live:-không rõ}"
+          if [ -n "$live" ] && git cat-file -e "$live^{commit}" 2>/dev/null && git diff --quiet "$live" "$GITHUB_SHA" -- \
+              Server/BangA.Server Server/Dockerfile Assets/Game/Scripts/Features/Gameplay/Core Assets/Game/Scripts/Features/Online/Shared; then
+            echo "server=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "server=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  build:
+    runs-on: [self-hosted, macOS]
+    timeout-minutes: 90
+    steps:
+      # Giữ lại Library để lần sau build nhanh; chỉ dọn file lạ không nằm trong .gitignore.
+      - uses: actions/checkout@v7
+        with:
+          clean: false
+      - run: git clean -fd && git checkout --force "$GITHUB_SHA"
+      - run: Tools/Web/build-web.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: web
+          path: Build/Web
+          retention-days: 3
+          if-no-files-found: error
+
+  server:
+    needs: [check, build]
+    if: needs.check.outputs.server == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Dựng server mới và chờ chạy
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: |
+          test -n "$HOOK" || { echo "::error::Thiếu secret RENDER_DEPLOY_HOOK"; exit 1; }
+          curl -fsS -o /dev/null "$HOOK&ref=$GITHUB_SHA"
+          for i in $(seq 1 80); do
+            live=$(curl -s --max-time 20 "https://$SERVER_HOST/health" | jq -r '.commit // empty' 2>/dev/null || true)
+            if [ "$live" = "$GITHUB_SHA" ]; then echo "Server mới đã chạy"; exit 0; fi
+            sleep 15
+          done
+          echo "::error::Chờ 20 phút mà server mới chưa chạy. Xem log trên Render."
+          exit 1
+
+  web:
+    needs: [check, build, server]
+    if: ${{ !cancelled() && needs.check.result == 'success' && needs.build.result == 'success' && (needs.server.result == 'success' || needs.server.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: Tools/Web
+      - uses: actions/download-artifact@v8
+        with:
+          name: web
+          path: site
+      - run: bash Tools/Web/prepare-deploy.sh site "wss://$SERVER_HOST/ws" "$GITHUB_SHA"
+      - name: Đưa lên Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          npx --yes wrangler@4 pages project create "$PAGES_PROJECT" --production-branch main || true
+          npx --yes wrangler@4 pages deploy site --project-name "$PAGES_PROJECT" --branch main --commit-hash "$GITHUB_SHA" --commit-dirty=true

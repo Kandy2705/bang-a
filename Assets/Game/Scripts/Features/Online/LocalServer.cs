@@ -20,6 +20,7 @@ namespace Game.Features.Online
 
         public static bool IsLocal(string address)
         {
+            if (WebHost.IsWeb) return false;
             var a = (address ?? "").Trim().ToLowerInvariant();
             if (a.StartsWith("ws://")) a = a.Substring(5);
             return a.Length == 0 || a.StartsWith("localhost") || a.StartsWith("127.0.0.1");

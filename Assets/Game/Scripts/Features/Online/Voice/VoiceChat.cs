@@ -126,7 +126,7 @@ namespace Game.Features.Online.Voice
                 bool had = HasMicPermission;
                 if (!had && !await AskMicPermission()) { Notice?.Invoke("Chưa được phép dùng mic. Hãy cho phép trong Cài đặt của máy"); return; }
                 var channel = _want;
-                if (!had && channel.Length > 0 && _joined == channel && !_syncing)
+                if (!WebHost.IsWeb && !had && channel.Length > 0 && _joined == channel && !_syncing)
                 {
                     // vừa được cấp quyền: vào lại kênh thì mic mới chạy
                     _syncing = true;
@@ -134,7 +134,11 @@ namespace Game.Features.Online.Voice
                     finally { _syncing = false; }
                     await Sync();
                 }
-                if (State != EVoiceState.Ready || _want != channel || channel.Length == 0) return;
+                if (State != EVoiceState.Ready || _want != channel || channel.Length == 0)
+                {
+                    if (WebHost.IsWeb) BackendMic(false);   // vừa mở mic trình duyệt mà đã rời phòng
+                    return;
+                }
                 BackendMic(true);
                 MicOn = true;
                 Changed?.Invoke();
@@ -155,13 +159,20 @@ namespace Game.Features.Online.Voice
 #if UNITY_ANDROID && !UNITY_EDITOR
                 return UnityEngine.Android.Permission.HasUserAuthorizedPermission(UnityEngine.Android.Permission.Microphone);
 #else
+#if UNITY_WEBGL && !UNITY_EDITOR
+                return false;   // trình duyệt tự nhớ quyền; lần nào mở cũng đi qua AskMicPermission để bật mic
+#else
                 return Application.HasUserAuthorization(UserAuthorization.Microphone);
+#endif
 #endif
             }
         }
 
         static Task<bool> AskMicPermission()
         {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            return WebHost.OpenMic();
+#else
             var done = new TaskCompletionSource<bool>();
 #if UNITY_ANDROID && !UNITY_EDITOR
             var cb = new UnityEngine.Android.PermissionCallbacks();
@@ -174,6 +185,7 @@ namespace Game.Features.Online.Voice
             else op.completed += _ => done.TrySetResult(HasMicPermission);
 #endif
             return done.Task;
+#endif
         }
 
         /* ---------- từng người ---------- */
@@ -218,7 +230,21 @@ namespace Game.Features.Online.Voice
                 _hooked = true;
             }
             // mặc định Vivox chỉ báo lúc bắt đầu/ngừng nói; cần độ to liên tục để vạch xanh trong mic lên xuống theo tiếng
-            if (!v.IsLoggedIn) await v.LoginAsync(new LoginOptions { ParticipantUpdateFrequency = ParticipantPropertyUpdateFrequency.TenPerSecond });
+            var login = new LoginOptions { ParticipantUpdateFrequency = ParticipantPropertyUpdateFrequency.TenPerSecond };
+#if UNITY_WEBGL && !UNITY_EDITOR
+            // Vivox 16.13 trên web: LoginAsync đăng nhập được nhưng không bao giờ báo xong, nên tự nhìn IsLoggedIn
+            if (!v.IsLoggedIn)
+            {
+                _ = v.LoginAsync(login);
+                for (float until = Time.realtimeSinceStartup + 20; !v.IsLoggedIn;)
+                {
+                    if (Time.realtimeSinceStartup > until) throw new TimeoutException("Vivox không đăng nhập được sau 20 giây");
+                    await Awaitable.NextFrameAsync();
+                }
+            }
+#else
+            if (!v.IsLoggedIn) await v.LoginAsync(login);
+#endif
             MyId = v.SignedInPlayerId ?? "";
         }
 
@@ -237,8 +263,13 @@ namespace Game.Features.Online.Voice
 
         static void BackendMic(bool on)
         {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            if (!on) WebHost.CloseMic();   // nút tắt của Vivox không có tác dụng trên web
+            return;
+#else
             if (!_hooked || !VivoxService.Instance.IsLoggedIn) return;
             if (on) VivoxService.Instance.UnmuteInputDevice(); else VivoxService.Instance.MuteInputDevice();
+#endif
         }
 
         static void BackendMute(string id, bool mute)
@@ -273,7 +304,11 @@ namespace Game.Features.Online.Voice
         }
 
         /// <summary>Độ to của tiếng đang nhận từ người này, 0 (im) tới 1 (rất to). Id của bạn: độ to mic của bạn.</summary>
-        public static float Level(string id) => IsSpeaking(id) ? Mathf.Clamp01((float)People[id].AudioEnergy) : 0;
+        public static float Level(string id) =>
+#if UNITY_WEBGL && !UNITY_EDITOR
+            id == MyId && id.Length > 0 ? WebHost.MicLevel :   // Vivox web không báo độ to từng người, chỉ đo được mic của mình
+#endif
+            IsSpeaking(id) ? Mathf.Clamp01((float)People[id].AudioEnergy) : 0;
 
         public static bool OthersSpeaking
         {

@@ -95,6 +95,12 @@ namespace Game.Features.Online.UI
             _serverInput.onValueChanged.AddListener(v => { _settings.ServerAddress = v.Trim(); _settings.Save(); });
             _codeInput.onValueChanged.AddListener(v => { var up = v.ToUpperInvariant(); if (up != v) _codeInput.SetTextWithoutNotify(up); });
             _codeInput.onSubmit.AddListener(_ => Join());
+#if UNITY_WEBGL && !UNITY_EDITOR
+            WebTextField.Attach(_nameInput); WebTextField.Attach(_codeInput, true);
+            // bản web luôn vào server chung: bỏ phần nhập máy chủ trong Cài đặt
+            _serverInput.gameObject.SetActive(false);
+            foreach (var n in new[] { "Label", "Hint" }) { var o = _serverInput.transform.parent.Find(n); if (o != null) o.gameObject.SetActive(false); }
+#endif
             _createButton.Clicked += () => { if (!_busy) CreateRequested?.Invoke(); };
             _joinOpenButton.Clicked += () => { if (!_busy) Popup(_joinPopup, true); };
             _joinButton.Clicked += Join;
@@ -113,7 +119,7 @@ namespace Game.Features.Online.UI
             _copyButton.Click += () =>
             {
                 if (_room == null) return;
-                GUIUtility.systemCopyBuffer = _room.code;
+                WebHost.Copy(_room.code);
                 var icon = (RectTransform)_copyButton.transform;
                 Tweener.Run(250, k => icon.localScale = Vector3.one * Tweener.Keys(k, new[] { 0, .5f, 1 }, new[] { 1, 1.3f, 1f }), null, icon);
                 Toast("Đã chép mã");

@@ -35,6 +35,8 @@ namespace BangA.Server
                 if (ws.State != WebSocketState.Open) break;
                 await ws.SendAsync(Encoding.UTF8.GetBytes(s), WebSocketMessageType.Text, true, ct);
             }
+            // hết hàng đợi vì server chủ động mời ra: đóng đàng hoàng để máy khách biết
+            if (ws.State == WebSocketState.Open) await ws.CloseOutputAsync(WebSocketCloseStatus.NormalClosure, "bye", ct);
         }
     }
 
@@ -44,6 +46,26 @@ namespace BangA.Server
         readonly Dictionary<string, Room> _rooms = new();
         static readonly Random Rnd = new();
         const string CodeChars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+
+        // Chặn trên cho server công khai, để một người phá không làm sập cả server.
+        const int MaxConnections = 400, MaxRooms = 100, MaxMessageChars = 8 * 1024;
+        readonly HashSet<Conn> _conns = new();
+        bool _draining;
+
+        /// <summary>Sắp thay bằng server mới: ván đang chơi được chơi nốt, còn lại mời ra để vào server mới.</summary>
+        public void Drain()
+        {
+            lock (Gate)
+            {
+                _draining = true;
+                foreach (var c in _conns.ToList())
+                {
+                    if (c.Room?.InGame == true) continue;
+                    c.Send(new NetMsg(NetType.Error) { msg = "Game vừa có bản mới, vào lại nhé" });
+                    c.Close();
+                }
+            }
+        }
 
         public int RoomCount { get { lock (Gate) return _rooms.Count; } }
 
@@ -63,6 +85,13 @@ namespace BangA.Server
         public async Task Serve(WebSocket ws, CancellationToken ct)
         {
             var conn = new Conn();
+            bool full;
+            lock (Gate) { full = _draining || _conns.Count >= MaxConnections; if (!full) _conns.Add(conn); }
+            if (full)
+            {
+                try { await ws.CloseAsync(WebSocketCloseStatus.PolicyViolation, "full", ct); } catch { }
+                return;
+            }
             var pump = conn.Pump(ws, ct);
             var buf = new byte[16 * 1024];
             var sb = new StringBuilder();
@@ -72,6 +101,7 @@ namespace BangA.Server
                 {
                     var r = await ws.ReceiveAsync(buf, ct);
                     if (r.MessageType == WebSocketMessageType.Close) break;
+                    if (sb.Length + r.Count > MaxMessageChars) break;
                     sb.Append(Encoding.UTF8.GetString(buf, 0, r.Count));
                     if (!r.EndOfMessage) continue;
                     var msg = Json.Read(sb.ToString());
@@ -82,7 +112,7 @@ namespace BangA.Server
             catch (Exception e) when (e is WebSocketException || e is OperationCanceledException) { }
             finally
             {
-                lock (Gate) Leave(conn);
+                lock (Gate) { Leave(conn); _conns.Remove(conn); }
                 conn.Close();
                 try { await pump; } catch { }
                 if (ws.State == WebSocketState.Open)
@@ -98,6 +128,7 @@ namespace BangA.Server
                 case NetType.Create:
                     {
                         Leave(c);
+                        if (_draining || _rooms.Count >= MaxRooms) { c.Send(new NetMsg(NetType.Error) { msg = _draining ? "Game vừa có bản mới, vào lại nhé" : "Máy chủ đang đông, thử lại sau nhé" }); return; }
                         string code;
                         do code = new string(Enumerable.Range(0, 4).Select(_ => CodeChars[Rnd.Next(CodeChars.Length)]).ToArray());
                         while (_rooms.ContainsKey(code));

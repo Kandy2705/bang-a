@@ -1,0 +1,14 @@
+# Server Bằng Á trên Render (gói miễn phí, đặt ở Singapore cho gần Việt Nam).
+# CI gọi deploy hook khi luật chơi hoặc server đổi, nên tắt tự deploy theo mọi commit.
+services:
+  - type: web
+    name: bang-a-server
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    dockerfilePath: ./Server/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeployTrigger: "off"
+    maxShutdownDelaySeconds: 300

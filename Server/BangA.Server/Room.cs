@@ -47,6 +47,7 @@ namespace BangA.Server
         }
 
         double Rng() => _rnd.NextDouble();
+        public bool InGame => _state == RoomState.Playing;
         int Humans => _seats.Count(s => s.Connected);
 
         // ---------- Vào / ra ----------

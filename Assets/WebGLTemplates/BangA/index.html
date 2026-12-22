@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
+<title>Bằng Á</title>
+<meta name="description" content="Bằng Á: tạo phòng, gửi mã cho bạn bè, ai chậm tay là thua.">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0a1838; color: #fff; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+  #load { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; background: #0a1838; }
+  #load h1 { margin: 0; font-size: 44px; color: #FFE14D; }
+  #bar { width: min(280px, 70vw); height: 14px; border-radius: 7px; background: #ffffff26; overflow: hidden; }
+  #fill { width: 0; height: 100%; border-radius: 7px; background: #FFE14D; transition: width .2s; }
+  #msg { max-width: 80vw; text-align: center; line-height: 1.4; }
+</style>
+</head>
+<body>
+<canvas id="game" tabindex="1"></canvas>
+<div id="load"><h1>Bằng Á</h1><div id="bar"><div id="fill"></div></div><div id="msg">Đang tải…</div></div>
+<!-- config.js do CI ghi lúc đưa lên: địa chỉ server và số bản. Không có thì là chạy thử trên máy. -->
+<script src="config.js"></script>
+<script>
+(function () {
+  var B = window.BANGA = Object.assign({ server: "ws://localhost:5080/ws", build: "" }, window.BANGA_CONFIG || {});
+  var msg = document.getElementById("msg"), fill = document.getElementById("fill");
+
+  // Gọi server dậy ngay trong lúc tải game, để lúc bấm Tạo phòng thì server đã sẵn sàng.
+  fetch(B.server.replace(/^ws/, "http").replace(/\/ws$/, "/health"), { mode: "no-cors" }).catch(function () {});
+
+  // Tab mở từ lâu: về màn chính mà trên web đã có bản khác thì nạp lại trang.
+  B.checkUpdate = function () {
+    if (!B.build) return;
+    fetch("version.json", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (v) {
+      if (!v.build || v.build === B.build) return;
+      if (sessionStorage.getItem("banga.tried") === v.build) return;
+      sessionStorage.setItem("banga.tried", v.build);
+      location.reload();
+    }).catch(function () {});
+  };
+
+  function fail(e) { console.error(e); msg.textContent = "Không tải được game. Hãy tải lại trang, hoặc thử trình duyệt khác (Chrome, Safari bản mới)."; }
+
+  var config = {
+    dataUrl: "Build/{{{ DATA_FILENAME }}}",
+    frameworkUrl: "Build/{{{ FRAMEWORK_FILENAME }}}",
+    codeUrl: "Build/{{{ CODE_FILENAME }}}",
+    streamingAssetsUrl: "StreamingAssets",
+    companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+    productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+    productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+    autoSyncPersistentDataPath: true,   // lưu tên, cài đặt âm thanh
+    devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+    showBanner: function (m, type) { if (type === "error") fail(m); }
+  };
+  var s = document.createElement("script");
+  s.src = "Build/{{{ LOADER_FILENAME }}}";
+  s.onerror = fail;
+  s.onload = function () {
+    createUnityInstance(document.getElementById("game"), config, function (p) { fill.style.width = 100 * p + "%"; })
+      .then(function (u) { window.unityInstance = u; document.getElementById("load").remove(); document.getElementById("game").focus(); })
+      .catch(fail);
+  };
+  document.body.appendChild(s);
+})();
+</script>
+</body>
+</html>

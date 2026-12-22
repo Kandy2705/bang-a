@@ -49,6 +49,7 @@ namespace Game.Features.Gameplay
             if (_onlineUI == null) return;
             _onlineUI.Bind(_settings, _config);
             _onlineUI.ShowConnect(statusRich);
+            WebHost.CheckUpdate();
             _onlineUI.CreateRequested -= OnCreate; _onlineUI.CreateRequested += OnCreate;
             _onlineUI.JoinRequested -= OnJoin; _onlineUI.JoinRequested += OnJoin;
             _onlineUI.PickRequested -= OnPick; _onlineUI.PickRequested += OnPick;
@@ -96,8 +97,17 @@ namespace Game.Features.Gameplay
             }
             if (!_net.Connected)
             {
-                var err = await _net.Connect(_settings.ServerAddress, 1500);
+                var err = await _net.Connect(ServerAddress, WebHost.IsWeb ? 5000 : 1500);
                 if (this == null) return;
+                // server miễn phí ngủ khi vắng người, gọi dậy mất tới khoảng một phút
+                for (float until = Time.realtimeSinceStartup + 90; WebHost.IsWeb && err != null && Time.realtimeSinceStartup < until;)
+                {
+                    _onlineUI.Status("Đang gọi máy chủ dậy, chờ chút nhé…");
+                    await WebHost.Wait(2000);
+                    if (this == null) return;
+                    err = await _net.Connect(ServerAddress, 15000);
+                    if (this == null) return;
+                }
                 // máy chủ là localhost mà chưa có server: tự bật server trên máy này rồi thử lại
                 if (err != null && LocalServer.IsLocal(_settings.ServerAddress))
                 {
@@ -107,7 +117,7 @@ namespace Game.Features.Gameplay
                     else
                         for (int k = 0; k < 8 && err != null; k++)
                         {
-                            await System.Threading.Tasks.Task.Delay(700);
+                            await WebHost.Wait(700);
                             if (this == null) return;
                             err = await _net.Connect(_settings.ServerAddress, 1500);
                         }
@@ -116,7 +126,7 @@ namespace Game.Features.Gameplay
                 if (err != null)
                 {
                     _onlineUI.SetBusy(false);
-                    _onlineUI.Status($"<color=#e23b4c>{Esc(err)}</color>\n<size=80%>Máy chủ đã chạy chưa? Xem Server/README.md</size>");
+                    _onlineUI.Status($"<color=#e23b4c>{Esc(err)}</color>\n<size=80%>{(WebHost.IsWeb ? "Thử lại sau ít phút nhé" : "Máy chủ đã chạy chưa? Xem Server/README.md")}</size>");
                     return;
                 }
             }
@@ -125,18 +135,18 @@ namespace Game.Features.Gameplay
             {
                 _pongVersion = -1;
                 _net.Send(new NetMsg(NetType.Ping));
-                for (int k = 0; k < 30 && _pongVersion < 0; k++) { await System.Threading.Tasks.Task.Delay(50); if (this == null) return; }
+                for (int k = 0; k < 30 && _pongVersion < 0; k++) { await WebHost.Wait(50); if (this == null) return; }
                 if (_pongVersion < NetConst.Protocol)
                 {
                     _onlineUI.Status("Server đang là bản cũ");
                     _net.Close();
                     LocalServer.KillAll();
-                    await System.Threading.Tasks.Task.Delay(600);
+                    await WebHost.Wait(600);
                     var startErr = LocalServer.Start();
                     string err = startErr ?? "x";
                     for (int k = 0; k < 8 && startErr == null && err != null; k++)
                     {
-                        await System.Threading.Tasks.Task.Delay(700);
+                        await WebHost.Wait(700);
                         if (this == null) return;
                         err = await _net.Connect(_settings.ServerAddress, 1500);
                     }
@@ -149,7 +159,24 @@ namespace Game.Features.Gameplay
                 }
                 _checkedLocal = true;
             }
+            if (WebHost.IsWeb && !await SameVersion()) return;
             _net.Send(first);
+        }
+
+        string ServerAddress => WebHost.IsWeb ? WebHost.ServerUrl : _settings.ServerAddress;
+
+        /// <summary>Bản web: trang đang mở mà khác phiên bản với server thì nạp lại trang để lấy bản mới.</summary>
+        async System.Threading.Tasks.Task<bool> SameVersion()
+        {
+            _pongVersion = -1;
+            _net.Send(new NetMsg(NetType.Ping));
+            for (int k = 0; k < 100 && _pongVersion < 0; k++) { await WebHost.Wait(50); if (this == null) return false; }
+            if (_pongVersion == NetConst.Protocol) return true;
+            _net.Close();
+            _onlineUI.SetBusy(false);
+            bool reloading = _pongVersion >= 0 && WebHost.ReloadForUpdate();
+            _onlineUI.Status(reloading ? "Có bản mới, đang tải…" : "Game đang cập nhật, thử lại sau ít phút nhé");
+            return false;
         }
 
         int _pongVersion = -1;

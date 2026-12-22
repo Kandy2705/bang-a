@@ -136,3 +136,8 @@ crashlytics-build.properties
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# csproj của server viết tay, phải có trong repo (dòng *.csproj ở trên bỏ qua file do Unity sinh)
+!/Server/BangA.Server/BangA.Server.csproj
+/Server/BangA.Server/bin/
+/Server/BangA.Server/obj/

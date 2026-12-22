@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!-- Server nho cua Bang A: phong choi qua WebSocket. Luat va bot dung chung file voi Unity (Assets/Game/.../Core). -->
+  <PropertyGroup>
+    <!-- Docker build truyen ServerTfm=net10.0; tren may van la net8.0 -->
+    <ServerTfm Condition="'$(ServerTfm)' == ''">net8.0</ServerTfm>
+    <TargetFramework>$(ServerTfm)</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>BangA.Server</RootNamespace>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../Assets/Game/Scripts/Features/Gameplay/Core/*.cs" Link="Shared/Core/%(Filename)%(Extension)" />
+    <Compile Include="../../Assets/Game/Scripts/Features/Online/Shared/*.cs" Link="Shared/Online/%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

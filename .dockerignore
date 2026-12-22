@@ -1,0 +1,6 @@
+*
+!Server/BangA.Server
+!Assets/Game/Scripts/Features/Gameplay/Core
+!Assets/Game/Scripts/Features/Online/Shared
+**/bin
+**/obj
