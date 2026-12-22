@@ -71,8 +71,11 @@ namespace Game.Features.Gameplay
 
         NetSettings MySettings() => new NetSettings
         {
-            winScore = _settings.WinScore, speedUp = _settings.SpeedUp, noPenalty = _settings.NoPenalty,
-            level = _settings.LevelIndex, fillTo = Mathf.Clamp(_settings.BotCount + 1, NetConst.MinPlayers, NetConst.MaxPlayers),
+            winScore = _settings.WinScore,
+            speedUp = _settings.SpeedUp,
+            noPenalty = _settings.NoPenalty,
+            level = _settings.LevelIndex,
+            fillTo = Mathf.Clamp(_settings.BotCount + 1, NetConst.MinPlayers, NetConst.MaxPlayers),
         };
 
         void OnCreate() => ConnectThen(new NetMsg(NetType.Create) { name = MyName, character = _settings.CharacterIndex, settings = MySettings() });
@@ -96,7 +99,7 @@ namespace Game.Features.Gameplay
                 // máy chủ là localhost mà chưa có server: tự bật server trên máy này rồi thử lại
                 if (err != null && LocalServer.IsLocal(_settings.ServerAddress))
                 {
-                    _onlineUI.Status("Chưa có server, đang bật server trên máy này…");
+                    _onlineUI.Status("Chưa có server");
                     var startErr = LocalServer.Start();
                     if (startErr != null) err = startErr;
                     else
@@ -256,7 +259,7 @@ namespace Game.Features.Gameplay
             State = Rules.CreateGame(players, new GameConfig { WinScore = st.winScore, SpeedUp = st.speedUp, Penalty = !st.noPenalty }, () => 0);
             State.Shooter = Loc(m.shooter);
             int bots = m.players.Count(p => p.bot);
-            BuildTable(looks, $"Online · phòng {_room?.code} · tới {st.winScore}" + (bots > 0 ? $" · {bots} bot" : "") + (st.noPenalty ? " · không trừ" : ""));
+            BuildTable(looks, $"phòng {_room?.code}");
             PlayIntro(null);   // server gửi "turn" khi màn chọn người bắn đầu chạy xong
         }
 

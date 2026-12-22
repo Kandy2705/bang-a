@@ -44,18 +44,22 @@ namespace Game.Features.Gameplay.Core
             return new ShotPlan { Target = target, DelayMs = delay };
         }
 
+        static double K(GameState s) => Math.Min(1, Math.Max(.25, s.WindowMs / 2000.0));
+
         /// <summary>Bot ở ghế i sẽ bấm Á lúc nào (ms từ BANG), -1 là không bấm.</summary>
         public static int PlanReaction(GameState s, int i, BotLevel L, Func<double> rng)
         {
             switch (Rules.RoleOf(s, i))
             {
+                // Thông số bot đặt cho cửa sổ 2 giây; cửa sổ ngắn hơn thì bot nhanh tay hơn theo tỉ lệ
+                // (không nhanh hơn 180 ms), để vẫn có lúc kịp lúc trễ như người thật.
                 case Role.Neighbor:
                     if (rng() < L.Forget) return -1;
-                    return (int)Math.Round(Tri(L.ReactMin, L.ReactMax, rng));
+                    return Math.Max(180, (int)Math.Round(Tri(L.ReactMin, L.ReactMax, rng) * K(s)));
                 case Role.Target:
-                    return rng() < L.TargetSlip ? (int)Math.Round(Lerp(180, 900, rng())) : -1;
+                    return rng() < L.TargetSlip ? Math.Max(120, (int)Math.Round(Lerp(180, 900, rng()) * K(s))) : -1;
                 default:
-                    return rng() < L.OtherSlip ? (int)Math.Round(Lerp(250, 1300, rng())) : -1;
+                    return rng() < L.OtherSlip ? Math.Max(150, (int)Math.Round(Lerp(250, 1300, rng()) * K(s))) : -1;
             }
         }
     }

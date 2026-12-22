@@ -47,7 +47,7 @@ namespace Game.Features.Gameplay.Views
         float _bobPhase, _yellUntil, _shakeX, _gunAngle, _pop = 1;
         bool _hover;
         int _flash;            // 0 không, 1 xanh (đúng), 2 đỏ (sai)
-        int _shownScore = -1;
+        int _shownScore = int.MinValue;
         Coroutine _auraAnim;
 
         public void Setup(int index, string playerName, CharacterData look, bool isMe)

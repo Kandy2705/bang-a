@@ -186,13 +186,7 @@ namespace Game.Editor
             return root.gameObject;
         }
 
-        const string HelpText =
-            "<color=#FFE14D>Cầm súng:</color> bấm (chạm) vào một người để bắn. Có 5 giây, hết giờ súng tự bắn bừa.\n\n" +
-            "<color=#FFE14D>Ngồi cạnh người bị bắn:</color> kêu Á thật nhanh trước khi vòng đếm hết, bằng phím <b>Space</b> hoặc nút <b>Á</b> góc dưới phải.\n\n" +
-            "<color=#FFE14D>Người bị bắn:</color> im lặng, đừng kêu Á.\n" +
-            "<color=#FFE14D>Người khác:</color> không bấm gì.\n\n" +
-            "<color=#FFE14D>Điểm:</color> kêu Á đúng và kịp +1. Làm sai (kêu nhầm, kêu chậm) −1. Người bắn được +1 cho mỗi người sai. Ai chạm điểm đích trước là thắng.\n\n" +
-            "<color=#FFE14D>Tạm dừng:</color> phím <b>P</b> hoặc <b>Esc</b>, hoặc nút dừng góc trên phải. Một người dừng là cả phòng cùng dừng.";
+        const string HelpText = PauseUI.HelpText;
 
         /* ---------- màn thắng ---------- */
         static GameObject MakeRankItem()

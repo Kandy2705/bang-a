@@ -33,7 +33,7 @@ namespace Game.Tests
             var r = Rules.Resolve(s);
             Assert.AreEqual(2, r.Wrong.Count);
             Assert.AreEqual(2, r.ShooterGain);
-            CollectionAssert.AreEqual(new[] { 2, 0, 1, 0, 0, 0 }, s.Scores); // không âm, ghế 2 bấm đúng +1
+            CollectionAssert.AreEqual(new[] { 2, 0, 1, -1, -1, 0 }, s.Scores); // điểm được âm, ghế 2 bấm đúng +1
             Rules.NextTurn(s);
             Assert.AreEqual(3, s.Shooter);
         }
@@ -94,11 +94,25 @@ namespace Game.Tests
         }
 
         [Test]
-        public void SpeedUp_WindowShrinks()
+        public void Window_ShrinksWithLeader()
         {
-            var s = Game(4, 1, new[] { 7, 0, 0, 0 }, new GameConfig { SpeedUp = true });
-            Rules.Shoot(s, 2);
-            Assert.AreEqual(1500, s.WindowMs);
+            int W(int lead) { var s = Game(4, 1, new[] { lead, 0, 0, 0 }, new GameConfig { WinScore = 5 }); Rules.Shoot(s, 2); return s.WindowMs; }
+            Assert.AreEqual(1500, W(0)); Assert.AreEqual(1500, W(1));
+            Assert.AreEqual(1000, W(2)); Assert.AreEqual(1000, W(3));
+            Assert.AreEqual(500, W(4));
+            var t = Game(4, 1, new[] { 12, 0, 0, 0 }, new GameConfig { WinScore = 15 }); Rules.Shoot(t, 2);
+            Assert.AreEqual(500, t.WindowMs);
+        }
+
+        [Test]
+        public void NegativeScores_AndWindowWhenLeaderNegative()
+        {
+            var s = Game(5, 0, new[] { 0, -2, 0, 0, 0 }, new GameConfig { WinScore = 5 });
+            Rules.Shoot(s, 2); Rules.PressA(s, 1, 200); Rules.PressA(s, 2, 200);   // 1 đúng, 2 bị bắn lỡ kêu, 3 trễ
+            Rules.Resolve(s);
+            CollectionAssert.AreEqual(new[] { 2, -1, -1, -1, 0 }, s.Scores);
+            var t = Game(4, 1, new[] { -1, -3, -2, -1 }, new GameConfig { WinScore = 5 }); Rules.Shoot(t, 2);
+            Assert.AreEqual(1500, t.WindowMs);
         }
 
         [Test]

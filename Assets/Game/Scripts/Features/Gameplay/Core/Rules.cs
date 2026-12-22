@@ -16,7 +16,7 @@ namespace Game.Features.Gameplay.Core
     {
         public int WinScore = 15;      // chạm 15 là thắng
         public int AimMs = 5000;       // 5 giây để chọn, hết giờ tự bắn
-        public int WindowMs = 2000;    // cửa sổ bấm Á
+        public int WindowMs = 1500;    // cửa sổ bấm Á lúc đầu ván (sau đó giảm dần, xem WindowMsFor)
         public bool SpeedUp = false;   // rút ngắn cửa sổ theo điểm người dẫn đầu (GDD mục 6)
         public bool Penalty = true;    // người sai bị -1 (luật GDD). Tắt thì chỉ người bắn được cộng.
         public bool CorrectBonus = true; // người ngồi cạnh bấm Á kịp được +1
@@ -92,13 +92,18 @@ namespace Game.Features.Gameplay.Core
             };
         }
 
+        /// <summary>
+        /// Thời gian bấm Á giảm dần theo điểm của người đang dẫn đầu so với điểm thắng:
+        /// 40% đầu đường 1,5 giây, 40% tiếp 1 giây, 20% cuối 0,5 giây.
+        /// Ví dụ chơi tới 5: dẫn đầu 0–1 điểm 1,5s, 2–3 điểm 1s, 4 điểm 0,5s.
+        /// </summary>
         public static int WindowMsFor(GameState s)
         {
-            if (!s.Cfg.SpeedUp) return s.Cfg.WindowMs;
-            int lead = s.Scores.Max();
-            if (lead >= 10) return 1000;
-            if (lead >= 5) return 1500;
-            return 2000;
+            int lead = s.Scores.Length == 0 ? 0 : s.Scores.Max();
+            int win = Math.Max(1, s.Cfg.WinScore);
+            if (lead * 5 < win * 2) return 1500;   // lead < 40%
+            if (lead * 5 < win * 4) return 1000;   // lead < 80%
+            return 500;
         }
 
         /// <summary>Hai ghế ngồi cạnh ghế i trên vòng tròn.</summary>
@@ -149,7 +154,7 @@ namespace Game.Features.Gameplay.Core
         /// Đóng cửa sổ Á và tính điểm.
         /// Sai: người bị bắn lỡ bấm, người ngồi cạnh không bấm kịp, người ngoài bấm nhầm.
         /// Người ngồi cạnh bấm Á kịp được +1.
-        /// Mỗi người sai -1 (không xuống dưới 0). Người bắn +1 cho mỗi người sai, trừ khi chính
+        /// Mỗi người sai -1 (điểm có thể âm). Người bắn +1 cho mỗi người sai, trừ khi chính
         /// người bắn cũng sai (ví dụ ván 3 người không bấm kịp): khi đó không được +1 nào.
         /// </summary>
         public static TurnResult Resolve(GameState s)
@@ -173,7 +178,7 @@ namespace Game.Features.Gameplay.Core
             if (s.Cfg.Penalty) foreach (var w in r.Wrong) delta[w.Player] -= 1;
             delta[s.Shooter] += r.ShooterGain;
             if (s.Cfg.CorrectBonus) foreach (var c in r.Correct) delta[c] += 1;
-            for (int i = 0; i < n; i++) s.Scores[i] = Math.Max(0, s.Scores[i] + delta[i]);
+            for (int i = 0; i < n; i++) s.Scores[i] += delta[i];   // điểm được xuống âm
             r.After = (int[])s.Scores.Clone();
 
             for (int i = 0; i < n; i++)
