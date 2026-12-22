@@ -872,11 +872,11 @@ PlayerSettings:
   captureStartupLogs: {}
   activeInputHandler: 1
   windowsGamepadBackendHint: 0
-  cloudProjectId: 6b8cd424-5bdf-4ba7-ae49-193c9ed9b3f4
+  cloudProjectId: 612b611c-9318-466d-861d-8a001e2d8fd3
   framebufferDepthMemorylessMode: 0
   qualitySettingsNames: []
   projectName: bang-a-game
-  organizationId: phungduongmtsfuonu
+  organizationId: ngotrieuman275
   cloudEnabled: 0
   legacyClampBlendShapeWeights: 0
   hmiLoadingImage: {fileID: 0}
