@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Game.Features.Online.Voice;
 using Game.Foundation.Tween;
 using Game.Foundation.UI;
 using Game.Foundation.UI.Common;
@@ -43,6 +44,8 @@ namespace Game.Features.Gameplay.UI
 
         public event Action PauseRequested;
         public event Action PressA;
+        /// <summary>Chạm vào một dòng bảng điểm (thứ tự người chơi trong SetScores).</summary>
+        public event Action<int> PlayerRowClicked;
 
         readonly List<ScoreRowView> _rows = new List<ScoreRowView>();
         Coroutine _resultAnim;
@@ -52,6 +55,7 @@ namespace Game.Features.Gameplay.UI
         void Awake()
         {
             _pauseButton.Click += () => PauseRequested?.Invoke();
+            MicButton.Ensure((RectTransform)_pauseButton.transform, -130);
             _aaPress.Down += Press; _aaPress.Quiet = true;
             _okButton.Clicked += HideResult;
             _hintGroup.alpha = 0; _toastGroup.alpha = 0;
@@ -83,13 +87,20 @@ namespace Game.Features.Gameplay.UI
         /* ---------- bảng điểm ---------- */
         public void SetScores(IList<(string name, Sprite avatar, int score, bool me)> list)
         {
-            while (_rows.Count < list.Count) _rows.Add(Instantiate(_scoreRowPrefab, _scoreRows));
+            while (_rows.Count < list.Count)
+            {
+                int row = _rows.Count;
+                var view = Instantiate(_scoreRowPrefab, _scoreRows);
+                view.Clicked += () => { if (row < _rowPlayer.Count) PlayerRowClicked?.Invoke(_rowPlayer[row]); };
+                _rows.Add(view);
+            }
             int best = int.MinValue;
             foreach (var r in list) best = Mathf.Max(best, r.score);
             // xếp theo điểm giảm dần
             var order = new List<int>();
             for (int i = 0; i < list.Count; i++) order.Add(i);
             order.Sort((a, b) => list[b].score != list[a].score ? list[b].score.CompareTo(list[a].score) : a.CompareTo(b));
+            _rowPlayer.Clear(); _rowPlayer.AddRange(order);
             for (int k = 0; k < _rows.Count; k++)
             {
                 _rows[k].gameObject.SetActive(k < list.Count);
@@ -98,6 +109,18 @@ namespace Game.Features.Gameplay.UI
                 _rows[k].Bind(r.name, r.avatar, r.score, k == 0 && best > 0, r.me);
             }
             _scoreboard.sizeDelta = new Vector2(_scoreboard.sizeDelta.x, 40 + 62 * list.Count);
+        }
+
+        readonly List<int> _rowPlayer = new List<int>();   // dòng thứ k đang hiện người chơi nào
+
+        /// <summary>Gắn biểu tượng mic cho từng dòng bảng điểm.</summary>
+        public void SetVoices(Func<int, (string id, bool mic)> of)
+        {
+            for (int k = 0; k < _rowPlayer.Count && k < _rows.Count; k++)
+            {
+                var v = of(_rowPlayer[k]);
+                _rows[k].SetVoice(v.id, v.mic);
+            }
         }
 
         /* ---------- gợi ý, thông báo ---------- */

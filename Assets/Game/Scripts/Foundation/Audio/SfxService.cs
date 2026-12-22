@@ -32,6 +32,9 @@ namespace Game.Foundation.Audio
         AudioClip _click;
         float _lastClick = -1;
 
+        /// <summary>Có người trong phòng đang nói: vặn nhỏ nhạc nền cho dễ nghe.</summary>
+        public static bool VoiceActive;
+
         bool _ducked;
         float _duck = 1;
 
@@ -99,7 +102,7 @@ namespace Game.Foundation.Audio
         void Update()
         {
             if (_config == null) return;
-            float target = _ducked ? _config.DuckedVolume : 1f;
+            float target = _ducked || VoiceActive ? _config.DuckedVolume : 1f;
             float step = Time.unscaledDeltaTime / Mathf.Max(.01f, _config.DuckFade);
             _duck = Mathf.MoveTowards(_duck, target, step);
             _music.volume = Muted || !_musicOn ? 0 : _config.MusicVolume * _duck;

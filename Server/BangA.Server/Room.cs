@@ -16,10 +16,14 @@ namespace BangA.Server
             public string Name;
             public int Character;
             public bool Bot;
+            public string Voice = "";  // mã trong kênh nói
+            public bool Mic;
             public bool Connected => Conn != null;
         }
 
         public readonly string Code;
+        /// <summary>Tên kênh nói: dài và ngẫu nhiên, vì mã 4 ký tự có thể trùng giữa hai máy chủ.</summary>
+        readonly string _voice = "banga-" + Guid.NewGuid().ToString("N");
         readonly Action<Room> _onEmpty;
         readonly List<Seat> _seats = new();
         readonly Random _rnd = new();
@@ -67,7 +71,7 @@ namespace BangA.Server
             Hub.Log($"{seat.Name} rời phòng {Code}");
             int seatIndex = _seats.IndexOf(seat);
             if (_state == RoomState.Lobby) _seats.Remove(seat);
-            else { seat.Conn = null; seat.Bot = true; }   // đang chơi: bot ngồi thay cho ván không vỡ
+            else { seat.Conn = null; seat.Bot = true; seat.Voice = ""; seat.Mic = false; }   // đang chơi: bot ngồi thay cho ván không vỡ
 
             if (Humans == 0) { _epoch++; _timers.Clear(); _onEmpty(this); return; }
             if (_host == seat || _host?.Connected != true) _host = _seats.First(s => s.Connected);
@@ -97,6 +101,14 @@ namespace BangA.Server
                     seat.Character = m.character;
                     BroadcastRoom();
                     return;
+                case NetType.Voice:
+                    {
+                        var id = m.voice ?? "";
+                        if (id.Length > 128 || (seat.Voice == id && seat.Mic == m.on)) return;
+                        seat.Voice = id; seat.Mic = m.on;
+                        BroadcastRoom();
+                        return;
+                    }
                 case NetType.Settings:
                     if (seat != _host || _state != RoomState.Lobby || m.settings == null) return;
                     _settings = Sanitize(m.settings);
@@ -285,7 +297,7 @@ namespace BangA.Server
             return n;
         }
 
-        NetPlayer[] Players() => _seats.Select(s => new NetPlayer { name = s.Name, character = s.Character, bot = s.Bot, connected = s.Connected }).ToArray();
+        NetPlayer[] Players() => _seats.Select(s => new NetPlayer { name = s.Name, character = s.Character, bot = s.Bot, connected = s.Connected, voice = s.Voice, mic = s.Mic }).ToArray();
 
         void BroadcastRoom()
         {
@@ -294,7 +306,7 @@ namespace BangA.Server
             for (int i = 0; i < _seats.Count; i++)
                 _seats[i].Conn?.Send(new NetMsg(NetType.Room)
                 {
-                    code = Code, you = i, host = host, state = _state, players = players, settings = _settings,
+                    code = Code, voice = _voice, you = i, host = host, state = _state, players = players, settings = _settings,
                     scores = _game?.Scores ?? new int[0], turn = _game?.Turn ?? 0, shooter = _game?.Shooter ?? -1,
                 });
         }

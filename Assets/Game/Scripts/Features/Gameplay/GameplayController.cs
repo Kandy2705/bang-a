@@ -4,6 +4,7 @@ using Game.Features.Gameplay.Core;
 using Game.Features.Gameplay.Data;
 using Game.Features.Gameplay.UI;
 using Game.Features.Gameplay.Views;
+using Game.Features.Online.Voice;
 using Game.Foundation.Audio;
 using Game.Foundation.UI;
 using UnityEngine;
@@ -55,6 +56,7 @@ namespace Game.Features.Gameplay
             };
             _board.LayoutChanged += _ => UpdateHudLayout();
             _board.gameObject.SetActive(false);
+            BindVoice();
         }
 
         /* ---------- vòng chơi ---------- */
@@ -72,6 +74,7 @@ namespace Game.Features.Gameplay
             _playUI = _ui.ShowView<PlayUI>(EAssetUI.PlayUI);
             _playUI.PauseRequested -= TogglePause; _playUI.PauseRequested += TogglePause;
             _playUI.PressA -= OnTouchPressA; _playUI.PressA += OnTouchPressA;
+            _playUI.PlayerRowClicked -= OnPlayerRow; _playUI.PlayerRowClicked += OnPlayerRow;
             _playUI.SetMode(mode);
             _playUI.Hint("");
             _playUI.SetPauseVisible(true);
@@ -90,6 +93,7 @@ namespace Game.Features.Gameplay
                 list.Add((State.Players[i].Name, look != null ? (look.Avatar != null ? look.Avatar : look.Normal) : null, State.Scores[i], i == Me));
             }
             _playUI.SetScores(list);
+            RefreshVoiceBadges();
         }
 
         /// <summary>Chọn người bắn đầu tiên: súng nhảy qua vài người rồi dừng ở State.Shooter.</summary>
@@ -292,6 +296,7 @@ namespace Game.Features.Gameplay
         void Update()
         {
             _net?.Pump();
+            SfxService.VoiceActive = VoiceChat.OthersSpeaking;
             if (Phase != EPhase.None)
             {
                 if (Key(KeySpace) && !_paused && Phase != EPhase.Over) { _playUI.PressFeedback(); PressMe(); }

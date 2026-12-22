@@ -1,0 +1,198 @@
+using System;
+using Game.Foundation.Tween;
+using Game.Foundation.UI.Common;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Game.Features.Gameplay.Views
+{
+    /// <summary>
+    /// Một nhân vật ngồi quanh vòng (prefab Gameplay/Prefabs/PlayerView).
+    /// Gốc (pivot) nằm ở chân; S là cạnh khung hình nhân vật. Ba tư thế vẽ sẵn: ngồi, cầm súng, hét Á.
+    /// </summary>
+    public class PlayerView : MonoBehaviour
+    {
+        [Header("Thân")]
+        [SerializeField] RectTransform _bob;
+        [SerializeField] Image _body;
+        [SerializeField] Image _exclaim;
+        [Header("Vòng dưới chân và hào quang")]
+        [SerializeField] Image _ring;
+        [SerializeField] Image _aura;
+        [SerializeField] Image _targetMark;
+        [SerializeField] Sprite _ringSeat, _ringMe, _ringGold, _ringGreen, _ringRed;
+        [SerializeField] Sprite _auraGreen, _auraRed;
+        [Header("Tên và điểm")]
+        [SerializeField] RectTransform _tag;
+        [SerializeField] TMP_Text _name;
+        [SerializeField] RectTransform _scoreBg;
+        [SerializeField] TMP_Text _score;
+        [Header("Chạm để bắn")]
+        [SerializeField] PressArea _hit;
+        [SerializeField] Color _meNameColor = new Color(1f, .561f, .671f);
+
+        public int Index { get; private set; }
+        public bool IsMe { get; private set; }
+        public Color Color { get; private set; }
+        public CharacterData Look { get; private set; }
+        public bool HasGun { get; private set; }
+        public bool Pickable { get; set; }
+        public float S { get; private set; } = 300;
+        public event Action<int> Picked;
+
+        RectTransform _rt;
+        public RectTransform Rect => _rt != null ? _rt : _rt = (RectTransform)transform;
+
+        float _bobPhase, _yellUntil, _shakeX, _gunAngle, _pop = 1;
+        bool _hover;
+        int _flash;            // 0 không, 1 xanh (đúng), 2 đỏ (sai)
+        int _shownScore = int.MinValue;
+        Coroutine _auraAnim;
+
+        public void Setup(int index, string playerName, CharacterData look, bool isMe)
+        {
+            Index = index; IsMe = isMe; Look = look; Color = look != null ? look.Shirt : Color.white;
+            _bobPhase = index * .37f;
+            if (look != null) _body.sprite = look.Normal;
+            // Baloo2 có dòng cao hơn thanh tên: để Ellipsis thì TMP cắt mất cả dòng (thanh trống trơn).
+            // Cho tràn theo chiều dọc, không xuống dòng, tên dài thì tự rút gọn.
+            _name.overflowMode = TextOverflowModes.Overflow;
+            _name.textWrappingMode = TextWrappingModes.NoWrap;
+            _name.text = Short(playerName, 10);
+            _name.color = isMe ? _meNameColor : Color.white;
+            _aura.color = new Color(1, 1, 1, 0);
+            _targetMark.color = new Color(1, 1, 1, 0);
+            _exclaim.color = new Color(1, 1, 1, 0);
+            SetScore(0, false);
+            _hit.Down += () => { if (Pickable) Picked?.Invoke(Index); }; _hit.Quiet = true;
+            _hit.Enter += () => _hover = true;
+            _hit.Exit += () => _hover = false;
+        }
+
+        static string Short(string s, int max) => string.IsNullOrEmpty(s) || s.Length <= max ? s : s.Substring(0, max - 1) + "…";
+
+        public void SetSize(float s)
+        {
+            S = s;
+            Rect.sizeDelta = new Vector2(s, s);
+            _ring.rectTransform.sizeDelta = _targetMark.rectTransform.sizeDelta = new Vector2(s, s * .5f);
+            _aura.rectTransform.sizeDelta = Vector2.one * s * 1.05f;
+            _exclaim.rectTransform.sizeDelta = Vector2.one * s * .32f;
+            _tag.sizeDelta = new Vector2(s * .95f, s * .15f);
+            _tag.anchoredPosition = new Vector2(0, -s * .12f);
+            _name.fontSize = _score.fontSize = s * .1f;
+        }
+
+        void Update()
+        {
+            float t = Time.time;
+            bool yell = t < _yellUntil;
+            var look = Look;
+            if (look != null) _body.sprite = yell && look.Yell != null ? look.Yell : HasGun && look.Gun != null ? look.Gun : look.Normal;
+
+            // nhún nhẹ khi ngồi (scale Y 1 → 0.97, 1.2 giây)
+            float breathe = 1 - .03f * (Mathf.Sin((t / 1.2f + _bobPhase) * Mathf.PI * 2) * .5f + .5f);
+            bool mark = Pickable && _hover;
+            float k = (mark ? 1.06f : 1f) * _pop;
+            bool flip = HasGun && !yell && Mathf.Cos(_gunAngle * Mathf.Deg2Rad) < -.05f;
+            _bob.localScale = new Vector3((flip ? -1 : 1) * k, k * breathe, 1);
+            _bob.anchoredPosition = new Vector2(_shakeX, 0);
+
+            // người vừa bị bắn: vòng đỏ nhấp nháy dưới chân suốt lúc chờ Á, để ai cũng biết bắn trúng ai
+            if (Shot) _targetMark.color = new Color(1f, .3f, .35f, .75f + .25f * Mathf.Sin(t * 12));
+            else _targetMark.color = new Color(1, 1, 1, mark ? .5f + .25f * Mathf.Sin(t * 9) : 0);
+
+            if (_flash > 0)
+            {
+                _ring.sprite = _flash == 2 ? _ringRed : _ringGreen;
+                _ring.color = new Color(1, 1, 1, .8f + .2f * Mathf.Sin(t * 12));
+            }
+            else
+            {
+                _ring.sprite = HasGun ? _ringGold : IsMe ? _ringMe : _ringSeat;
+                _ring.color = Color.white;
+            }
+        }
+
+        /* ---------- điểm ---------- */
+        public void SetScore(int value, bool bump = true)
+        {
+            if (_shownScore == value) return;
+            _shownScore = value;
+            _score.text = value.ToString();
+            if (bump) Tweener.Run(350, k => _scoreBg.localScale = Vector3.one * (1 + .5f * Mathf.Sin(k * Mathf.PI)), () => _scoreBg.localScale = Vector3.one, _scoreBg);
+        }
+
+        /* ---------- súng (đã vẽ sẵn trong tư thế cầm súng) ---------- */
+        public float GunAngle => _gunAngle;
+
+        public void GiveGun(float angleDeg, bool animate)
+        {
+            HasGun = true;
+            _gunAngle = angleDeg;
+            if (animate) Pop();
+        }
+
+        public void TakeGun() => HasGun = false;
+
+        /// <summary>Góc theo chiều kim đồng hồ trên màn hình (0 = sang phải). Chĩa sang trái thì lật hình.</summary>
+        public void SetGunAngle(float deg) => _gunAngle = deg;
+
+        /// <summary>Giật súng: lùi 8px (theo khung 300) trong 0.08 giây rồi về.</summary>
+        public void Recoil()
+        {
+            float back = -8f * S / 300f * (Mathf.Cos(_gunAngle * Mathf.Deg2Rad) < -.05f ? -1 : 1);
+            Tweener.Run(160, k => _shakeX = back * (k < .5f ? k * 2 : 2 - k * 2), () => _shakeX = 0, this);
+        }
+
+        void Pop() => Tweener.Run(200, k => _pop = Tweener.Keys(k, new[] { 0, .5f, 1 }, new[] { .9f, 1.08f, 1f }), () => _pop = 1, this);
+
+        /* ---------- hiệu ứng trên người ---------- */
+        /// <summary>Bị bắn: dấu !! rung cạnh người.</summary>
+        /// <summary>Đang là người bị bắn trong lượt này.</summary>
+        public bool Shot;
+
+        public void HitFlash()
+        {
+            var ex = _exclaim.rectTransform;
+            var basePos = new Vector2(S * .42f, S * .85f);
+            Tweener.Run(800, k =>
+            {
+                _exclaim.color = new Color(1, 1, 1, k < .8f ? 1 : (1 - k) * 5);
+                ex.anchoredPosition = basePos + new Vector2(Mathf.Sin(k * 60) * S * .015f, 0);
+                ex.localScale = Vector3.one * Mathf.Min(1, k * 8);
+            }, () => _exclaim.color = new Color(1, 1, 1, 0), this);
+        }
+
+        /// <summary>Hét Á: đổi sang tư thế hét 0.6 giây, bật lên.</summary>
+        public void Yell()
+        {
+            _yellUntil = Time.time + .6f;
+            Pop();
+        }
+
+        /// <summary>Hào quang + vòng chân xanh (đúng) hoặc đỏ (sai), nhấp nháy tới khi tắt.</summary>
+        public void Aura(bool red)
+        {
+            Tweener.Stop(_auraAnim);
+            _flash = red ? 2 : 1;
+            _aura.sprite = red ? _auraRed : _auraGreen;
+            _auraAnim = Tweener.Run(150, k => _aura.color = new Color(1, 1, 1, k), null, _aura);
+            if (red)
+            {
+                float sx = S * .04f;
+                Tweener.Run(380, k => _shakeX = Mathf.Sin(k * Mathf.PI * 4) * sx * (1 - k), () => _shakeX = 0, this);
+            }
+        }
+
+        public void AuraOff()
+        {
+            _flash = 0;
+            if (_aura.color.a <= .01f) return;
+            Tweener.Stop(_auraAnim);
+            float a0 = _aura.color.a;
+            _auraAnim = Tweener.Run(150, k => _aura.color = new Color(1, 1, 1, a0 * (1 - k)), null, _aura);
+        }
+    }
+}

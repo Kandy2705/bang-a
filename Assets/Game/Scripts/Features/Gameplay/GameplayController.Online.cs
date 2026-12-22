@@ -5,6 +5,7 @@ using Game.Features.Gameplay.UI;
 using Game.Features.Online;
 using Game.Features.Online.Shared;
 using Game.Features.Online.UI;
+using Game.Features.Online.Voice;
 using Game.Foundation.UI;
 using UnityEngine;
 
@@ -54,6 +55,7 @@ namespace Game.Features.Gameplay
             _onlineUI.SettingsRequested -= OnSettings; _onlineUI.SettingsRequested += OnSettings;
             _onlineUI.StartRequested -= OnStart; _onlineUI.StartRequested += OnStart;
             _onlineUI.LeaveRequested -= OnLeaveRoom; _onlineUI.LeaveRequested += OnLeaveRoom;
+            _onlineUI.PlayerRowClicked -= OnLobbyRow; _onlineUI.PlayerRowClicked += OnLobbyRow;
         }
 
         void ResetTable()
@@ -168,13 +170,14 @@ namespace Game.Features.Gameplay
 
         void OnStart() => _net?.Send(new NetMsg(NetType.Start));
 
-        void OnLeaveRoom() { _net?.Send(new NetMsg(NetType.Leave)); _room = null; _onlineUI?.ShowConnect(""); }
+        void OnLeaveRoom() { _net?.Send(new NetMsg(NetType.Leave)); _room = null; VoiceChat.Exit(); _onlineUI?.ShowConnect(""); }
 
         /// <summary>Rời phòng và ngắt kết nối (về màn kết nối, hoặc trước khi vào phòng khác).</summary>
         void LeaveOnline()
         {
             _online = false;
             _room = null;
+            VoiceChat.Exit();
             if (_net == null) return;
             if (_net.Connected) _net.Send(new NetMsg(NetType.Leave));
             _net.Close();
@@ -210,6 +213,8 @@ namespace Game.Features.Gameplay
         {
             var before = _room;
             _room = m;
+            VoiceChat.Enter(m.voice);
+            SendVoice();
             if (m.state == RoomState.Lobby)
             {
                 if (_online || _onlineUI == null || !_onlineUI.IsOpen)
@@ -228,6 +233,7 @@ namespace Game.Features.Gameplay
                 }
                 return;
             }
+            RefreshVoiceBadges();
             // đang chơi: báo ai rớt mạng (bot chơi thay)
             if (_online && before != null && State != null && before.players.Length == m.players.Length)
                 for (int s = 0; s < m.players.Length; s++)
@@ -260,6 +266,7 @@ namespace Game.Features.Gameplay
             State.Shooter = Loc(m.shooter);
             int bots = m.players.Count(p => p.bot);
             BuildTable(looks, $"phòng {_room?.code}");
+            RefreshVoiceBadges();
             PlayIntro(null);   // server gửi "turn" khi màn chọn người bắn đầu chạy xong
         }
 
@@ -416,6 +423,55 @@ namespace Game.Features.Gameplay
         void LeaveToLobby() { RequestPause(false); BackToLobby(); }
         void ExitRoom() { RequestPause(false); ShowOnline(); }
 
-        void OnDestroy() => _net?.Close();
+        /* ---------- nói chuyện trong phòng ---------- */
+        void BindVoice()
+        {
+            VoiceChat.Changed -= SendVoice; VoiceChat.Changed += SendVoice;
+            VoiceChat.Notice -= OnVoiceNotice; VoiceChat.Notice += OnVoiceNotice;
+        }
+
+        /// <summary>Báo server mã kênh nói và mic của mình khi khác với điều server đang biết.</summary>
+        void SendVoice()
+        {
+            if (_room == null || _net == null || !_net.Connected || VoiceChat.State != EVoiceState.Ready) return;
+            if (_room.you < 0 || _room.you >= _room.players.Length) return;
+            var mine = _room.players[_room.you];
+            if (mine.voice == VoiceChat.MyId && mine.mic == VoiceChat.MicOn) return;
+            _net.Send(new NetMsg(NetType.Voice) { voice = VoiceChat.MyId, on = VoiceChat.MicOn });
+        }
+
+        void OnVoiceNotice(string text)
+        {
+            if (_onlineUI != null && _onlineUI.IsOpen) _onlineUI.LobbyStatus(text);
+            else _playUI?.Toast(text, 2200);
+        }
+
+        NetPlayer Seat(int seat) => _room != null && seat >= 0 && seat < _room.players.Length ? _room.players[seat] : null;
+
+        void RefreshVoiceBadges()
+        {
+            if (!_online || _room == null || _room.players.Length != _n) return;
+            (string, bool) Of(int local) { var p = Seat(Srv(local)); return p == null ? ("", false) : (p.voice, p.mic); }
+            for (int i = 0; i < _board.Players.Count && i < _n; i++) { var v = Of(i); _board.Players[i].SetVoice(v.Item1, v.Item2); }
+            _playUI?.SetVoices(Of);
+        }
+
+        void OnLobbyRow(int seat) => ToggleMutePlayer(Seat(seat));
+        void OnPlayerRow(int local) { if (_online) ToggleMutePlayer(Seat(Srv(local))); }
+
+        /// <summary>Tắt/mở tiếng một người, chỉ trên máy này.</summary>
+        void ToggleMutePlayer(NetPlayer p)
+        {
+            if (p == null || string.IsNullOrEmpty(p.voice) || p.voice == VoiceChat.MyId) return;
+            OnVoiceNotice(VoiceChat.ToggleMute(p.voice) ? $"Đã tắt tiếng {Esc(p.name)}" : $"Đã mở tiếng {Esc(p.name)}");
+        }
+
+        void OnDestroy()
+        {
+            VoiceChat.Changed -= SendVoice;
+            VoiceChat.Notice -= OnVoiceNotice;
+            VoiceChat.Exit();
+            _net?.Close();
+        }
     }
 }

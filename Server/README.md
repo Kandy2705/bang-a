@@ -55,11 +55,12 @@ hai bên cùng vào một phòng.
 | `settings` settings | chủ phòng đổi luật |
 | `start` / `again` / `leave` | chủ phòng bắt đầu, về phòng chờ, rời phòng |
 | `shoot` target | người cầm súng bắn |
+| `voice` voice, on | mã của mình trong kênh nói (Vivox) và mic đang mở hay tắt |
 | `aa` ms | bấm Á, ms tính từ lúc nhận BANG |
 
 | Từ server | Ý nghĩa |
 |---|---|
-| `room` code, you, host, state, players, settings | trạng thái phòng (gửi riêng từng người) |
+| `room` code, voice (tên kênh nói), you, host, state, players, settings | trạng thái phòng (gửi riêng từng người) |
 | `begin` players, settings, shooter | ván bắt đầu |
 | `turn` turn, shooter, scores | lượt mới |
 | `bang` shooter, target, windowMs | đã bắn, mở cửa sổ Á |

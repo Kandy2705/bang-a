@@ -5,6 +5,7 @@ using Game.Features.Gameplay.Core;
 using Game.Features.Gameplay.Data;
 using Game.Features.Gameplay.UI;
 using Game.Features.Online.Shared;
+using Game.Features.Online.Voice;
 using Game.Foundation.Tween;
 using Game.Foundation.UI;
 using Game.Foundation.UI.Common;
@@ -75,6 +76,8 @@ namespace Game.Features.Online.UI
         public event Action<string> JoinRequested;
         public event Action<int> PickRequested;
         public event Action<NetSettings> SettingsRequested;
+        /// <summary>Chạm vào một người trong danh sách phòng chờ (số ghế).</summary>
+        public event Action<int> PlayerRowClicked;
 
         static readonly Color ChipOnText = new Color(.353f, .176f, .047f);
 
@@ -118,6 +121,7 @@ namespace Game.Features.Online.UI
             _startButton.Clicked += () => StartRequested?.Invoke();
             _hostOpenButton.Click += () => Popup(_hostPanel, true);
             _hostClose.Click += () => Popup(_hostPanel, false);
+            MicButton.Ensure((RectTransform)_backButton.transform, 140);
             _toast.localScale = Vector3.zero;
             Popup(_joinPopup, false); Popup(_settingsPopup, false); Popup(_helpPopup, false); Popup(_hostPanel, false);
         }
@@ -191,7 +195,7 @@ namespace Game.Features.Online.UI
             c.Label.alpha = enabled ? 1 : .55f;
         }
 
-        void Toast(string s)
+        public void Toast(string s)
         {
             _toastText.text = s;
             Tweener.Run(1300, k => _toast.localScale = Vector3.one * Tweener.Keys(k, new[] { 0, .12f, .2f, .85f, 1 }, new[] { 0, 1.1f, 1, 1, 0f }), null, _toast, unscaled: true);
@@ -238,7 +242,13 @@ namespace Game.Features.Online.UI
             _codeLabel.text = $"Phòng: {room.code}";
             _hostCrown.SetActive(host);
             _playersLabel.text = $"{n} / {NetConst.MaxPlayers}";
-            while (_rows.Count < n) _rows.Add(Instantiate(_playerItemPrefab, _playerList));
+            while (_rows.Count < n)
+            {
+                int seat = _rows.Count;
+                var row = Instantiate(_playerItemPrefab, _playerList);
+                row.Clicked += () => PlayerRowClicked?.Invoke(seat);
+                _rows.Add(row);
+            }
             for (int i = 0; i < _rows.Count; i++)
             {
                 _rows[i].gameObject.SetActive(i < n);
@@ -247,6 +257,7 @@ namespace Game.Features.Online.UI
                 string tag = p.bot ? "Bot" : "";   // bỏ chữ "Bạn" cạnh tên mình
                 _rows[i].Bind(p.name, _config.Character(p.character), tag, i == room.you, p.bot, i == room.host);
                 _rows[i].SetDivider(i > 0);
+                _rows[i].SetVoice(p.voice, p.mic);
             }
             _playerListPanel.sizeDelta = new Vector2(_playerListPanel.sizeDelta.x, 26 * 2 + 8 + 88 * n);   // khớp BangABuilder.ListPad/ListRowH
 

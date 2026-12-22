@@ -1,4 +1,5 @@
 using System;
+using Game.Features.Online.Voice;
 using Game.Foundation.Tween;
 using Game.Foundation.UI.Common;
 using TMPro;
@@ -69,6 +70,9 @@ namespace Game.Features.Gameplay.Views
             _hit.Enter += () => _hover = true;
             _hit.Exit += () => _hover = false;
         }
+
+        /// <summary>Biểu tượng mic ở đầu bảng tên. voiceId rỗng (bot) thì ẩn.</summary>
+        public void SetVoice(string voiceId, bool micOn) => VoiceBadge.For(_tag, new Vector2(0, 0), S * .17f).Bind(voiceId, micOn);
 
         static string Short(string s, int max) => string.IsNullOrEmpty(s) || s.Length <= max ? s : s.Substring(0, max - 1) + "…";
 

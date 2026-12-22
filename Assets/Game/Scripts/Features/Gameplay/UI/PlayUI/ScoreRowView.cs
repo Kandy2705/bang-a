@@ -1,3 +1,6 @@
+using System;
+using Game.Features.Online.Voice;
+using Game.Foundation.UI.Common;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -14,6 +17,25 @@ namespace Game.Features.Gameplay.UI
         [SerializeField] TMP_Text _score;
         [SerializeField] Color _leadColor = new Color(1f, .824f, .247f);
         [SerializeField] Color _meColor = new Color(1f, .561f, .671f);
+
+        /// <summary>Chạm vào dòng này (để tắt/mở tiếng người đó).</summary>
+        public event Action Clicked;
+        VoiceBadge _voice;
+
+        /// <summary>Biểu tượng mic ở góc ảnh đầu. voiceId rỗng (bot) thì ẩn.</summary>
+        public void SetVoice(string voiceId, bool micOn)
+        {
+            if (_voice == null)
+            {
+                _voice = VoiceBadge.For((RectTransform)transform, new Vector2(54, -14), 34);
+                if (GetComponent<Graphic>() == null) gameObject.AddComponent<Image>().color = Color.clear;   // để nhận chạm
+                var press = GetComponent<PressArea>();
+                if (press == null) press = gameObject.AddComponent<PressArea>();
+                press.Quiet = true;
+                press.Click += () => Clicked?.Invoke();
+            }
+            _voice.Bind(voiceId, micOn);
+        }
 
         public void Bind(string playerName, Sprite avatar, int score, bool leader, bool me)
         {

@@ -1,4 +1,7 @@
+using System;
 using Game.Features.Gameplay;
+using Game.Features.Online.Voice;
+using Game.Foundation.UI.Common;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -30,6 +33,25 @@ namespace Game.Features.Online.UI
             _name.color = host ? HostColor : NameColor;
             _bg.color = Color.clear;   // như ảnh mẫu: mọi dòng nền trong suốt
             _face.color = faded ? new Color(1, 1, 1, .7f) : Color.white;
+        }
+
+        /// <summary>Chạm vào dòng này (để tắt/mở tiếng người đó).</summary>
+        public event Action Clicked;
+        VoiceBadge _voice;
+
+        /// <summary>Biểu tượng mic ở góc ảnh đầu. voiceId rỗng (bot) thì ẩn.</summary>
+        public void SetVoice(string voiceId, bool micOn)
+        {
+            if (_voice == null)
+            {
+                _voice = VoiceBadge.For((RectTransform)transform, new Vector2(58, -18), 38);
+                _bg.raycastTarget = true;
+                var press = GetComponent<PressArea>();
+                if (press == null) press = gameObject.AddComponent<PressArea>();
+                press.Quiet = true;
+                press.Click += () => Clicked?.Invoke();
+            }
+            _voice.Bind(voiceId, micOn);
         }
 
         /// <summary>Gạch mảnh phía trên dòng (ẩn ở dòng đầu).</summary>
