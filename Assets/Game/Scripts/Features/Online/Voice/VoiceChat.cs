@@ -217,7 +217,8 @@ namespace Game.Features.Online.Voice
                 v.ChannelLeft -= OnChannelLeft; v.ChannelLeft += OnChannelLeft;
                 _hooked = true;
             }
-            if (!v.IsLoggedIn) await v.LoginAsync();
+            // mặc định Vivox chỉ báo lúc bắt đầu/ngừng nói; cần độ to liên tục để vạch xanh trong mic lên xuống theo tiếng
+            if (!v.IsLoggedIn) await v.LoginAsync(new LoginOptions { ParticipantUpdateFrequency = ParticipantPropertyUpdateFrequency.TenPerSecond });
             MyId = v.SignedInPlayerId ?? "";
         }
 
@@ -271,6 +272,9 @@ namespace Game.Features.Online.Voice
             return p.SpeechDetected && !Muted.Contains(id) && (id != MyId || MicOn);
         }
 
+        /// <summary>Độ to của tiếng đang nhận từ người này, 0 (im) tới 1 (rất to). Id của bạn: độ to mic của bạn.</summary>
+        public static float Level(string id) => IsSpeaking(id) ? Mathf.Clamp01((float)People[id].AudioEnergy) : 0;
+
         public static bool OthersSpeaking
         {
             get
@@ -287,6 +291,7 @@ namespace Game.Features.Online.Voice
         static void BackendMic(bool on) { }
         static void BackendMute(string id, bool mute) { }
         public static bool IsSpeaking(string id) => false;
+        public static float Level(string id) => 0;
         public static bool OthersSpeaking => false;
 #endif
     }

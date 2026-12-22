@@ -517,7 +517,8 @@ PlayerSettings:
   enableCrashReportAPI: 0
   cameraUsageDescription: 
   locationUsageDescription: 
-  microphoneUsageDescription: 
+  microphoneUsageDescription: "B\u1EB1ng \xC1 d\xF9ng mic \u0111\u1EC3 b\u1EA1n n\xF3i
+    chuy\u1EC7n v\u1EDBi m\u1ECDi ng\u01B0\u1EDDi trong ph\xF2ng."
   bluetoothUsageDescription: 
   macOSTargetOSVersion: 12.0
   switchNMETAOverride: 

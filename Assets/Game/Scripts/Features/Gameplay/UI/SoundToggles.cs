@@ -81,6 +81,8 @@ namespace Game.Features.Gameplay.UI
             float x = (size + spacing) / 2;
             t._soundButton = MakeButton(row, "SoundButton", "Âm thanh", Load("sound_on"), new Vector2(-x, 0), size, labelTemplate);
             t._musicButton = MakeButton(row, "MusicButton", "Nhạc nền", Load("music_on"), new Vector2(x, 0), size, labelTemplate);
+            // AddComponent đã chạy Awake/OnEnable lúc hai nút chưa được gán: nối sự kiện lại ngay bây giờ
+            t._wired = false; t.Wire(); t.Refresh();
             return t;
         }
 

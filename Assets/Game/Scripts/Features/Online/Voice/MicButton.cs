@@ -12,16 +12,19 @@ namespace Game.Features.Online.Voice
     public class MicButton : MonoBehaviour
     {
         public const string NodeName = "MicButton";
+        static readonly Rect Head = Rect.MinMaxRect(.4051f, .4513f, .5949f, .7897f);   // đầu mic trong mic_on
 
         Image _img;
         Sprite _on, _off;
         bool _down;
+        VoiceMeter _meter;
 
         void Awake()
         {
             _img = GetComponent<Image>();
             _on = Resources.Load<Sprite>("SoundUI/mic_on");
             _off = Resources.Load<Sprite>("SoundUI/mic_off");
+            _meter = new VoiceMeter(transform, Head);
             var press = GetComponent<PressArea>();
             press.Down += () => _down = true;
             press.Up += () => _down = false;
@@ -40,10 +43,9 @@ namespace Game.Features.Online.Voice
 
         void Update()
         {
-            // bạn đang nói và mic có nhận tiếng: nút phập phồng
-            float k = _down ? .92f : 1f;
-            if (VoiceChat.MicOn && VoiceChat.IsSpeaking(VoiceChat.MyId)) k *= 1.05f + .05f * Mathf.Sin(Time.unscaledTime * 14);
-            transform.localScale = Vector3.one * k;
+            // vạch xanh theo tiếng mic của bạn nhận được: nói mà không thấy xanh là mic chưa có tiếng
+            _meter.Show(VoiceChat.Level(VoiceChat.MyId));
+            transform.localScale = Vector3.one * (_down ? .92f : 1f);
         }
 
         /// <summary>Tạo nút cạnh <paramref name="beside"/> (cùng neo, cùng cỡ), lệch ngang <paramref name="dx"/>.</summary>

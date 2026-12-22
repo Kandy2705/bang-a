@@ -26,6 +26,9 @@ namespace Game.App
         void Awake()
         {
             Application.targetFrameRate = 60;
+#if UNITY_EDITOR || UNITY_STANDALONE
+            Application.runInBackground = true;   // bấm sang cửa sổ khác vẫn giữ kết nối phòng và nghe được tiếng nói
+#endif
             AutoWire();
             if (_uiAssets == null || _audioConfig == null || _gameplayConfig == null || _uiRoot == null || _sfx == null || _gameplay == null)
             {
