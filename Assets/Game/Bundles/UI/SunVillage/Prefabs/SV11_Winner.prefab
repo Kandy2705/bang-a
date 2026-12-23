@@ -1560,7 +1560,7 @@ MonoBehaviour:
     AnchorMin: {x: 0.5, y: 0}
     AnchorMax: {x: 0.5, y: 0}
     Pivot: {x: 0.5, y: 0}
-    Position: {x: 0, y: 420}
+    Position: {x: 0, y: 570}
     Size: {x: 900, y: 600}
     Scale: 1.36
 --- !u!1 &4834906127706782935
