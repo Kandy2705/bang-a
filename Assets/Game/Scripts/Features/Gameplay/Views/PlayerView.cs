@@ -60,6 +60,7 @@ namespace Game.Features.Gameplay.Views
             Index = index; IsMe = isMe; Look = look; Color = look != null ? look.Shirt : Color.white;
             _bobPhase = index * .37f;
             if (look != null) _body.sprite = look.Normal;
+            BuildAim();
             // Baloo2 có dòng cao hơn thanh tên: để Ellipsis thì TMP cắt mất cả dòng (thanh trống trơn).
             // Cho tràn theo chiều dọc, không xuống dòng, tên dài thì tự rút gọn.
             _name.overflowMode = TextOverflowModes.Overflow;
@@ -97,7 +98,8 @@ namespace Game.Features.Gameplay.Views
             float t = Time.time;
             bool yell = t < _yellUntil;
             var look = Look;
-            if (look != null) _body.sprite = yell && look.Yell != null ? look.Yell : HasGun && look.Gun != null ? look.Gun : look.Normal;
+            if (look != null) _body.sprite = yell && look.Yell != null ? look.Yell : HasGun && look.Gun != null ? (_gun != null ? look.AimBody : look.Gun) : look.Normal;
+            UpdateAim(yell);
 
             _body.color = Blocked ? BlockedTint : Color.white;
 
@@ -105,8 +107,7 @@ namespace Game.Features.Gameplay.Views
             float breathe = 1 - .03f * (Mathf.Sin((t / 1.2f + _bobPhase) * Mathf.PI * 2) * .5f + .5f);
             bool mark = Pickable && _hover;
             float k = (mark ? 1.06f : 1f) * _pop;
-            bool flip = HasGun && !yell && Mathf.Cos(_gunAngle * Mathf.Deg2Rad) < -.05f;
-            _bob.localScale = new Vector3((flip ? -1 : 1) * k, k * breathe, 1);
+            _bob.localScale = new Vector3((_left && HasGun && !yell ? -1 : 1) * k, k * breathe, 1);
             _bob.anchoredPosition = new Vector2(_shakeX, 0);
 
             // người vừa bị bắn: vòng đỏ nhấp nháy dưới chân suốt lúc chờ Á, để ai cũng biết bắn trúng ai
@@ -134,13 +135,15 @@ namespace Game.Features.Gameplay.Views
             if (bump) Tweener.Run(350, k => _scoreBg.localScale = Vector3.one * (1 + .5f * Mathf.Sin(k * Mathf.PI)), () => _scoreBg.localScale = Vector3.one, _scoreBg);
         }
 
-        /* ---------- súng (đã vẽ sẵn trong tư thế cầm súng) ---------- */
+        /* ---------- súng ---------- */
         public float GunAngle => _gunAngle;
 
         public void GiveGun(float angleDeg, bool animate)
         {
             HasGun = true;
             _gunAngle = angleDeg;
+            _left = Mathf.Cos(angleDeg * Mathf.Deg2Rad) < -.05f;
+            _tilt = Elevation; _tiltSpeed = 0;
             if (animate) Pop();
         }
 
@@ -149,10 +152,57 @@ namespace Game.Features.Gameplay.Views
         /// <summary>Góc theo chiều kim đồng hồ trên màn hình (0 = sang phải). Chĩa sang trái thì lật hình.</summary>
         public void SetGunAngle(float deg) => _gunAngle = deg;
 
+        // Súng và cẳng tay là hai lớp riêng nằm trên thân, súng xoay quanh cổ tay theo hướng ngắm.
+        Image _gun, _hand;
+        bool _left;                 // đang quay sang trái
+        float _tilt, _tiltSpeed;    // độ ngước của súng, đuổi theo hướng ngắm như có lò xo nên hơi lắc lư
+
+        /// <summary>Độ ngước của hướng ngắm (0 ngang, dương là lên). Không cho dựng đứng hẳn, kẻo che mặt.</summary>
+        float Elevation
+        {
+            get
+            {
+                float r = _gunAngle * Mathf.Deg2Rad;
+                return Mathf.Clamp(Mathf.Atan2(-Mathf.Sin(r), Mathf.Abs(Mathf.Cos(r))) * Mathf.Rad2Deg, -35, 75);
+            }
+        }
+
+        void BuildAim()
+        {
+            if (Look == null || Look.AimBody == null || Look.AimGun == null || Look.AimHand == null) return;
+            Image Layer(string name, Sprite sprite, int order)
+            {
+                var go = new GameObject(name, typeof(RectTransform), typeof(Image));
+                var im = go.GetComponent<Image>();
+                im.sprite = sprite; im.raycastTarget = false; im.preserveAspect = true; im.enabled = false;
+                var rt = im.rectTransform;
+                rt.SetParent(_body.transform.parent, false);
+                rt.SetSiblingIndex(_body.transform.GetSiblingIndex() + order);
+                rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one;
+                rt.pivot = new Vector2(Look.AimPivot.x / 512f, 1 - Look.AimPivot.y / 512f);
+                rt.offsetMin = rt.offsetMax = Vector2.zero;
+                return im;
+            }
+            _gun = Layer("Gun", Look.AimGun, 1);
+            _hand = Layer("GunHand", Look.AimHand, 2);
+        }
+
+        void UpdateAim(bool yell)
+        {
+            float cos = Mathf.Cos(_gunAngle * Mathf.Deg2Rad);
+            if (Mathf.Abs(cos) > .08f) _left = cos < 0;   // gần thẳng đứng thì giữ nguyên bên đang quay, khỏi lật qua lật lại
+            if (_gun == null) return;
+            _gun.enabled = _hand.enabled = HasGun && !yell;
+            float dt = Mathf.Min(Time.deltaTime, 1 / 30f);
+            _tiltSpeed += ((Elevation - _tilt) * 260 - _tiltSpeed * 19) * dt;
+            _tilt += _tiltSpeed * dt;
+            _gun.rectTransform.localEulerAngles = new Vector3(0, 0, _tilt - Look.AimAngle + Mathf.Sin(Time.time * 2.6f + _bobPhase) * 1.5f);
+        }
+
         /// <summary>Giật súng: lùi 8px (theo khung 300) trong 0.08 giây rồi về.</summary>
         public void Recoil()
         {
-            float back = -8f * S / 300f * (Mathf.Cos(_gunAngle * Mathf.Deg2Rad) < -.05f ? -1 : 1);
+            float back = -8f * S / 300f * (_left ? -1 : 1);
             Tweener.Run(160, k => _shakeX = back * (k < .5f ? k * 2 : 2 - k * 2), () => _shakeX = 0, this);
         }
 

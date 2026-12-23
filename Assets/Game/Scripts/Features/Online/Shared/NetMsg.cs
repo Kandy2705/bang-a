@@ -91,12 +91,12 @@ namespace Game.Features.Online.Shared
     {
         public const int DefaultPort = 5080;
         /// <summary>Tăng khi gói tin hoặc luật bắn đổi; máy khách thấy server cũ hơn thì bật lại server trên máy.</summary>
-        public const int Protocol = 9;
+        public const int Protocol = 10;
         public const int MaxPlayers = 8, MinPlayers = 4;
         /// <summary>Thời gian màn chọn người bắn đầu (súng nhảy qua các ghế), giống bản bot.</summary>
         public static int IntroMs(int players, int firstShooter) => (players + firstShooter + 1) * 110 + 1400;
-        /// <summary>Thời gian hiện kết quả lượt và chuyền súng trước khi sang lượt mới.</summary>
-        public const int ResultMs = 4600;
+        /// <summary>Thời gian hiện +1 / −1 và chuyền súng trước khi sang lượt mới. Người bắn được mấy điểm thì hiện bấy nhiêu chữ +1, mỗi chữ 0,26 giây.</summary>
+        public static int ResultMs(int shooterGain) => 2450 + 260 * shooterGain;
         /// <summary>Cho phép tiếng Á tới trễ một chút vì đường truyền.</summary>
         public const int GraceMs = 250;
         /// <summary>Tên 15 nhân vật, cùng thứ tự với GameplayConfig.Characters (server đặt tên bot theo đây).</summary>

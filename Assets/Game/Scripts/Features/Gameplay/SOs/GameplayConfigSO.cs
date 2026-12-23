@@ -13,6 +13,12 @@ namespace Game.Features.Gameplay
         public Sprite Normal;
         public Sprite Yell;
         [Tooltip("Tư thế cầm súng (chĩa sang phải)")] public Sprite Gun;
+        [Header("Tư thế cầm súng tách lớp, để súng xoay theo hướng ngắm (Tools/CharGen/cut_gun_arm.swift)")]
+        [Tooltip("Thân, không có súng")] public Sprite AimBody;
+        [Tooltip("Súng, xoay quanh AimPivot")] public Sprite AimGun;
+        [Tooltip("Cẳng tay, nằm đè lên súng")] public Sprite AimHand;
+        [Tooltip("Cổ tay, theo ảnh 512×512, gốc ở góc trên bên trái")] public Vector2 AimPivot;
+        [Tooltip("Độ ngước sẵn của súng trong hình")] public float AimAngle;
         [Tooltip("Ảnh đầu: ô chọn nhân vật, danh sách phòng, bảng điểm")] public Sprite Avatar;
         [Tooltip("Tư thế thắng (màn kết thúc)")] public Sprite Win;
         [Tooltip("Màu áo: dùng cho chấm màu ở bảng xếp hạng và pháo giấy")] public Color Shirt = Color.white;

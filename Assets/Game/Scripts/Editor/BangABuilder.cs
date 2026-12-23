@@ -220,9 +220,9 @@ namespace Game.Editor
                 ti.textureCompression = path.Contains("/Arts/Textures/") ? TextureImporterCompression.CompressedHQ : TextureImporterCompression.Compressed;
                 var st = new TextureImporterSettings();
                 ti.ReadTextureSettings(st);
-                st.spriteMeshType = SpriteMeshType.FullRect;
+                st.spriteMeshType = file.EndsWith("_aim_gun") || file.EndsWith("_aim_hand") ? SpriteMeshType.Tight : SpriteMeshType.FullRect;   // hai lớp này phần lớn là trống: Tight để atlas cắt bớt
                 // tư thế nhân vật: gốc ở chân để đứng đúng trên vòng dưới chân
-                bool pose = file.StartsWith("char_") && (file.EndsWith("_idle") || file.EndsWith("_shooter") || file.EndsWith("_aa") || file.EndsWith("_win"));
+                bool pose = file.StartsWith("char_") && (file.EndsWith("_idle") || file.EndsWith("_shooter") || file.Contains("_aim_") || file.EndsWith("_aa") || file.EndsWith("_win"));
                 st.spriteAlignment = (int)(pose ? SpriteAlignment.Custom : SpriteAlignment.Center);
                 st.spritePivot = pose ? new Vector2(.5f, FeetY) : new Vector2(.5f, .5f);
                 ti.SetTextureSettings(st);
@@ -429,12 +429,21 @@ namespace Game.Editor
             {
                 Id = t.id, Name = t.name, Shirt = Hex(t.shirt), Hand = Hex(t.hand),
                 Normal = Sp(CharArt + $"char_{t.id}_idle.png"), Yell = Sp(CharArt + $"char_{t.id}_aa.png"),
-                Gun = Sp(CharArt + $"char_{t.id}_shooter.png"), Avatar = Sp(CharArt + $"char_{t.id}_avatar.png"),
+                Gun = Sp(CharArt + $"char_{t.id}_shooter.png"),
+                AimBody = Sp(CharArt + $"char_{t.id}_aim_body.png"), AimGun = Sp(CharArt + $"char_{t.id}_aim_gun.png"), AimHand = Sp(CharArt + $"char_{t.id}_aim_hand.png"),
+                AimPivot = new Vector2(AimPivots[t.id].x, AimPivots[t.id].y), AimAngle = AimPivots[t.id].angle,
+                Avatar = Sp(CharArt + $"char_{t.id}_avatar.png"),
                 Win = Sp(CharWinTex + $"char_{t.id}_win.png"),
             }).ToList();
             EditorUtility.SetDirty(c.Gameplay);
             return c;
         }
+
+        /// <summary>Cổ tay và độ ngước sẵn của súng, chép từ Tools/CharGen/cut_gun_arm.swift.</summary>
+        static readonly Dictionary<string, (float x, float y, float angle)> AimPivots = new Dictionary<string, (float, float, float)>
+        {
+            { "bear", (305, 328, 13f) }, { "boy", (335, 368, 9.5f) }, { "bunny", (312, 368, 13f) }, { "cat", (315, 352, 15.5f) }, { "dog", (328, 378, 10.7f) }, { "duck", (302, 335, 15f) }, { "fox", (348, 358, 17f) }, { "frog", (288, 332, 14f) }, { "koala", (285, 378, 12f) }, { "monkey", (318, 340, 15f) }, { "mouse", (308, 348, 14f) }, { "panda", (322, 338, 14f) }, { "penguin", (302, 340, 15f) }, { "pig", (320, 338, 13f) }, { "tiger", (300, 365, 10.5f) },
+        };
 
         /// <summary>Bộ 15 nhân vật (giống Tools/CharGen/characters.json): id, tên, màu áo, màu tay.</summary>
         static readonly (string id, string name, string shirt, string hand)[] Characters =

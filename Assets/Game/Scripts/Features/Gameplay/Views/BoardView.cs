@@ -4,6 +4,9 @@ using System.Linq;
 using Game.Foundation.Tween;
 using UnityEngine;
 using UnityEngine.UI;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+#endif
 
 namespace Game.Features.Gameplay.Views
 {
@@ -148,13 +151,15 @@ namespace Game.Features.Gameplay.Views
         {
             var a = Chest(from);
             var b = to < 0 ? new Vector2(_cx, _cy - S * .45f) : Chest(to);
+            // chưa ngắm ai mà ngồi thẳng trên / dưới tâm: chĩa chếch sang phải, kẻo súng dựng đứng che mặt
+            if (to < 0 && Mathf.Abs(b.x - a.x) < S * .3f) return b.y < a.y ? -30 : 30;
             return Mathf.Atan2(b.y - a.y, b.x - a.x) * Mathf.Rad2Deg;
         }
 
         public void GiveGun(int i, bool animate = true)
         {
             foreach (var v in _views) v.TakeGun();
-            _gunAt = i; _gunAim = -1;
+            _gunAt = i; _gunAim = -1; _lastMouse = Vector2.zero;   // cầm súng là chĩa ngay về phía chuột đang đứng
             _views[i].GiveGun(AngleTo(i, -1), animate);
         }
 
@@ -163,6 +168,42 @@ namespace Game.Features.Gameplay.Views
             if (_gunAt < 0) return;
             _gunAim = to;
             _views[_gunAt].SetGunAngle(AngleTo(_gunAt, to));
+        }
+
+        Vector2 _lastMouse;
+
+        /// <summary>
+        /// Súng của người đang cầm chĩa theo con chuột; trên điện thoại thì theo ngón tay đang đặt trên màn hình
+        /// (nhấc tay thì giữ nguyên hướng). Gọi mỗi khung hình trong lúc bạn ngắm.
+        /// </summary>
+        public void AimAtPointer()
+        {
+            if (_gunAt < 0 || _gunBusy || !Pointer(out var screen)) return;
+            var canvas = GetComponentInParent<Canvas>();
+            var cam = canvas == null || canvas.rootCanvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.rootCanvas.worldCamera;
+            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(Root, screen, cam, out var local)) return;
+            local -= Root.rect.center;
+            var d = new Vector2(local.x + _w / 2, _h / 2 - local.y) - Chest(_gunAt);
+            if (d.magnitude < S * .25f) return;   // ngay trên người mình thì không rõ hướng
+            _views[_gunAt].SetGunAngle(Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg);
+        }
+
+        /// <summary>Vị trí ngón tay hoặc chuột trên màn hình. false: không có gì mới để ngắm theo.</summary>
+        bool Pointer(out Vector2 p)
+        {
+#if ENABLE_INPUT_SYSTEM
+            var touch = Touchscreen.current;
+            if (touch != null && touch.primaryTouch.press.isPressed) { p = touch.primaryTouch.position.ReadValue(); return true; }
+            p = Mouse.current != null ? Mouse.current.position.ReadValue() : Vector2.zero;
+            if (Application.isMobilePlatform || Mouse.current == null) return false;
+#else
+            p = Input.mousePosition;
+            if (Input.touchCount > 0) { p = Input.GetTouch(0).position; return true; }
+            if (Application.isMobilePlatform) return false;
+#endif
+            if (p == Vector2.zero || p == _lastMouse) return false;   // chuột đứng yên thì giữ hướng cũ
+            _lastMouse = p;
+            return true;
         }
 
         public void PassGun(int from, int to, Action done)
@@ -321,7 +362,9 @@ namespace Game.Features.Gameplay.Views
         public void Float(int i, string text, Color color, float sizeK, float dx = 0, float dy = 0)
         {
             var f = Instantiate(_floatPrefab, _fx);
-            ((RectTransform)f.transform).anchoredPosition = ToUI(_pos[i] + new Vector2(dx * S, -S * .95f + dy * S));
+            var at = _pos[i] + new Vector2(dx * S, -S * .95f + dy * S);
+            at.y = Mathf.Max(at.y, S * (FloatTextView.Rise + sizeK * .7f));   // người ngồi hàng trên: hạ xuống cho chữ khỏi bay ra ngoài màn hình
+            ((RectTransform)f.transform).anchoredPosition = ToUI(at);
             f.Play(text, color, S * sizeK, S);
         }
     }

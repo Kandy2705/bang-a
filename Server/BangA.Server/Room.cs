@@ -228,7 +228,7 @@ namespace BangA.Server
                 BroadcastRoom();
                 return;
             }
-            After(NetConst.ResultMs, () => { if (Rules.NextTurn(_game)) BeginTurn(); });
+            After(NetConst.ResultMs(r.ShooterGain), () => { if (Rules.NextTurn(_game)) BeginTurn(); });
         }
 
         void SetPaused(bool on, int by)

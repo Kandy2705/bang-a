@@ -18,6 +18,11 @@ MonoBehaviour:
     Normal: {fileID: 21300000, guid: d4be6ae50ba90b6f185bf60908adbb5a, type: 3}
     Yell: {fileID: 21300000, guid: 17275314f50ef4b74f3bade4e3ad50f7, type: 3}
     Gun: {fileID: 21300000, guid: 4cebb8d5ba49721e220d184470b95aa1, type: 3}
+    AimBody: {fileID: 21300000, guid: 08a9d959e1f04b2cada60c3079309526, type: 3}
+    AimGun: {fileID: 21300000, guid: bd12f9f982444978a01d962441a7b18d, type: 3}
+    AimHand: {fileID: 21300000, guid: 82b393b9e8554119bb60b321df3ca44d, type: 3}
+    AimPivot: {x: 335, y: 368}
+    AimAngle: 9.5
     Avatar: {fileID: 21300000, guid: 190b62925d30e4a5a5ae84b59ced7588, type: 3}
     Win: {fileID: 21300000, guid: e59b4cb5cc81f5c04d29206592a01902, type: 3}
     Shirt: {r: 0.30980393, g: 0.6156863, b: 1, a: 1}
@@ -27,6 +32,11 @@ MonoBehaviour:
     Normal: {fileID: 21300000, guid: 4fec5122ef209307c17b1354bc3cd12d, type: 3}
     Yell: {fileID: 21300000, guid: 43ac2cad3355002f8db4bfc5bc8d8170, type: 3}
     Gun: {fileID: 21300000, guid: 870c1f3130d526c88b65f10e55ac228f, type: 3}
+    AimBody: {fileID: 21300000, guid: fed675087b754e9db5824fae65ac5005, type: 3}
+    AimGun: {fileID: 21300000, guid: 7744e66f4dc94f3796b09b5e9bb1e899, type: 3}
+    AimHand: {fileID: 21300000, guid: bc7de10dbf1e406c8bba477cc242ccdf, type: 3}
+    AimPivot: {x: 312, y: 368}
+    AimAngle: 13
     Avatar: {fileID: 21300000, guid: def99f7bc015fde072d0af6316c836d8, type: 3}
     Win: {fileID: 21300000, guid: fe66077d6d668f84cdfcb5871a56b09c, type: 3}
     Shirt: {r: 1, g: 0.62352943, b: 0.7529412, a: 1}
@@ -36,6 +46,11 @@ MonoBehaviour:
     Normal: {fileID: 21300000, guid: 6dba40c78428de543d66f7107c53965c, type: 3}
     Yell: {fileID: 21300000, guid: 04899f0a24fdbfeac793e3233c10bb58, type: 3}
     Gun: {fileID: 21300000, guid: 5b2c43847d8b2288e03128ff481f0fd6, type: 3}
+    AimBody: {fileID: 21300000, guid: f676c6b924f443c6b8e3313fb3960c84, type: 3}
+    AimGun: {fileID: 21300000, guid: f2996f2051274af094edf6d4e768395d, type: 3}
+    AimHand: {fileID: 21300000, guid: 7ed990aa3fda47b3b6ea5a0681ee57df, type: 3}
+    AimPivot: {x: 348, y: 358}
+    AimAngle: 17
     Avatar: {fileID: 21300000, guid: 79280b74d74884158484b2e22f2ab819, type: 3}
     Win: {fileID: 21300000, guid: d80b8ae9e1025e4ac90d1a587946faf0, type: 3}
     Shirt: {r: 0.9607843, g: 0.5372549, b: 0.22745098, a: 1}
@@ -45,6 +60,11 @@ MonoBehaviour:
     Normal: {fileID: 21300000, guid: f65259dc7018c64d04b61549acd65232, type: 3}
     Yell: {fileID: 21300000, guid: 4db844a98a6dcd5bff8ce1ae5845a9fa, type: 3}
     Gun: {fileID: 21300000, guid: 7b8b458d6e1ee45d9d8b7f43042f83d2, type: 3}
+    AimBody: {fileID: 21300000, guid: 202d9edcf44448308710869c550062dd, type: 3}
+    AimGun: {fileID: 21300000, guid: a70dd3ef189a447481683f68d5fd62e8, type: 3}
+    AimHand: {fileID: 21300000, guid: e9db0f5028b44106bc18ef399a8514f5, type: 3}
+    AimPivot: {x: 302, y: 335}
+    AimAngle: 15
     Avatar: {fileID: 21300000, guid: f3e97eea7841288219fa6a0f64cc92fc, type: 3}
     Win: {fileID: 21300000, guid: 3d5026d425ed62d1352db9f644a864dc, type: 3}
     Shirt: {r: 1, g: 0.7882353, b: 0.15686275, a: 1}
@@ -54,6 +74,11 @@ MonoBehaviour:
     Normal: {fileID: 21300000, guid: b518badc04c41ca710c1e1be8b0a480b, type: 3}
     Yell: {fileID: 21300000, guid: 9f167a024a7266ce5eefe36678c1679d, type: 3}
     Gun: {fileID: 21300000, guid: 8da00adaa0f37c9c3843d1903c6e6635, type: 3}
+    AimBody: {fileID: 21300000, guid: 2300d279ceb047ebb6dd934aa48b175d, type: 3}
+    AimGun: {fileID: 21300000, guid: 37a68f0fa9c246a6b883e0f1ddea16e1, type: 3}
+    AimHand: {fileID: 21300000, guid: e8e9be3e11ad4ed48c9c3085b3bb0457, type: 3}
+    AimPivot: {x: 315, y: 352}
+    AimAngle: 15.5
     Avatar: {fileID: 21300000, guid: 680c0a521c9af0be6b36548efe1315e7, type: 3}
     Win: {fileID: 21300000, guid: 59c67dc380b9a62334a568eb4947a8e9, type: 3}
     Shirt: {r: 1, g: 0.827451, b: 0.41960785, a: 1}
@@ -63,6 +88,11 @@ MonoBehaviour:
     Normal: {fileID: 21300000, guid: bcd6b088690ac8a084b285f301906a40, type: 3}
     Yell: {fileID: 21300000, guid: c14155067db45cb67b80228fb56be21f, type: 3}
     Gun: {fileID: 21300000, guid: 31f8838c31af579585319e1bbf385046, type: 3}
+    AimBody: {fileID: 21300000, guid: 71383a5b600744a48e5557193b3eb1e9, type: 3}
+    AimGun: {fileID: 21300000, guid: c8ebcbdd03f94f5a956354e0b79a08ed, type: 3}
+    AimHand: {fileID: 21300000, guid: eeb5d8b0a57041d69912aad6df2cdc8f, type: 3}
+    AimPivot: {x: 305, y: 328}
+    AimAngle: 13
     Avatar: {fileID: 21300000, guid: 672332362acc9174deabd48eb3f610e0, type: 3}
     Win: {fileID: 21300000, guid: dcd9d0fda553404ffeb6c29bbc71e91a, type: 3}
     Shirt: {r: 0.5411765, g: 0.3529412, b: 0.22745098, a: 1}
@@ -72,6 +102,11 @@ MonoBehaviour:
     Normal: {fileID: 21300000, guid: 1c58ae828e21a6be56dfcb86c73b94d7, type: 3}
     Yell: {fileID: 21300000, guid: 549804ab324f95b552d4b89b4759faf7, type: 3}
     Gun: {fileID: 21300000, guid: a3b6b2d03ad37f0ce2a9c381987b1f24, type: 3}
+    AimBody: {fileID: 21300000, guid: dc4c0daaa160441fa0346d097d944d07, type: 3}
+    AimGun: {fileID: 21300000, guid: 859dd48bf48b4ea39d59b4088022f842, type: 3}
+    AimHand: {fileID: 21300000, guid: 9d9480c8de89478bbce030a6cc8fb2be, type: 3}
+    AimPivot: {x: 322, y: 338}
+    AimAngle: 14
     Avatar: {fileID: 21300000, guid: c9aee545fc512007f67b3a57bb59b310, type: 3}
     Win: {fileID: 21300000, guid: 9a3e23215ca831be9ee034059024a70f, type: 3}
     Shirt: {r: 0.35686275, g: 0.7882353, b: 0.627451, a: 1}
@@ -81,6 +116,11 @@ MonoBehaviour:
     Normal: {fileID: 21300000, guid: 469db4759a68101fd91ffd01ffce1e85, type: 3}
     Yell: {fileID: 21300000, guid: f86b19694d45303634f5f470d2a27f63, type: 3}
     Gun: {fileID: 21300000, guid: 4efaa49adeb1873a65828e126947fb18, type: 3}
+    AimBody: {fileID: 21300000, guid: fe0fa0f957f64bfa8a8ebb21e09b3efa, type: 3}
+    AimGun: {fileID: 21300000, guid: 22cb45e6892540a68104e53e2e0ede89, type: 3}
+    AimHand: {fileID: 21300000, guid: a09cb53b8b3141148d8e6707f8b2d07e, type: 3}
+    AimPivot: {x: 320, y: 338}
+    AimAngle: 13
     Avatar: {fileID: 21300000, guid: 1cee88ee04bfcc44242533eb9b377d8a, type: 3}
     Win: {fileID: 21300000, guid: 73a0828e8731d2768a3cb36bca626c86, type: 3}
     Shirt: {r: 1, g: 0.56078434, b: 0.6509804, a: 1}
@@ -90,6 +130,11 @@ MonoBehaviour:
     Normal: {fileID: 21300000, guid: bbe475ad37495733f98c854f37b3b971, type: 3}
     Yell: {fileID: 21300000, guid: a3fc9e02013e0d07856743848412b14c, type: 3}
     Gun: {fileID: 21300000, guid: 2e3ed8fff3d3cff73180f230c319c121, type: 3}
+    AimBody: {fileID: 21300000, guid: d47d3cdc38444d559395c82496179b62, type: 3}
+    AimGun: {fileID: 21300000, guid: 0c6581d280414260af7cdcd23c9ac494, type: 3}
+    AimHand: {fileID: 21300000, guid: 63c94901430642559643bf711e0b246a, type: 3}
+    AimPivot: {x: 288, y: 332}
+    AimAngle: 14
     Avatar: {fileID: 21300000, guid: 7b82faac5bcf596bd6f7408d7af0113f, type: 3}
     Win: {fileID: 21300000, guid: 5fe1acd77bf485194568a8133c81bf7a, type: 3}
     Shirt: {r: 0.36078432, g: 0.7490196, b: 0.2901961, a: 1}
@@ -99,6 +144,11 @@ MonoBehaviour:
     Normal: {fileID: 21300000, guid: 037d1bdbb249232705968d706e03361e, type: 3}
     Yell: {fileID: 21300000, guid: 230f67a359b53fc0cb19a5beb6c771e3, type: 3}
     Gun: {fileID: 21300000, guid: 7e361994e38d27c83caefa5e3565ef94, type: 3}
+    AimBody: {fileID: 21300000, guid: 7d5bad48299543839ad4ac24ec58a19e, type: 3}
+    AimGun: {fileID: 21300000, guid: 1a78d554ecbf4f8bbf57c51577a64810, type: 3}
+    AimHand: {fileID: 21300000, guid: 9b13b65679d44366b4269a1772195fa8, type: 3}
+    AimPivot: {x: 328, y: 378}
+    AimAngle: 10.7
     Avatar: {fileID: 21300000, guid: 4d33f23bb38c4f869969cb549e80bf12, type: 3}
     Win: {fileID: 21300000, guid: d02672b985b96e1ca3a52954dbb15f85, type: 3}
     Shirt: {r: 0.9098039, g: 0.5686275, b: 0.22745098, a: 1}
@@ -108,6 +158,11 @@ MonoBehaviour:
     Normal: {fileID: 21300000, guid: 2c57809e22574775a0db5fa627d63eb3, type: 3}
     Yell: {fileID: 21300000, guid: e3fc0390a73a240346718110c139d2ff, type: 3}
     Gun: {fileID: 21300000, guid: 3c467762f05c5eff0aec02ddf29c782c, type: 3}
+    AimBody: {fileID: 21300000, guid: 946345e9fd47463ea7e5884915949def, type: 3}
+    AimGun: {fileID: 21300000, guid: 907c2b4e53bb47199c75f84eb7334333, type: 3}
+    AimHand: {fileID: 21300000, guid: 06c8757019c54f10bdb638c69f79e891, type: 3}
+    AimPivot: {x: 308, y: 348}
+    AimAngle: 14
     Avatar: {fileID: 21300000, guid: 94deeb415b4b4572614178ad1e1fa6f3, type: 3}
     Win: {fileID: 21300000, guid: f1d4d98c72ee9446f8e9554a2450a83d, type: 3}
     Shirt: {r: 0.6156863, g: 0.58431375, b: 0.72156864, a: 1}
@@ -117,6 +172,11 @@ MonoBehaviour:
     Normal: {fileID: 21300000, guid: cd240f32a2ed27022b160100f28573f1, type: 3}
     Yell: {fileID: 21300000, guid: aeb341d91fc036602b263486e1d1eb75, type: 3}
     Gun: {fileID: 21300000, guid: 9ad7ba64a69da95114184918d3377186, type: 3}
+    AimBody: {fileID: 21300000, guid: 6de50638c0f04868bb9e2a8810b701fc, type: 3}
+    AimGun: {fileID: 21300000, guid: a8c4f98049fe42a696d0be38d997b05b, type: 3}
+    AimHand: {fileID: 21300000, guid: c6cde996670b4b4e95484b54d8553bcd, type: 3}
+    AimPivot: {x: 302, y: 340}
+    AimAngle: 15
     Avatar: {fileID: 21300000, guid: e626348fae81164de0141626d98adafb, type: 3}
     Win: {fileID: 21300000, guid: 6e6f57b3ba626cc9d7ff640ab4c71d6d, type: 3}
     Shirt: {r: 0.2901961, g: 0.56078434, b: 0.9411765, a: 1}
@@ -126,6 +186,11 @@ MonoBehaviour:
     Normal: {fileID: 21300000, guid: 4bac24ca546822b9e55fcc8bb2a26d72, type: 3}
     Yell: {fileID: 21300000, guid: e56dbe0f8fb6889686f182b0418ed659, type: 3}
     Gun: {fileID: 21300000, guid: 475de3d394922dffa1dfc8e4860caa52, type: 3}
+    AimBody: {fileID: 21300000, guid: fec1944098af4b69ae0975933bf756a2, type: 3}
+    AimGun: {fileID: 21300000, guid: 21c8c65c97864f77a0380438d1879880, type: 3}
+    AimHand: {fileID: 21300000, guid: 6067d7ec4f49485fa93d871f0b033ad7, type: 3}
+    AimPivot: {x: 318, y: 340}
+    AimAngle: 15
     Avatar: {fileID: 21300000, guid: 5526043843f87f656619baa91cd880a3, type: 3}
     Win: {fileID: 21300000, guid: c61d26f3718478ab32489108873a841c, type: 3}
     Shirt: {r: 0.6117647, g: 0.3882353, b: 0.2509804, a: 1}
@@ -135,6 +200,11 @@ MonoBehaviour:
     Normal: {fileID: 21300000, guid: 2ac922d6022a727260f27ec271061510, type: 3}
     Yell: {fileID: 21300000, guid: 03793a270997c8aa026cf0eb4a1fef71, type: 3}
     Gun: {fileID: 21300000, guid: 632fc0cd36fa40e4c535a6d3eda19128, type: 3}
+    AimBody: {fileID: 21300000, guid: c8f36afbc0b74a9e887bcda45978848a, type: 3}
+    AimGun: {fileID: 21300000, guid: 6b3afef738104361a54c0802d7f4f712, type: 3}
+    AimHand: {fileID: 21300000, guid: 76ea352129b34223a8ad4daa53207671, type: 3}
+    AimPivot: {x: 300, y: 365}
+    AimAngle: 10.5
     Avatar: {fileID: 21300000, guid: ec580ff51080295f658bf9f6051d4cf1, type: 3}
     Win: {fileID: 21300000, guid: 31dd72de9d81021eb46ac40e432671b0, type: 3}
     Shirt: {r: 1, g: 0.5411765, b: 0.12156863, a: 1}
@@ -144,6 +214,11 @@ MonoBehaviour:
     Normal: {fileID: 21300000, guid: 3c9bfba9c3cfb4652f0de18011c33a7d, type: 3}
     Yell: {fileID: 21300000, guid: 2fb275e80cb4455d388e3b54cf0e67a4, type: 3}
     Gun: {fileID: 21300000, guid: 774fe05b778a1d818599c653d1d440cb, type: 3}
+    AimBody: {fileID: 21300000, guid: ed5bc09a56064fd4bfb72d857943b819, type: 3}
+    AimGun: {fileID: 21300000, guid: 14903363241e44f9ab7d01630d499ab4, type: 3}
+    AimHand: {fileID: 21300000, guid: 66e23a2b5a3d467583b5a942b6532ae8, type: 3}
+    AimPivot: {x: 285, y: 378}
+    AimAngle: 12
     Avatar: {fileID: 21300000, guid: c1102cd9a21cedd23f32b682f379c10b, type: 3}
     Win: {fileID: 21300000, guid: 5d5ac0095c5526b7556a605f37ff9eda, type: 3}
     Shirt: {r: 0.56078434, g: 0.6392157, b: 0.78431374, a: 1}

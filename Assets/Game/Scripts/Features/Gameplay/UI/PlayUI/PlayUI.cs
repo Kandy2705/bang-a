@@ -12,7 +12,7 @@ namespace Game.Features.Gameplay.UI
 {
     /// <summary>
     /// Lớp giao diện trong ván: nút tạm dừng, nút Á, bảng điểm bên trái, gợi ý trên cùng,
-    /// thông báo ngắn và popup "Kết quả lượt này".
+    /// thông báo ngắn. Điểm từng lượt chỉ hiện bằng chữ +1 / −1 bay trên sàn chơi (BoardView.Float).
     /// </summary>
     public class PlayUI : BaseUI
     {
@@ -31,16 +31,8 @@ namespace Game.Features.Gameplay.UI
         [SerializeField] RectTransform _scoreboard;
         [SerializeField] RectTransform _scoreRows;
         [SerializeField] ScoreRowView _scoreRowPrefab;
-        [Header("Kết quả lượt")]
+        [Header("Popup kết quả lượt (đã bỏ, luôn ẩn)")]
         [SerializeField] CanvasGroup _result;
-        [SerializeField] RectTransform _resultPanel;
-        [SerializeField] RectTransform _ribbon;
-        [SerializeField] RectTransform _columns;
-        [SerializeField] ResultColumnView _columnPrefab;
-        [SerializeField] Image _dividerPrefab;
-        [SerializeField] RectTransform _nobody;
-        [SerializeField] Image _nobodyBody;
-        [SerializeField] ChunkyButton _okButton;
 
         public event Action PauseRequested;
         public event Action PressA;
@@ -48,19 +40,14 @@ namespace Game.Features.Gameplay.UI
         public event Action<int> PlayerRowClicked;
 
         readonly List<ScoreRowView> _rows = new List<ScoreRowView>();
-        Coroutine _resultAnim;
-        int _resultId;
-        Vector2 _ribbonBase;
 
         void Awake()
         {
             _pauseButton.Click += () => PauseRequested?.Invoke();
             MicButton.Ensure((RectTransform)_pauseButton.transform, -130);
             _aaPress.Down += Press; _aaPress.Quiet = true;
-            _okButton.Clicked += HideResult;
             _hintGroup.alpha = 0; _toastGroup.alpha = 0;
-            _result.alpha = 0; _result.blocksRaycasts = false;
-            _ribbonBase = _ribbon.anchoredPosition;
+            if (_result != null) _result.gameObject.SetActive(false);
         }
 
         void Press()
@@ -148,60 +135,6 @@ namespace Game.Features.Gameplay.UI
                 _toast.localScale = Vector3.one * sc;
                 _toastGroup.alpha = sc > .01f ? 1 : 0;
             }, null, _toast);
-        }
-
-        /* ---------- popup kết quả lượt ---------- */
-        /// <summary>
-        /// cols: những người dính điểm (hình, tên, điểm thay đổi, ghi chú khi 0 điểm). Rỗng thì hiện "Không ai dính!" với hình người bắn.
-        /// Tự tắt sau ms; bấm OK để tắt sớm.
-        /// </summary>
-        public void ShowTurnResult(IList<(Sprite body, string name, int delta, string note)> cols, Sprite shooterBody, float ms = 1500)
-        {
-            foreach (Transform ch in _columns) Destroy(ch.gameObject);
-            bool nobody = cols.Count == 0;
-            _nobody.gameObject.SetActive(nobody);
-            _columns.gameObject.SetActive(!nobody);
-            if (nobody) _nobodyBody.sprite = shooterBody;
-            for (int i = 0; i < cols.Count; i++)
-            {
-                if (i > 0) Instantiate(_dividerPrefab, _columns);
-                var c = Instantiate(_columnPrefab, _columns);
-                c.Bind(cols[i].body, cols[i].name, cols[i].delta, cols[i].note);
-            }
-            // nhiều cột thì thu cả hàng lại cho vừa khung (tối đa 8 người)
-            var hl = _columns.GetComponent<HorizontalLayoutGroup>();
-            float gap = hl != null ? hl.spacing : 0;
-            float colW = ((RectTransform)_columnPrefab.transform).rect.width, divW = ((RectTransform)_dividerPrefab.transform).rect.width;
-            int n = cols.Count;
-            float total = n * colW + Mathf.Max(0, n - 1) * (divW + 2 * gap);
-            if (_columnsWidth <= 0) _columnsWidth = _columns.rect.width;
-            float avail = _columnsWidth;
-            _columns.localScale = Vector3.one * (total > avail && total > 0 ? avail / total : 1f);
-            if (total > avail) _columns.sizeDelta = new Vector2(total, _columns.sizeDelta.y);
-            else _columns.sizeDelta = new Vector2(avail, _columns.sizeDelta.y);
-            int id = ++_resultId;
-            _result.blocksRaycasts = true;
-            Tweener.Stop(_resultAnim);
-            _resultAnim = Tweener.Run(250, k =>
-            {
-                _result.alpha = Mathf.Clamp01(k * 2);
-                // ease-out back: 0.7 → 1.05 → 1
-                _resultPanel.localScale = Vector3.one * AdaptiveRect.ScaleOf(_resultPanel) * Tweener.Keys(k, new[] { 0, .7f, 1 }, new[] { .7f, 1.05f, 1f });
-                _ribbon.anchoredPosition = _ribbonBase + new Vector2(0, 40 * (1 - Tweener.EaseOut(k)));
-            }, null, this);
-            Tweener.Delay(ms, () => { if (id == _resultId) HideResult(); }, this);
-        }
-
-        float _columnsWidth;
-
-        public void HideResult()
-        {
-            if (!_result.blocksRaycasts) return;
-            _resultId++;
-            _result.blocksRaycasts = false;
-            Tweener.Stop(_resultAnim);
-            float a0 = _result.alpha;
-            _resultAnim = Tweener.Run(160, k => _result.alpha = a0 * (1 - k), null, this);
         }
     }
 }

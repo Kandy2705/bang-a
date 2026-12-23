@@ -158,10 +158,6 @@ namespace Game.Features.Gameplay
         void PressMe() => OnlinePressMe();
 
         static readonly Color Red = new Color(1f, .353f, .416f), Green = new Color(.357f, .878f, .541f);
-        static readonly Dictionary<WrongReason, string> Reason = new Dictionary<WrongReason, string>
-        {
-            { WrongReason.TargetPressed, "lỡ kêu Á!" }, { WrongReason.Late, "không kịp!" }, { WrongReason.WrongPress, "bấm nhầm!" },
-        };
 
         /// <summary>Hiện kết quả lượt (ai sai, điểm), rồi chuyền súng và đợi server báo lượt sau.</summary>
         void ShowTurnResult(TurnResult res)
@@ -178,7 +174,7 @@ namespace Game.Features.Gameplay
                 anyLate = true;
                 _board.Aura(w.Player, true);
                 if (State.Cfg.Penalty) _board.Float(w.Player, "−1", Red, .55f);
-                _board.Float(w.Player, "Chậm!", Color.white, .28f, 0, State.Cfg.Penalty ? -.55f : 0);
+                _board.Float(w.Player, "Chậm!", Color.white, .28f, 0, State.Cfg.Penalty ? .36f : 0);
             }
             if (!res.Nobody) _sfx.Fail();
             foreach (var w in res.Wrong) _board.SetScore(w.Player, res.After[w.Player]);
@@ -212,8 +208,8 @@ namespace Game.Features.Gameplay
             if (State.Cfg.CorrectBonus && res.Correct.Exists(c => c != res.Shooter)) After(t, () => { if (tid == _turnId && res.ShooterGain == 0) _sfx.Ding(); });
             t += res.ShooterGain * 260 + 250;
             After(t, () => { if (tid == _turnId) for (int i = 0; i < State.Count; i++) _board.SetScore(i, res.After[i], false); });
-            After(t, () => { if (tid == _turnId) { UpdateScoreboard(); ShowTurnPopup(res); } });
-            After(t + 1500, () =>
+            After(t, () => { if (tid == _turnId) { UpdateScoreboard(); } });
+            After(t + 800, () =>   // đủ để đọc +1 / −1; đổi số này thì đổi cả NetConst.ResultMs
             {
                 if (tid != _turnId) return;
                 if (State.Phase == Core.Phase.Over) { ShowResult(); return; }
@@ -221,40 +217,6 @@ namespace Game.Features.Gameplay
                 _gunPassing = true;
                 _board.PassGun(res.Shooter, res.Target, null);
             });
-        }
-
-        /// <summary>Popup "Kết quả lượt này": cột cho người bắn (+N) và từng người dính (−1 hoặc lý do), tự tắt sau 1.5 giây.</summary>
-        void ShowTurnPopup(TurnResult res)
-        {
-            string Who(int i) => i == Me ? "Bạn" : NameOf(i);
-            Sprite Pose(int i, bool gun) { var c = _cast[i]; return gun && c.Gun != null ? c.Gun : c.Normal; }
-            var cols = new List<(Sprite, string, int, string)>();
-            if (!res.Nobody || res.Correct.Count > 0)
-            {
-                if (res.ShooterGain > 0 || res.ShooterWrong)
-                    cols.Add((Pose(res.Shooter, true), Who(res.Shooter), res.After[res.Shooter] - res.Before[res.Shooter], "Không điểm"));
-                foreach (var w in res.Wrong)
-                {
-                    if (w.Player == res.Shooter) continue;
-                    cols.Add((Pose(w.Player, false), Who(w.Player), res.After[w.Player] - res.Before[w.Player], Reason[w.Reason]));
-                }
-                foreach (int c in res.Correct)
-                    if (c != res.Shooter) cols.Add((Pose(c, false), Who(c), res.After[c] - res.Before[c], "Á đúng!"));
-            }
-            _playUI.ShowTurnResult(cols, Pose(res.Shooter, false), 1500);
-        }
-
-        string Summary(TurnResult res)
-        {
-            string Who(int i) => i == Me ? "Bạn" : Esc(NameOf(i));
-            if (res.Nobody) return "<color=#1fa35a>Không ai dính!</color>";
-            var parts = new List<string>();
-            foreach (var w in res.Wrong) parts.Add($"<color=#e23b4c>{Who(w.Player)} {Reason[w.Reason]}</color>");
-            string tail = res.ShooterWrong
-                ? $"<color=#e23b4c>{Who(res.Shooter)} sai nên không được điểm</color>"
-                : (res.ShooterGain > 0 ? $"<color=#1fa35a>{Who(res.Shooter)} +{res.ShooterGain}</color>" : "");
-            string line = string.Join(" · ", parts);
-            return tail.Length > 0 ? line + "\n" + tail : line;
         }
 
         void ShowResult()
@@ -319,6 +281,7 @@ namespace Game.Features.Gameplay
                 fn();
             }
             if (State == null) return;
+            if (Phase == EPhase.Aiming && State.Shooter == Me && !_firing) _board.AimAtPointer();
             if (Phase == EPhase.Aiming) { float left = State.Cfg.AimMs - (_clock - _aimStart); _board.Timer.Set(left / State.Cfg.AimMs, left); }
             else if (Phase == EPhase.Window) { float left = State.WindowMs - (_clock - _bangAt); _board.Timer.Set(left / State.WindowMs, left); }
         }

@@ -11,6 +11,9 @@ namespace Game.Features.Gameplay.Views
         [SerializeField] TMP_Text _text;
         [SerializeField] CanvasGroup _group;
 
+        /// <summary>Bay lên cao bao nhiêu (theo S).</summary>
+        public const float Rise = .5f;
+
         public void Play(string text, Color color, float fontSize, float s)
         {
             var rt = (RectTransform)transform;
@@ -21,7 +24,7 @@ namespace Game.Features.Gameplay.Views
             {
                 float e = Tweener.EaseOut(k);
                 float[] at = { 0, .18f, .4f, .75f, 1 };
-                rt.anchoredPosition = basePos + new Vector2(0, -Tweener.Keys(e, at, new[] { 0, -.35f, -.55f, -1f, -1.35f }) * s);
+                rt.anchoredPosition = basePos + new Vector2(0, -Tweener.Keys(e, at, new[] { 0, -.15f, -.25f, -.4f, -Rise }) * s);
                 rt.localScale = Vector3.one * Tweener.Keys(e, at, new[] { .3f, 1.35f, 1, 1, .9f });
                 _group.alpha = Tweener.Keys(e, at, new[] { 0, 1, 1, 1, 0f });
             }, () => Destroy(gameObject), this);

@@ -132,9 +132,7 @@ namespace Game.Editor
                 ("_keyHint", key), ("_hint", hr), ("_hintText", hintText), ("_hintGroup", hintGroup),
                 ("_toast", tr), ("_toastText", toastText), ("_toastGroup", toastGroup),
                 ("_scoreboard", brt), ("_scoreRows", rows), ("_scoreRowPrefab", p.ScoreRow.GetComponent<ScoreRowView>()),
-                ("_result", pg), ("_resultPanel", panel), ("_ribbon", ribbon), ("_columns", cols),
-                ("_columnPrefab", p.ResultColumn.GetComponent<ResultColumnView>()), ("_dividerPrefab", p.Divider.GetComponent<Image>()),
-                ("_nobody", nobody), ("_nobodyBody", nb), ("_okButton", ok));
+                ("_result", pg));
             return root.gameObject;
         }
 
