@@ -11,8 +11,8 @@ namespace Game.Features.Gameplay.UI
     /// <summary>
     /// Hai nút tròn bật/tắt "Âm thanh" và "Nhạc nền". Bật: icon thường; tắt: icon gạch chéo.
     /// Hình: Assets/Game/Resources/SoundUI/sound_on, sound_off, music_on, music_off (thay file là đổi hình).
-    /// Trong bảng Tạm dừng, hàng nút nằm sẵn trong prefab (Content/SoundToggles), kéo chỉnh tay được.
-    /// Ở hộp Cài đặt của màn chính, hàng nút được tạo lúc chạy.
+    /// Hàng nút nằm sẵn trong prefab, kéo chỉnh tay được: bảng Tạm dừng (PauseUI, Content/SoundToggles)
+    /// và hộp Cài đặt của màn chính (OnlineUI, SettingsPopup/Panel/SoundToggles).
     /// </summary>
     public class SoundToggles : MonoBehaviour
     {
@@ -121,7 +121,7 @@ namespace Game.Features.Gameplay.UI
         /// <summary>Thêm hàng nút có chữ vào <paramref name="box"/>, dưới phần tử thấp nhất; hộp được nới dài xuống cho vừa.</summary>
         public static SoundToggles AddRow(RectTransform box, TMP_Text labelTemplate)
         {
-            if (box == null || box.Find("SoundToggles") != null || Load("sound_on") == null) return null;
+            if (box == null || box.GetComponentInChildren<SoundToggles>(true) != null || Load("sound_on") == null) return null;
             const float size = 150;
             float bottom = float.MaxValue;
             var corners = new Vector3[4];
@@ -137,6 +137,25 @@ namespace Game.Features.Gameplay.UI
             float y0 = bottom - box.rect.center.y;
             GrowDown(box, d);
             return BuildRow(box, new Vector2(0, y0 + d / 2 - Gap - height / 2), size, labelTemplate);
+        }
+
+        /// <summary>
+        /// Phần giữa tiêu đề và hàng nút bị ẩn đi (bản web không có ô máy chủ): kéo hàng nút lên sát tiêu đề và thu hộp lại.
+        /// Tính từ vị trí đang có trong prefab nên không làm mất chỉnh tay (trái/phải, cỡ nút, khoảng cách dưới đáy hộp).
+        /// </summary>
+        public static void CloseGap(RectTransform box, RectTransform title)
+        {
+            var row = box.GetComponentInChildren<SoundToggles>(true)?.transform as RectTransform;
+            if (row == null || title == null || row.parent != box) return;
+            var corners = new Vector3[4];
+            title.GetWorldCorners(corners);
+            float d = box.InverseTransformPoint(corners[0]).y - Gap;
+            row.GetWorldCorners(corners);
+            d -= box.InverseTransformPoint(corners[1]).y;
+            if (d <= 0) return;
+            box.sizeDelta -= new Vector2(0, d);
+            box.anchoredPosition += new Vector2(0, d * (1 - box.pivot.y));   // mép trên hộp đứng yên
+            row.anchoredPosition += new Vector2(0, d * row.anchorMin.y);
         }
 
         static void GrowDown(RectTransform box, float d)

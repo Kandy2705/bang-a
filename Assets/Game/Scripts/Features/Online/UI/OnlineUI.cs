@@ -107,19 +107,11 @@ namespace Game.Features.Online.UI
             _joinClose.Click += () => Popup(_joinPopup, false);
             _settingsButton.Click += () => Popup(_settingsPopup, true);
             _settingsClose.Click += () => Popup(_settingsPopup, false);
-            // bật/tắt nhạc nền và âm thanh trong hộp Cài đặt (nút bánh răng), tạo lúc chạy
-            if (_settingsPopup != null)
+            // nút Âm thanh / Nhạc nền nằm sẵn trong prefab (SettingsPopup/Panel/SoundToggles), kéo chỉnh tay được.
+            if (_settingsPopup != null && _settingsPopup.transform.Find("Panel") is RectTransform panel)
             {
-                var panel = _settingsPopup.transform.Find("Panel") as RectTransform;
-                if (WebHost.IsWeb && panel != null)
-                {
-                    // bản web không có phần nhập máy chủ: hộp chỉ còn tiêu đề, AddRow sẽ nới ra vừa hàng nút
-                    var pos = panel.anchoredPosition;
-                    panel.sizeDelta = new Vector2(panel.sizeDelta.x, 180);
-                    SoundToggles.AddRow(panel, panel.Find("Label")?.GetComponent<TMP_Text>());
-                    panel.anchoredPosition = pos;
-                }
-                else SoundToggles.AddRow(panel, panel != null ? panel.Find("Label")?.GetComponent<TMP_Text>() : null);
+                SoundToggles.AddRow(panel, panel.Find("Label")?.GetComponent<TMP_Text>());   // prefab lỡ mất nút thì tạo lại
+                if (WebHost.IsWeb) SoundToggles.CloseGap(panel, panel.Find("Title") as RectTransform);   // bản web không có phần nhập máy chủ
             }
             _helpButton.Click += () => Popup(_helpPopup, true);
             _helpClose.Click += () => Popup(_helpPopup, false);
