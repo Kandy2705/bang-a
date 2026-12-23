@@ -20,7 +20,7 @@ namespace Game.Features.Gameplay
     /// </summary>
     public partial class GameplayController : MonoBehaviour
     {
-        public const int Me = 0; // bạn luôn ngồi ghế 0 (giữa dưới)
+        int Me => _you;   // ghế của bạn, theo số ghế của server
 
         [SerializeField] BoardView _board;
 

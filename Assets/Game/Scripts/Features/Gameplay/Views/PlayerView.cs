@@ -67,6 +67,7 @@ namespace Game.Features.Gameplay.Views
             _name.textWrappingMode = TextWrappingModes.NoWrap;
             _name.text = Short(playerName, 10);
             _name.color = isMe ? _meNameColor : Color.white;
+            if (isMe) MarkMe();
             _aura.color = new Color(1, 1, 1, 0);
             _targetMark.color = new Color(1, 1, 1, 0);
             _exclaim.color = new Color(1, 1, 1, 0);
@@ -74,6 +75,63 @@ namespace Game.Features.Gameplay.Views
             _hit.Down += () => { if (Pickable || Blocked) Picked?.Invoke(Index); }; _hit.Quiet = true;
             _hit.Enter += () => _hover = true;
             _hit.Exit += () => _hover = false;
+        }
+
+        /* ---------- dấu nhận ra mình ---------- */
+        // Chỗ ngồi cố định nên nhân vật của bạn có thể ở bất kỳ đâu trên sàn: thêm vòng xanh lớn dưới chân
+        // (vẫn thấy khi vòng chính đổi vàng / xanh lá / đỏ) và bảng tên màu xanh.
+        static readonly Color MeTagColor = new Color(.13f, .6f, .98f);
+        const float MeRingScale = 1.36f, PulseSec = .9f;
+        const int Pulses = 4;
+        static Sprite _pill;
+        Image _meRing, _mePulse;
+        float _pulseAt;
+
+        void MarkMe()
+        {
+            Image RingImage(string name)
+            {
+                var im = new GameObject(name, typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+                im.sprite = _ringMe; im.raycastTarget = false;
+                var from = _ring.rectTransform; var rt = im.rectTransform;
+                rt.SetParent(from.parent, false);
+                rt.anchorMin = from.anchorMin; rt.anchorMax = from.anchorMax; rt.pivot = from.pivot;
+                rt.anchoredPosition = from.anchoredPosition;
+                rt.SetSiblingIndex(from.GetSiblingIndex());   // nằm dưới vòng chính
+                return im;
+            }
+            _mePulse = RingImage("MePulse");
+            _meRing = RingImage("MeRing");
+            _pulseAt = Time.time;
+            if (_name.transform.parent.TryGetComponent<Image>(out var bg)) { bg.sprite = Pill(); bg.type = Image.Type.Sliced; bg.color = MeTagColor; bg.pixelsPerUnitMultiplier = 1; }
+            _name.color = Color.white;
+        }
+
+        void UpdateMe(float t)
+        {
+            if (_meRing == null) return;
+            _meRing.rectTransform.localScale = Vector3.one * (MeRingScale + .04f * Mathf.Sin(t * 3.5f));
+            // vào ván: vòng xanh loang ra vài lần để thấy ngay mình ngồi đâu
+            float k = (t - _pulseAt) / PulseSec;
+            bool on = k < Pulses;
+            _mePulse.enabled = on;
+            if (!on) return;
+            k %= 1;
+            _mePulse.rectTransform.localScale = Vector3.one * Mathf.Lerp(MeRingScale, 2.4f, Tweener.EaseOut(k));
+            _mePulse.color = new Color(1, 1, 1, 1 - k);
+        }
+
+        /// <summary>Hình viên thuốc trắng để tô màu bảng tên của bạn (nền tên có sẵn màu tối, nhân màu không lên).</summary>
+        static Sprite Pill()
+        {
+            if (_pill != null) return _pill;
+            const int d = 64; const float r = d / 2f;
+            var tex = new Texture2D(d, d, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            for (int y = 0; y < d; y++)
+                for (int x = 0; x < d; x++)
+                    tex.SetPixel(x, y, new Color(1, 1, 1, Mathf.Clamp01(r - new Vector2(x + .5f - r, y + .5f - r).magnitude)));
+            tex.Apply();
+            return _pill = Sprite.Create(tex, new Rect(0, 0, d, d), new Vector2(.5f, .5f), 100, 0, SpriteMeshType.FullRect, Vector4.one * (r - 1));
         }
 
         /// <summary>Biểu tượng mic ở đầu bảng tên. voiceId rỗng (bot) thì ẩn.</summary>
@@ -87,6 +145,7 @@ namespace Game.Features.Gameplay.Views
             Rect.sizeDelta = new Vector2(s, s);
             _ring.rectTransform.sizeDelta = _targetMark.rectTransform.sizeDelta = new Vector2(s, s * .5f);
             _aura.rectTransform.sizeDelta = Vector2.one * s * 1.05f;
+            if (_meRing != null) _meRing.rectTransform.sizeDelta = _mePulse.rectTransform.sizeDelta = new Vector2(s, s * .5f);
             _exclaim.rectTransform.sizeDelta = Vector2.one * s * .32f;
             _tag.sizeDelta = new Vector2(s * .95f, s * .15f);
             _tag.anchoredPosition = new Vector2(0, -s * .12f);
@@ -100,6 +159,7 @@ namespace Game.Features.Gameplay.Views
             var look = Look;
             if (look != null) _body.sprite = yell && look.Yell != null ? look.Yell : HasGun && look.Gun != null ? (_gun != null ? look.AimBody : look.Gun) : look.Normal;
             UpdateAim(yell);
+            UpdateMe(t);
 
             _body.color = Blocked ? BlockedTint : Color.white;
 
@@ -157,13 +217,13 @@ namespace Game.Features.Gameplay.Views
         bool _left;                 // đang quay sang trái
         float _tilt, _tiltSpeed;    // độ ngước của súng, đuổi theo hướng ngắm như có lò xo nên hơi lắc lư
 
-        /// <summary>Độ ngước của hướng ngắm (0 ngang, dương là lên). Không cho dựng đứng hẳn, kẻo che mặt.</summary>
+        /// <summary>Độ ngước của hướng ngắm (0 ngang, dương là lên). Lên thì không cho dựng đứng hẳn, kẻo che mặt; xuống thì gần thẳng, vì người ngồi hàng trên hay ngắm xuống.</summary>
         float Elevation
         {
             get
             {
                 float r = _gunAngle * Mathf.Deg2Rad;
-                return Mathf.Clamp(Mathf.Atan2(-Mathf.Sin(r), Mathf.Abs(Mathf.Cos(r))) * Mathf.Rad2Deg, -35, 75);
+                return Mathf.Clamp(Mathf.Atan2(-Mathf.Sin(r), Mathf.Abs(Mathf.Cos(r))) * Mathf.Rad2Deg, -70, 75);
             }
         }
 

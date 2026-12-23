@@ -345,12 +345,17 @@ namespace Game.Features.Gameplay.Views
             }, this);
         }
 
+        const float HintBottom = .125f;   // mép dưới ô gợi ý trên màn ngang, tính theo chiều cao màn hình
+
         /// <summary>Người i hét Á: đổi tư thế, chữ Á xanh (đúng) hoặc đỏ (sai) trên đầu.</summary>
         public void Yell(int i, bool correct = true)
         {
             _views[i].Yell();
             var fx = Instantiate(_shoutPrefab, _fx);
-            ((RectTransform)fx.transform).anchoredPosition = ToUI(_pos[i] - new Vector2(0, S * 1.05f));
+            var at = _pos[i] - new Vector2(0, S * 1.05f);
+            if (!Portrait && at.y - S * .3f < _h * HintBottom)   // hàng trên của màn ngang: trên đầu là ô gợi ý che mất chữ, nên để chữ bên trái đầu
+                at = new Vector2(Mathf.Max(S * .3f, _pos[i].x - S * .62f), Mathf.Max(_pos[i].y - S * .8f, _h * HintBottom + S * .36f));
+            ((RectTransform)fx.transform).anchoredPosition = ToUI(at);
             fx.Play(S, correct);
         }
 

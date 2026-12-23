@@ -16,8 +16,8 @@ namespace Game.Features.Gameplay
     /// Máy này chỉ chép lại các bước bằng chính Rules (Core) để hiện sàn, nhân vật và hiệu ứng,
     /// và lấy điểm của server làm chuẩn.
     ///
-    /// Ghế: server đánh số ghế theo phòng; máy này xoay vòng cho bạn luôn ở ghế 0 (giữa dưới).
-    /// Xoay không làm đổi ai ngồi cạnh ai nên luật vẫn đúng.
+    /// Ghế: dùng thẳng số ghế của server, không xoay. Mỗi người có một chỗ cố định trên sàn, giống nhau trên mọi máy;
+    /// ghế của bạn là Me.
     /// </summary>
     public partial class GameplayController
     {
@@ -28,12 +28,11 @@ namespace Game.Features.Gameplay
         int _you, _n;
         bool _iPressed;
 
-        int Loc(int seat) => seat < 0 || _n == 0 ? -1 : ((seat - _you) % _n + _n) % _n;
-        int Srv(int local) => (local + _you) % _n;
+        /// <summary>Bản sao điểm server gửi, đủ một số cho mỗi ghế.</summary>
         int[] FromServer(int[] a)
         {
             var r = new int[_n];
-            for (int l = 0; l < _n && a != null; l++) { int s = Srv(l); if (s < a.Length) r[l] = a[s]; }
+            for (int i = 0; i < _n && a != null && i < a.Length; i++) r[i] = a[i];
             return r;
         }
         bool IsHost => _room != null && _room.you == _room.host;
@@ -282,15 +281,15 @@ namespace Game.Features.Gameplay
             var looks = new List<(string, CharacterData, bool)>();
             for (int l = 0; l < _n; l++)
             {
-                var p = m.players[Srv(l)];
+                var p = m.players[l];
                 var look = _config.Character(p.character);
                 _cast.Add(look);
-                players.Add(new PlayerInfo(Srv(l).ToString(), p.name));
+                players.Add(new PlayerInfo(l.ToString(), p.name));
                 looks.Add((p.name, look, l == Me));
             }
             var st = m.settings ?? new NetSettings();
             State = Rules.CreateGame(players, new GameConfig { WinScore = st.winScore, SpeedUp = st.speedUp, Penalty = !st.noPenalty }, () => 0);
-            State.Shooter = Loc(m.shooter);
+            State.Shooter = m.shooter;
             int bots = m.players.Count(p => p.bot);
             BuildTable(looks, $"phòng {_room?.code}");
             RefreshVoiceBadges();
@@ -305,7 +304,7 @@ namespace Game.Features.Gameplay
             State.Turn = m.turn;
             State.Target = -1;
             State.Presses.Clear();
-            int shooter = Loc(m.shooter);
+            int shooter = m.shooter;
             State.Shooter = shooter;
             if (m.scores != null && m.scores.Length == _n)
             {
@@ -331,15 +330,15 @@ namespace Game.Features.Gameplay
             _firing = true;
             _board.SetPickable(false, -1);
             _board.Aim(target, 180);
-            _net?.Send(new NetMsg(NetType.Shoot) { target = Srv(target) });
+            _net?.Send(new NetMsg(NetType.Shoot) { target = target });
         }
 
         void OnBang(NetMsg m)
         {
             if (!_online || State == null) return;
             if (State.Phase != Core.Phase.Aiming) { State.Phase = Core.Phase.Aiming; State.Target = -1; }
-            State.Shooter = Loc(m.shooter);
-            int target = Loc(m.target);
+            State.Shooter = m.shooter;
+            int target = m.target;
             if (target == Rules.BlockedTarget(State)) State.PairShots = 0;   // server là chuẩn: nó đã cho bắn thì vẫn hiện
             if (!Rules.Shoot(State, target)) return;
             State.WindowMs = m.windowMs;
@@ -370,7 +369,7 @@ namespace Game.Features.Gameplay
         void OnPress(NetMsg m)
         {
             if (!_online || State == null) return;
-            int i = Loc(m.seat);
+            int i = m.seat;
             var r = Rules.PressA(State, i, m.ms);
             if (r == null || i == Me) return;   // tiếng Á của bạn đã hiện lúc bấm
             _sfx.Aa();
@@ -387,7 +386,7 @@ namespace Game.Features.Gameplay
             var after = FromServer(m.scores);
             res.After = after;
             State.Scores = (int[])after.Clone();
-            int winner = Loc(m.winner);
+            int winner = m.winner;
             res.Winner = winner; State.Winner = winner;
             State.Phase = winner >= 0 ? Core.Phase.Over : Core.Phase.Result;
             ShowTurnResult(res);
@@ -437,13 +436,13 @@ namespace Game.Features.Gameplay
                 pause.ResumeRequested -= Resume; pause.ResumeRequested += Resume;
                 pause.MenuRequested -= LeaveToLobby; pause.MenuRequested += LeaveToLobby;
                 pause.ExitRequested -= ExitRoom; pause.ExitRequested += ExitRoom;
-                int by = Loc(m.seat);
+                int by = m.seat;
                 pause.SetWho(by == Me ? "Bạn đã dừng game, cả phòng đang chờ" : $"<color=#FFE14D>{Esc(m.name)}</color> đã dừng game");
             }
             else
             {
                 _ui.Close(EAssetUI.PauseUI);
-                int by = Loc(m.seat);
+                int by = m.seat;
                 if (by != Me) _playUI?.Toast($"<b>{Esc(m.name)}</b> cho chơi tiếp", 1200);
             }
         }
@@ -479,13 +478,13 @@ namespace Game.Features.Gameplay
         void RefreshVoiceBadges()
         {
             if (!_online || _room == null || _room.players.Length != _n) return;
-            (string, bool) Of(int local) { var p = Seat(Srv(local)); return p == null ? ("", false) : (p.voice, p.mic); }
+            (string, bool) Of(int seat) { var p = Seat(seat); return p == null ? ("", false) : (p.voice, p.mic); }
             for (int i = 0; i < _board.Players.Count && i < _n; i++) { var v = Of(i); _board.Players[i].SetVoice(v.Item1, v.Item2); }
             _playUI?.SetVoices(Of);
         }
 
         void OnLobbyRow(int seat) => ToggleMutePlayer(Seat(seat));
-        void OnPlayerRow(int local) { if (_online) ToggleMutePlayer(Seat(Srv(local))); }
+        void OnPlayerRow(int seat) { if (_online) ToggleMutePlayer(Seat(seat)); }
 
         /// <summary>Tắt/mở tiếng một người, chỉ trên máy này.</summary>
         void ToggleMutePlayer(NetPlayer p)
