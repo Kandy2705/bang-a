@@ -362,10 +362,50 @@ namespace Game.Features.Gameplay.Views
         public void Float(int i, string text, Color color, float sizeK, float dx = 0, float dy = 0)
         {
             var f = Instantiate(_floatPrefab, _fx);
+            Put(f, FloatAt(i, sizeK, dx, dy));
+            f.Play(text, color, S * sizeK, S);
+        }
+
+        /// <summary>Người i bấm chậm: hình chữ Chậm!, kèm chữ −1 nếu ván có trừ điểm. Hai chữ nằm trên đầu nhân vật, không đè nhau.</summary>
+        public void FloatLate(int i, Color color, bool penalty)
+        {
+            const float sizeK = .55f;
+            var foot = _pos[i];
+            var late = Instantiate(_floatPrefab, _fx);
+            float width = late.ShowLate(S);
+            float room = foot.y / S;   // từ chân nhân vật lên mép trên màn hình; đầu nhân vật cao cỡ .75
+            if (!penalty || room >= 1.6f)
+            {
+                // đủ chỗ: −1 ở trên, Chậm! ở dưới
+                float up = penalty ? .53f : .6f;
+                float rise = Mathf.Clamp(room - (penalty ? 1.17f : .85f), .1f, FloatTextView.Rise);
+                if (!penalty) up = Mathf.Max(up, .95f - rise * .5f);
+                float half = width * FloatTextView.Pop / 2;
+                float x = Mathf.Clamp(foot.x, half, Mathf.Max(half, _w - half));   // điện thoại dọc: người ngồi sát mép không bị cắt chữ
+                Put(late, new Vector2(x, foot.y - up * S)); late.Fly(S, rise);
+                if (!penalty) return;
+                var score = Instantiate(_floatPrefab, _fx);
+                Put(score, new Vector2(foot.x, foot.y - .95f * S)); score.Play("−1", color, S * sizeK, S, rise);
+            }
+            else
+            {
+                // hàng trên sát mép màn hình: xếp −1 và Chậm! cạnh nhau, nhỏ hơn một chút, chỉ nhích lên nhẹ
+                const float scale = .85f, pop = 1.15f, rise = .06f, scoreW = .48f, gap = .13f;
+                float lateW = width / S, total = (scoreW + gap + lateW) * scale;
+                float y = foot.y - .95f * S;
+                Put(late, new Vector2(foot.x + (total - lateW * scale) / 2 * S, y)); late.Fly(S, rise, pop, scale);
+                var score = Instantiate(_floatPrefab, _fx);
+                Put(score, new Vector2(foot.x - (total - scoreW * scale) / 2 * S, y)); score.Play("−1", color, S * sizeK, S, rise, pop, scale);
+            }
+        }
+
+        void Put(FloatTextView f, Vector2 at) => ((RectTransform)f.transform).anchoredPosition = ToUI(at);
+
+        Vector2 FloatAt(int i, float sizeK, float dx, float dy)
+        {
             var at = _pos[i] + new Vector2(dx * S, -S * .95f + dy * S);
             at.y = Mathf.Max(at.y, S * (FloatTextView.Rise + sizeK * .7f));   // người ngồi hàng trên: hạ xuống cho chữ khỏi bay ra ngoài màn hình
-            ((RectTransform)f.transform).anchoredPosition = ToUI(at);
-            f.Play(text, color, S * sizeK, S);
+            return at;
         }
     }
 }

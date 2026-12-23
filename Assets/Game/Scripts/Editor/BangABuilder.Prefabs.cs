@@ -327,8 +327,11 @@ namespace Game.Editor
             var t = Txt(root, "Text", "+1", 72, Hex("#3CC35A"), TextAlignmentOptions.Center);
             t.fontSharedMaterial = _outlineWhite;
             Stretch(t.rectTransform);
+            var late = Img(root, "Late", GameplayArt + "fx_late.png", Color.white); late.preserveAspect = true;
+            Anchors(late.rectTransform, .225f, 0, .775f, 1);
+            late.gameObject.SetActive(false);
             var v = root.gameObject.AddComponent<FloatTextView>();
-            Wire(v, ("_text", t), ("_group", group));
+            Wire(v, ("_text", t), ("_group", group), ("_late", late));
             return root.gameObject;
         }
 

@@ -173,8 +173,7 @@ namespace Game.Features.Gameplay
                 if (w.Reason != WrongReason.Late) continue;
                 anyLate = true;
                 _board.Aura(w.Player, true);
-                if (State.Cfg.Penalty) _board.Float(w.Player, "−1", Red, .55f);
-                _board.Float(w.Player, "Chậm!", Color.white, .28f, 0, State.Cfg.Penalty ? .36f : 0);
+                _board.FloatLate(w.Player, Red, State.Cfg.Penalty);
             }
             if (!res.Nobody) _sfx.Fail();
             foreach (var w in res.Wrong) _board.SetScore(w.Player, res.After[w.Player]);
