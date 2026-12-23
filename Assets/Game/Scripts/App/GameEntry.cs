@@ -2,6 +2,7 @@ using Game.Features.Gameplay;
 using Game.Features.Gameplay.Data;
 using Game.Foundation.Audio;
 using Game.Foundation.UI;
+using Game.Foundation.UI.Common;
 using UnityEngine;
 
 namespace Game.App
@@ -36,6 +37,7 @@ namespace Game.App
                 enabled = false;
                 return;
             }
+            CanvasFit.Ensure(_uiRoot);
             Settings = GameSettings.Load();
             _sfx.Construct(_audioConfig);
             _gameplay.Construct(new UIManager(_uiAssets, _uiRoot), _sfx, _gameplayConfig, Settings);

@@ -650,7 +650,7 @@ MonoBehaviour:
     Pivot: {x: 0.5, y: 0.5}
     Position: {x: 0, y: 60}
     Size: {x: 600, y: 700}
-    Scale: 1
+    Scale: 1.4
 --- !u!1 &620199718543906098
 GameObject:
   m_ObjectHideFlags: 0
@@ -1740,7 +1740,7 @@ MonoBehaviour:
     Pivot: {x: 0.5, y: 0}
     Position: {x: 0, y: 0}
     Size: {x: 1150, y: 640}
-    Scale: 0.78
+    Scale: 0.92
 --- !u!1 &1509758444998075758
 GameObject:
   m_ObjectHideFlags: 0
@@ -2142,7 +2142,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0}
   m_AnchorMax: {x: 0.5, y: 0}
-  m_AnchoredPosition: {x: -190, y: 273}
+  m_AnchoredPosition: {x: 0, y: 273}
   m_SizeDelta: {x: 900, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &4593486158887569691
@@ -2261,16 +2261,16 @@ MonoBehaviour:
     AnchorMin: {x: 0.5, y: 0}
     AnchorMax: {x: 0.5, y: 0}
     Pivot: {x: 0.5, y: 0.5}
-    Position: {x: -190, y: 273}
+    Position: {x: 0, y: 273}
     Size: {x: 900, y: 50}
     Scale: 1
   Portrait:
     AnchorMin: {x: 0.5, y: 0}
     AnchorMax: {x: 0.5, y: 0}
     Pivot: {x: 0.5, y: 0.5}
-    Position: {x: 0, y: 260}
-    Size: {x: 900, y: 50}
-    Scale: 1
+    Position: {x: 0, y: 275}
+    Size: {x: 800, y: 50}
+    Scale: 1.2
 --- !u!1 &1932603433140583520
 GameObject:
   m_ObjectHideFlags: 0
@@ -3657,8 +3657,8 @@ MonoBehaviour:
     AnchorMax: {x: 0.5, y: 0.5}
     Pivot: {x: 0.5, y: 1}
     Position: {x: 0, y: 100}
-    Size: {x: 420, y: 316}
-    Scale: 0.85
+    Size: {x: 700, y: 316}
+    Scale: 0.95
 --- !u!1 &4486127253764548016
 GameObject:
   m_ObjectHideFlags: 0
@@ -9091,4 +9091,4 @@ MonoBehaviour:
     Pivot: {x: 0.5, y: 0.5}
     Position: {x: 0, y: 140}
     Size: {x: 420, y: 150}
-    Scale: 1
+    Scale: 1.2

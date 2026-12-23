@@ -34,6 +34,7 @@ namespace Game.Features.Gameplay.UI
         public event Action AgainRequested, MenuRequested;
 
         Vector2 _crownBase;
+        static readonly Vector3[] Corners = new Vector3[4];
 
         void Awake()
         {
@@ -65,10 +66,20 @@ namespace Game.Features.Gameplay.UI
             if (_laurelLeft == null || _laurelRight == null || _title == null) return;
             float half = _title.textBounds.size.x / 2;
             if (half <= 0 || half > 2000) return;
-            float x = _title.rectTransform.anchoredPosition.x;
-            float gap = _laurelLeft.rect.width * Mathf.Abs(_laurelLeft.localScale.x) * .5f + 12;
-            _laurelLeft.anchoredPosition = new Vector2(x - half - gap, _laurelLeft.anchoredPosition.y);
-            _laurelRight.anchoredPosition = new Vector2(x + half + gap, _laurelRight.anchoredPosition.y);
+            float leaf = _laurelLeft.rect.width * Mathf.Abs(_laurelLeft.localScale.x) * .5f;
+            float gap = leaf + 12, side = ((RectTransform)_title.transform.parent).rect.width / 2 - leaf - 10;
+            float reach = Mathf.Min(half + gap, side);   // lá không ra ngoài màn hình
+            // tên dài mà chạm bảng xếp hạng bên phải thì cả cụm chữ, lá, vương miện dịch sang trái vừa đủ
+            var rank = (RectTransform)_rankList.parent;
+            rank.GetLocalCorners(Corners);
+            var topLeft = _title.transform.parent.InverseTransformPoint(rank.TransformPoint(Corners[1]));
+            var leafBottom = _laurelRight.localPosition.y - _laurelRight.rect.height * Mathf.Abs(_laurelRight.localScale.y) * .5f;
+            float x = 0;
+            if (topLeft.x > 0 && topLeft.y > leafBottom) x = Mathf.Clamp(topLeft.x - 10 - leaf - reach, reach - side, 0);
+            _title.rectTransform.anchoredPosition = new Vector2(x, _title.rectTransform.anchoredPosition.y);
+            _crownBase.x = x;
+            _laurelLeft.anchoredPosition = new Vector2(x - reach, _laurelLeft.anchoredPosition.y);
+            _laurelRight.anchoredPosition = new Vector2(x + reach, _laurelRight.anchoredPosition.y);
         }
 
         public void Bind(string titleRich, CharacterData winner, IList<(string name, Sprite avatar, int score)> ranking, string subtitle)
@@ -81,6 +92,7 @@ namespace Game.Features.Gameplay.UI
                 var row = Instantiate(_rankItemPrefab, _rankList);
                 row.Bind(i + 1, ranking[i].name, ranking[i].avatar, ranking[i].score, i == 0);
             }
+            AdaptiveRect.SetSize((RectTransform)_rankList.parent, -1, Mathf.Min(720, 100 + 84 * ranking.Count - 8));   // khung vừa số người
             _stats.text = subtitle;
         }
 

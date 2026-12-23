@@ -22,12 +22,12 @@ namespace Game.Features.Gameplay.UI
         public event Action Clicked;
         VoiceBadge _voice;
 
-        /// <summary>Biểu tượng mic ở góc ảnh đầu. voiceId rỗng (bot) thì ẩn.</summary>
+        /// <summary>Biểu tượng mic cạnh ảnh đầu. voiceId rỗng (bot) thì ẩn.</summary>
         public void SetVoice(string voiceId, bool micOn)
         {
             if (_voice == null)
             {
-                _voice = VoiceBadge.For((RectTransform)transform, new Vector2(54, -14), 34);
+                _voice = VoiceBadge.For((RectTransform)transform, new Vector2(88, 0), 34);
                 if (GetComponent<Graphic>() == null) gameObject.AddComponent<Image>().color = Color.clear;   // để nhận chạm
                 var press = GetComponent<PressArea>();
                 if (press == null) press = gameObject.AddComponent<PressArea>();

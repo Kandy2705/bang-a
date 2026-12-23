@@ -111,7 +111,15 @@ namespace Game.Features.Online.UI
             if (_settingsPopup != null)
             {
                 var panel = _settingsPopup.transform.Find("Panel") as RectTransform;
-                SoundToggles.AddRow(panel, panel != null ? panel.Find("Label")?.GetComponent<TMP_Text>() : null);
+                if (WebHost.IsWeb && panel != null)
+                {
+                    // bản web không có phần nhập máy chủ: hộp chỉ còn tiêu đề, AddRow sẽ nới ra vừa hàng nút
+                    var pos = panel.anchoredPosition;
+                    panel.sizeDelta = new Vector2(panel.sizeDelta.x, 180);
+                    SoundToggles.AddRow(panel, panel.Find("Label")?.GetComponent<TMP_Text>());
+                    panel.anchoredPosition = pos;
+                }
+                else SoundToggles.AddRow(panel, panel != null ? panel.Find("Label")?.GetComponent<TMP_Text>() : null);
             }
             _helpButton.Click += () => Popup(_helpPopup, true);
             _helpClose.Click += () => Popup(_helpPopup, false);
@@ -265,7 +273,7 @@ namespace Game.Features.Online.UI
                 _rows[i].SetDivider(i > 0);
                 _rows[i].SetVoice(p.voice, p.mic);
             }
-            _playerListPanel.sizeDelta = new Vector2(_playerListPanel.sizeDelta.x, 26 * 2 + 8 + 88 * n);   // khớp BangABuilder.ListPad/ListRowH
+            AdaptiveRect.SetSize(_playerListPanel, -1, 26 * 2 + 8 + 88 * n);   // khớp BangABuilder.ListPad/ListRowH
 
             var taken = new HashSet<int>();
             for (int i = 0; i < n; i++) if (i != room.you) taken.Add(room.players[i].character);

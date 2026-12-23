@@ -108,7 +108,7 @@ namespace Game.Features.Gameplay.UI
                 var r = list[order[k]];
                 _rows[k].Bind(r.name, r.avatar, r.score, k == 0 && best > 0, r.me);
             }
-            _scoreboard.sizeDelta = new Vector2(_scoreboard.sizeDelta.x, 40 + 62 * list.Count);
+            AdaptiveRect.SetSize(_scoreboard, -1, 40 + 62 * list.Count, list.Count > 6 ? .8f : 1);   // đông người: thu lại để không đè lên người ngồi bên trái
         }
 
         readonly List<int> _rowPlayer = new List<int>();   // dòng thứ k đang hiện người chơi nào
@@ -127,7 +127,7 @@ namespace Game.Features.Gameplay.UI
         static void Fit(RectTransform box, TMP_Text t, float padX, float padY)
         {
             var size = t.GetPreferredValues(t.text);
-            box.sizeDelta = new Vector2(size.x + padX, size.y + padY);
+            AdaptiveRect.SetSize(box, size.x + padX, size.y + padY);
         }
 
         public void Hint(string rich)
@@ -186,7 +186,7 @@ namespace Game.Features.Gameplay.UI
             {
                 _result.alpha = Mathf.Clamp01(k * 2);
                 // ease-out back: 0.7 → 1.05 → 1
-                _resultPanel.localScale = Vector3.one * Tweener.Keys(k, new[] { 0, .7f, 1 }, new[] { .7f, 1.05f, 1f });
+                _resultPanel.localScale = Vector3.one * AdaptiveRect.ScaleOf(_resultPanel) * Tweener.Keys(k, new[] { 0, .7f, 1 }, new[] { .7f, 1.05f, 1f });
                 _ribbon.anchoredPosition = _ribbonBase + new Vector2(0, 40 * (1 - Tweener.EaseOut(k)));
             }, null, this);
             Tweener.Delay(ms, () => { if (id == _resultId) HideResult(); }, this);

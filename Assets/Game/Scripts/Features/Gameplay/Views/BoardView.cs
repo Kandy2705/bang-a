@@ -88,15 +88,16 @@ namespace Game.Features.Gameplay.Views
             float crowd = Mathf.Clamp01((n - 3) / 5f);   // 3 người: 0, 8 người: 1
             if (!Portrait)
             {
-                // khung 1920×1080: elip ~560×300 quanh (960, 560); nhân vật 320 (3 người) → 260 (8 người)
-                S = _h * Mathf.Lerp(.296f, .24f, crowd);
+                // khung 1920×1080: elip ~560×300 quanh (960, 560); nhân vật 320 (3 người) → 240 (8 người)
+                S = Mathf.Min(_h * Mathf.Lerp(.296f, .222f, crowd), _w * Mathf.Lerp(.2f, .145f, crowd));   // màn gần vuông: thu theo bề ngang cho khỏi chen nhau
                 // vòng ngồi giãn ra (dưới thấp hơn) để vòng đếm ngược ở giữa không đè lên ai
                 _cx = _w / 2; _cy = _h * .62f;
-                _rx = Mathf.Min(_w * .32f, _h * .6f); _ry = _h * .28f;
+                // ít người thì người bên phải ngồi ngang nút Á, nên thu vòng lại cho khỏi đè
+                _rx = Mathf.Min(_w * (n <= 6 ? .295f : .32f), _h * .6f); _ry = _h * .28f;
             }
             else
             {
-                S = Mathf.Min(_w * Mathf.Lerp(.3f, .22f, crowd), _h * .16f);
+                S = Mathf.Min(_w * Mathf.Lerp(.3f, .22f, crowd), _h * Mathf.Lerp(.16f, .135f, crowd));
                 _cx = _w / 2; _cy = _h * .55f;
                 _rx = _w * .34f; _ry = Mathf.Min(_h * .22f, _w * .5f);
             }

@@ -826,7 +826,7 @@ MonoBehaviour:
     Pivot: {x: 0.5, y: 1}
     Position: {x: 0, y: -560}
     Size: {x: 440, y: 720}
-    Scale: 0.75
+    Scale: 0.85
 --- !u!1 &5471420570733726857
 GameObject:
   m_ObjectHideFlags: 0

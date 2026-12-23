@@ -26,10 +26,10 @@ namespace Game.Features.Online.UI
             if (look != null) _face.sprite = look.Avatar != null ? look.Avatar : look.Normal;
             _name.text = name;
             _tag.text = tagRich;
-            var off = _name.rectTransform.offsetMax;   // không có nhãn: tên dùng luôn chỗ trống bên phải
-            _name.rectTransform.offsetMax = new Vector2(string.IsNullOrEmpty(tagRich) ? -8 : -64, off.y);
+            var off = _name.rectTransform.offsetMax;   // chừa chỗ bên phải cho vương miện, mic hoặc nhãn
+            _name.rectTransform.offsetMax = new Vector2(host ? -96 : string.IsNullOrEmpty(tagRich) ? -44 : -64, off.y);
             _crown.SetActive(host);
-            _face.gameObject.SetActive(!host);   // chủ phòng: vương miện thay ảnh đầu (như ảnh mẫu)
+            _face.gameObject.SetActive(true);   // ai cũng hiện ảnh nhân vật đã chọn; vương miện chủ phòng nằm bên phải
             _name.color = host ? HostColor : NameColor;
             _bg.color = Color.clear;   // như ảnh mẫu: mọi dòng nền trong suốt
             _face.color = faded ? new Color(1, 1, 1, .7f) : Color.white;
@@ -39,12 +39,15 @@ namespace Game.Features.Online.UI
         public event Action Clicked;
         VoiceBadge _voice;
 
-        /// <summary>Biểu tượng mic ở góc ảnh đầu. voiceId rỗng (bot) thì ẩn.</summary>
+        /// <summary>Biểu tượng mic ở cuối dòng. voiceId rỗng (bot) thì ẩn.</summary>
         public void SetVoice(string voiceId, bool micOn)
         {
             if (_voice == null)
             {
-                _voice = VoiceBadge.For((RectTransform)transform, new Vector2(58, -18), 38);
+                _voice = VoiceBadge.For((RectTransform)transform, new Vector2(0, 0), 38);
+                var vr = (RectTransform)_voice.transform;   // sát mép phải dòng, để không đè lên vương miện
+                vr.anchorMin = vr.anchorMax = new Vector2(1, .5f);
+                vr.anchoredPosition = new Vector2(-18, 0);
                 _bg.raycastTarget = true;
                 var press = GetComponent<PressArea>();
                 if (press == null) press = gameObject.AddComponent<PressArea>();
