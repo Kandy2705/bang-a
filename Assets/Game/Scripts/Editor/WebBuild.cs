@@ -22,6 +22,8 @@ namespace Game.Editor
             var web = NamedBuildTarget.WebGL;
             PlayerSettings.productName = "Bằng Á";
             PlayerSettings.runInBackground = true;
+            PlayerSettings.SplashScreen.show = false;                   // không hiện "Made with Unity"; Unity 6 cho tắt ở mọi giấy phép
+            PlayerSettings.SplashScreen.showUnityLogo = false;
             PlayerSettings.SetManagedStrippingLevel(web, ManagedStrippingLevel.Low);
             PlayerSettings.WebGL.template = "PROJECT:BangA";
             PlayerSettings.WebGL.nameFilesAsHashes = true;              // đổi nội dung là đổi tên file: không dính bản cũ

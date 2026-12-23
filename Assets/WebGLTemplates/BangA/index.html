@@ -78,8 +78,19 @@
   // Gọi server dậy ngay trong lúc tải game, để lúc bấm Tạo phòng thì server đã sẵn sàng.
   fetch(B.server.replace(/^ws/, "http").replace(/\/ws$/, "/health"), { mode: "no-cors" }).catch(function () {});
 
+  // Giữ màn hình tải tới khi màn chính đã vẽ xong, để không chớp nền trống lúc chuyển sang game.
+  // Game gọi checkUpdate ngay khi mở màn chính. Sau 8 giây vẫn chưa thấy gọi thì cứ bỏ màn hình tải.
+  var home = false, started = false;
+  function atHome() { if (home) return; home = true; if (started) reveal(); }
+  function reveal() {
+    var n = 3;
+    requestAnimationFrame(function step() { if (--n > 0) requestAnimationFrame(step); else hideLoad(); });
+  }
+  function hideLoad() { var l = document.getElementById("load"); if (l) l.remove(); }
+
   // Tab mở từ lâu: về màn chính mà trên web đã có bản khác thì nạp lại trang.
   B.checkUpdate = function () {
+    atHome();
     if (!B.build) return;
     fetch("version.json", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (v) {
       if (!v.build || v.build === B.build) return;
@@ -108,7 +119,7 @@
   s.onerror = fail;
   s.onload = function () {
     createUnityInstance(document.getElementById("game"), config, progress)
-      .then(function (u) { window.unityInstance = u; document.getElementById("load").remove(); document.getElementById("game").focus(); })
+      .then(function (u) { window.unityInstance = u; started = true; document.getElementById("game").focus(); if (home) reveal(); else setTimeout(hideLoad, 8000); })
       .catch(fail);
   };
   document.body.appendChild(s);
