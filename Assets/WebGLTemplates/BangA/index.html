@@ -8,22 +8,72 @@
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: #0a1838; color: #fff; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
   #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
-  #load { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; background: #0a1838; }
-  #load h1 { margin: 0; font-size: 44px; color: #FFE14D; }
-  #bar { width: min(280px, 70vw); height: 14px; border-radius: 7px; background: #ffffff26; overflow: hidden; }
-  #fill { width: 0; height: 100%; border-radius: 7px; background: #FFE14D; transition: width .2s; }
-  #msg { max-width: 80vw; text-align: center; line-height: 1.4; }
+  /* Màn hình tải. --c: cỡ một con vật, --w: rộng logo; mọi thứ khác tính theo hai số này. */
+  #load { --c: min(58vh, 27vw); --w: min(47vw, 100vh); position: fixed; inset: 0; overflow: hidden; background: linear-gradient(#4f93f5, #8cc0fb 45%, #cfc6f7 80%, #e6dcfb); }
+  #load img, #load svg { position: absolute; display: block; pointer-events: none; -webkit-user-select: none; user-select: none; }
+  #art { position: absolute; inset: 0; opacity: 0; transition: opacity .25s; }
+  #art.on { opacity: 1; }
+  #art > .bg { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
+  #art > .haze { position: absolute; inset: 0; background: linear-gradient(#b9a8f000 40%, #c9bbf780 85%, #e3d8fbb0); }
+  #art > .rays { position: absolute; left: 50%; top: 45%; width: 200vmax; height: 200vmax; transform: translate(-50%, -50%); background: repeating-conic-gradient(#ffffff38 0 7deg, #fff0 9deg 16deg, #ffffff38 18deg); -webkit-mask: radial-gradient(#000, #0000 48%); mask: radial-gradient(#000, #0000 48%); }
+  .g { position: absolute; width: var(--c); height: var(--c); }
+  .tl { left: 0; top: 0; } .bl { left: 0; bottom: 0; } .tr { right: 0; top: 0; } .br { right: 0; bottom: 0; }
+  .g img { width: 100%; height: 100%; }
+  .g svg { width: 150%; height: 90%; overflow: visible; }
+  .tl .fox { left: 1%; top: -3%; } .tl .penguin { width: 74%; height: 74%; left: -16%; top: 26%; transform: rotate(9deg); }
+  .tl .back { left: -44%; top: 42%; } .tl .front { left: -47%; top: 66%; }
+  .bl .bunny { left: -9%; bottom: -5%; width: 92%; height: 92%; } .bl .front { left: -48%; bottom: -52%; }
+  .tr .cat { right: -8%; top: -2%; transform: scaleX(-1); } .tr .back { right: -46%; top: 42%; } .tr .front { right: -52%; top: 62%; }
+  .br .bear { right: -14%; bottom: -8%; transform: rotate(-7deg); } .br .front { right: -58%; bottom: -54%; }
+  #load .s { width: calc(var(--w) * .055); height: calc(var(--w) * .055); }
+  .s1 { left: 28%; top: 15%; } .s2 { left: 70%; top: 9%; } .s3 { left: 31%; top: 73%; transform: rotate(-14deg); } .s4 { left: 73%; top: 58%; transform: rotate(12deg); }
+  #mid { position: absolute; left: 50%; top: 47%; width: var(--w); transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; }
+  #logo { position: relative; width: 100%; aspect-ratio: 1000 / 330; opacity: 0; transition: opacity .25s; }
+  .on + #mid #logo { opacity: 1; }
+  #logo img { width: 100%; height: 100%; }
+  #logo .crown { width: 15%; height: auto; left: 31%; top: -17%; transform: rotate(-6deg); filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 2px 2px #3a2a6a66); }
+  #bar { position: relative; box-sizing: border-box; width: 84%; height: clamp(24px, calc(var(--w) * .078), 46px); margin-top: calc(var(--w) * .07); padding: 3px; border-radius: 99px; background: #4a4668; border: 3px solid #5b3413; box-shadow: 0 0 0 2px #ffffffb0, 0 4px 10px #3a2a6a40; }
+  #fill { width: 0; min-width: 0; height: 100%; border-radius: 99px; background: linear-gradient(#ffd45e, #ffae2b 55%, #f28c1c); box-shadow: inset 0 2px 0 #ffffff80; transition: width .2s; }
+  #pct { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 800 clamp(13px, calc(var(--w) * .038), 22px)/1 ui-rounded, system-ui, -apple-system, "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; text-shadow: 0 1px 2px #5b3413, 0 0 3px #5b3413; }
+  #msg { box-sizing: border-box; max-width: 100%; margin-top: 16px; padding: 10px 16px; border-radius: 14px; background: #2b2350e6; text-align: center; line-height: 1.4; }
+  #msg:empty { display: none; }
+  /* Màn hình dọc: con vật đứng bốn góc, logo gần hết bề ngang. */
+  @media (max-aspect-ratio: 1/1) { #load { --c: min(33vh, 50vw); --w: min(86vw, 62vh); } .s1 { left: 46%; top: 7%; } .s2 { left: 5%; top: 46%; } .s3 { left: 14%; top: 62%; } .s4 { left: 78%; top: 66%; } }
 </style>
 </head>
 <body>
 <canvas id="game" tabindex="1"></canvas>
-<div id="load"><h1>Bằng Á</h1><div id="bar"><div id="fill"></div></div><div id="msg">Đang tải…</div></div>
+<div id="load">
+<svg width="0" height="0" aria-hidden="true"><defs>
+<linearGradient id="shade" gradientUnits="userSpaceOnUse" x1="0" y1="40" x2="0" y2="185"><stop stop-color="#efe8fd"/><stop offset="1" stop-color="#cbbcf3"/></linearGradient>
+<g id="cloud"><g fill="url(#shade)"><circle cx="105" cy="62" r="48"/><circle cx="226" cy="82" r="44"/><circle cx="170" cy="52" r="52"/><circle cx="52" cy="98" r="46"/><circle cx="262" cy="122" r="38"/></g><g fill="#fff"><circle cx="103" cy="57" r="43"/><circle cx="224" cy="78" r="39"/><circle cx="168" cy="47" r="46"/><circle cx="50" cy="93" r="41"/><circle cx="261" cy="118" r="34"/></g><g fill="url(#shade)"><circle cx="44" cy="142" r="40"/><circle cx="236" cy="142" r="38"/><circle cx="108" cy="122" r="58"/><circle cx="180" cy="126" r="60"/></g><g fill="#fff"><circle cx="43" cy="138" r="36"/><circle cx="235" cy="138" r="34"/><circle cx="106" cy="116" r="52"/><circle cx="178" cy="120" r="53"/></g></g>
+</defs></svg>
+<div id="art" aria-hidden="true">
+<img class="bg" src="load/bg.webp" alt=""><div class="haze"></div><div class="rays"></div>
+<svg class="s s1" viewBox="0 0 40 40"><path fill="#fff" d="M20 0q3 17 20 20q-17 3-20 20q-3-17-20-20q17-3 20-20z"/></svg><svg class="s s2" viewBox="0 0 40 40"><path fill="#fff" d="M20 0q3 17 20 20q-17 3-20 20q-3-17-20-20q17-3 20-20z"/></svg><img class="s s3" src="load/star.webp" alt=""><img class="s s4" src="load/star.webp" alt="">
+<div class="g tl"><svg class="back" viewBox="0 0 300 180"><use href="#cloud"/></svg><img class="fox" src="load/fox.webp" alt=""><img class="penguin" src="load/penguin.webp" alt=""><svg class="front" viewBox="0 0 300 180"><use href="#cloud"/></svg></div>
+<div class="g tr"><svg class="back" viewBox="0 0 300 180"><use href="#cloud"/></svg><img class="cat" src="load/cat.webp" alt=""><svg class="front" viewBox="0 0 300 180"><use href="#cloud"/></svg></div>
+<div class="g bl"><img class="bunny" src="load/bunny.webp" alt=""><svg class="front" viewBox="0 0 300 180"><use href="#cloud"/></svg></div>
+<div class="g br"><img class="bear" src="load/bear.webp" alt=""><svg class="front" viewBox="0 0 300 180"><use href="#cloud"/></svg></div>
+</div>
+<div id="mid">
+<div id="logo"><img src="load/logo.webp" alt="Bằng Á"><img class="crown" src="load/crown.webp" alt=""></div>
+<div id="bar" role="progressbar" aria-label="Đang tải game" aria-valuemin="0" aria-valuemax="100"><div id="fill"></div><div id="pct">0%</div></div>
+<div id="msg" role="alert"></div>
+</div>
+</div>
 <!-- config.js do CI ghi lúc đưa lên: địa chỉ server và số bản. Không có thì là chạy thử trên máy. -->
 <script src="config.js"></script>
 <script>
 (function () {
   var B = window.BANGA = Object.assign({ server: "ws://localhost:5080/ws", build: "" }, window.BANGA_CONFIG || {});
-  var msg = document.getElementById("msg"), fill = document.getElementById("fill");
+  var msg = document.getElementById("msg"), fill = document.getElementById("fill"), pct = document.getElementById("pct"), bar = document.getElementById("bar"), art = document.getElementById("art");
+
+  // Hiện hình một lượt khi đã đủ, không để từng con nhảy ra. Hình nào lỗi thì bỏ qua, thanh tải vẫn chạy.
+  Promise.all([].map.call(document.querySelectorAll("#load img"), function (i) { return i.decode().catch(function () {}); }))
+    .then(function () { art.className = "on"; });
+
+  function progress(p) { var n = Math.round(100 * p) + "%"; fill.style.width = n; pct.textContent = n; bar.setAttribute("aria-valuenow", parseInt(n)); }
 
   // Gọi server dậy ngay trong lúc tải game, để lúc bấm Tạo phòng thì server đã sẵn sàng.
   fetch(B.server.replace(/^ws/, "http").replace(/\/ws$/, "/health"), { mode: "no-cors" }).catch(function () {});
@@ -57,7 +107,7 @@
   s.src = "Build/{{{ LOADER_FILENAME }}}";
   s.onerror = fail;
   s.onload = function () {
-    createUnityInstance(document.getElementById("game"), config, function (p) { fill.style.width = 100 * p + "%"; })
+    createUnityInstance(document.getElementById("game"), config, progress)
       .then(function (u) { window.unityInstance = u; document.getElementById("load").remove(); document.getElementById("game").focus(); })
       .catch(fail);
   };
