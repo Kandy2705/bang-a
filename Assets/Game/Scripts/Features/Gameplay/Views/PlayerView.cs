@@ -39,11 +39,15 @@ namespace Game.Features.Gameplay.Views
         public CharacterData Look { get; private set; }
         public bool HasGun { get; private set; }
         public bool Pickable { get; set; }
+        /// <summary>Đang bị cấm bắn: hiện mờ, chạm vào vẫn báo Picked để màn chơi nhắc chọn người khác.</summary>
+        public bool Blocked { get; set; }
         public float S { get; private set; } = 300;
         public event Action<int> Picked;
 
         RectTransform _rt;
         public RectTransform Rect => _rt != null ? _rt : _rt = (RectTransform)transform;
+
+        static readonly Color BlockedTint = new Color(.5f, .5f, .56f, .55f);
 
         float _bobPhase, _yellUntil, _shakeX, _gunAngle, _pop = 1;
         bool _hover;
@@ -66,7 +70,7 @@ namespace Game.Features.Gameplay.Views
             _targetMark.color = new Color(1, 1, 1, 0);
             _exclaim.color = new Color(1, 1, 1, 0);
             SetScore(0, false);
-            _hit.Down += () => { if (Pickable) Picked?.Invoke(Index); }; _hit.Quiet = true;
+            _hit.Down += () => { if (Pickable || Blocked) Picked?.Invoke(Index); }; _hit.Quiet = true;
             _hit.Enter += () => _hover = true;
             _hit.Exit += () => _hover = false;
         }
@@ -94,6 +98,8 @@ namespace Game.Features.Gameplay.Views
             bool yell = t < _yellUntil;
             var look = Look;
             if (look != null) _body.sprite = yell && look.Yell != null ? look.Yell : HasGun && look.Gun != null ? look.Gun : look.Normal;
+
+            _body.color = Blocked ? BlockedTint : Color.white;
 
             // nhún nhẹ khi ngồi (scale Y 1 → 0.97, 1.2 giây)
             float breathe = 1 - .03f * (Mathf.Sin((t / 1.2f + _bobPhase) * Mathf.PI * 2) * .5f + .5f);

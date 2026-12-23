@@ -181,9 +181,14 @@ namespace Game.Features.Gameplay.Views
             }, () => { Destroy(fly.gameObject); _gunBusy = false; GiveGun(to); done?.Invoke(); }, this);
         }
 
-        public void SetPickable(bool on, int except)
+        /// <summary>blocked: người đang bị cấm bắn, hiện mờ đi (-1 = không có).</summary>
+        public void SetPickable(bool on, int except, int blocked = -1)
         {
-            for (int i = 0; i < _views.Count; i++) _views[i].Pickable = on && i != except;
+            for (int i = 0; i < _views.Count; i++)
+            {
+                _views[i].Pickable = on && i != except && i != blocked;
+                _views[i].Blocked = on && i == blocked;
+            }
         }
 
         /* ---------- hiệu ứng ---------- */

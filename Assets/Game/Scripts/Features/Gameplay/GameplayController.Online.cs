@@ -340,6 +340,7 @@ namespace Game.Features.Gameplay
             if (State.Phase != Core.Phase.Aiming) { State.Phase = Core.Phase.Aiming; State.Target = -1; }
             State.Shooter = Loc(m.shooter);
             int target = Loc(m.target);
+            if (target == Rules.BlockedTarget(State)) State.PairShots = 0;   // server là chuẩn: nó đã cho bắn thì vẫn hiện
             if (!Rules.Shoot(State, target)) return;
             State.WindowMs = m.windowMs;
             _firing = true;

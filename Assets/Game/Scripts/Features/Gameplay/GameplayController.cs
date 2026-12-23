@@ -52,6 +52,7 @@ namespace Game.Features.Gameplay
             _board.Picked += i =>
             {
                 if (_paused || Phase != EPhase.Aiming || State.Shooter != Me || _firing) return;
+                if (i == Rules.BlockedTarget(State)) { _board.Float(i, "Đổi người!", Color.white, .17f); return; }   // lý do đang hiện ở dòng gợi ý
                 OnlinePick(i);
             };
             _board.LayoutChanged += _ => UpdateHudLayout();
@@ -126,8 +127,12 @@ namespace Game.Features.Gameplay
             _board.Timer.Show(ETimerKind.Aim, State.Shooter == Me ? "Chọn người bắn" : $"{NameOf(State.Shooter)} đang ngắm");
             if (State.Shooter == Me)
             {
-                _board.SetPickable(true, Me);
-                _playUI.Hint(Application.isMobilePlatform ? "Bạn cầm súng! <color=#FFE14D>Chạm</color> vào một người để bắn" : "Bạn cầm súng! <color=#FFE14D>Click</color> vào một người để bắn");
+                int blocked = Rules.BlockedTarget(State);
+                _board.SetPickable(true, Me, blocked);
+                string how = Application.isMobilePlatform ? "Chạm" : "Click";
+                _playUI.Hint(blocked >= 0
+                    ? $"<size=80%>Bạn và <b>{Esc(NameOf(blocked))}</b> đã bắn qua lại {State.PairShots} lần liền\n<color=#FFE14D>{how}</color> vào người khác để bắn</size>"
+                    : $"Bạn cầm súng! <color=#FFE14D>{how}</color> vào một người để bắn");
             }
             else
             {

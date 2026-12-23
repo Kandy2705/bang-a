@@ -41,6 +41,8 @@ hai bên cùng vào một phòng.
 - Server chọn người bắn đầu, nhận lệnh bắn (hết 5 giây thì tự bắn ngẫu nhiên), mở cửa sổ Á.
 - Máy khách đo thời gian bấm Á từ lúc nhận BANG nên không bị thiệt vì mạng chậm;
   server chỉ bù trễ tối đa 600 ms và nhận tiếng Á tới trễ tối đa 250 ms sau khi hết cửa sổ.
+- Hai người chỉ được bắn qua bắn lại tối đa 3 phát liền (`MaxPairShots` trong `Rules.cs`, 0 là không giới hạn);
+  phát tiếp theo phải bắn người khác, server bỏ qua lệnh bắn sai luật này. Bắn người thứ ba thì đếm lại từ đầu.
 - Server gọi `Rules.Resolve` để tính điểm rồi gửi cho mọi người; máy khách lấy điểm này làm chuẩn.
 - Người rớt mạng giữa ván: bot chơi thay ghế đó. Hết người thật thì phòng tự đóng.
 - Hết ván, chủ phòng bấm Chơi lại: cả phòng về phòng chờ, bot và ghế rớt mạng được dọn.

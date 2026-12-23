@@ -20,6 +20,7 @@ namespace Game.Features.Gameplay.Core
         public bool SpeedUp = false;   // rút ngắn cửa sổ theo điểm người dẫn đầu (GDD mục 6)
         public bool Penalty = true;    // người sai bị -1 (luật GDD). Tắt thì chỉ người bắn được cộng.
         public bool CorrectBonus = true; // người ngồi cạnh bấm Á kịp được +1
+        public int MaxPairShots = 3;   // hai người chỉ được bắn qua bắn lại liên tiếp tối đa bấy nhiêu phát (0 = không giới hạn)
         public int MinPlayers = 4;
         public int MaxPlayers = 8;
     }
@@ -66,6 +67,8 @@ namespace Game.Features.Gameplay.Core
         public int Turn = 1;
         public int Shooter;
         public int Target = -1;
+        public int LastShooter = -1;   // người bắn phát gần nhất
+        public int PairShots;          // số phát liên tiếp trong cùng một cặp, tính cả phát gần nhất
         public int WindowMs;
         public Dictionary<int, int> Presses = new Dictionary<int, int>(); // ghế → ms từ BANG (chỉ lần đầu)
         public TurnResult LastResult;
@@ -119,11 +122,25 @@ namespace Game.Features.Gameplay.Core
             return Array.IndexOf(Neighbors(s.Count, s.Target), i) >= 0 ? Role.Neighbor : Role.Other;
         }
 
+        /// <summary>
+        /// Người đang cầm súng không được bắn ai lúc này (-1 = bắn ai cũng được).
+        /// Người cầm súng luôn là người vừa bị bắn, nên chỉ có thể bị cấm bắn trả người vừa bắn mình,
+        /// khi hai người đã bắn qua lại đủ MaxPairShots phát liền. Bắn người khác một phát là đếm lại từ đầu.
+        /// </summary>
+        public static int BlockedTarget(GameState s)
+        {
+            if (s.Phase != Phase.Aiming || s.Count <= 2) return -1;   // chỉ có 2 người thì không cấm, kẻo hết người để bắn
+            return s.Cfg.MaxPairShots > 0 && s.PairShots >= s.Cfg.MaxPairShots ? s.LastShooter : -1;
+        }
+
         /// <summary>Người bắn chọn target, mở cửa sổ Á.</summary>
         public static bool Shoot(GameState s, int target)
         {
             if (s.Phase != Phase.Aiming) return false;
             if (target < 0 || target >= s.Count || target == s.Shooter) return false;
+            if (target == BlockedTarget(s)) return false;
+            s.PairShots = target == s.LastShooter ? s.PairShots + 1 : 1;
+            s.LastShooter = s.Shooter;
             s.Target = target;
             s.Presses.Clear();
             s.WindowMs = WindowMsFor(s);
@@ -131,12 +148,12 @@ namespace Game.Features.Gameplay.Core
             return true;
         }
 
-        /// <summary>Mục tiêu ngẫu nhiên khi hết 5 giây.</summary>
+        /// <summary>Mục tiêu ngẫu nhiên khi hết 5 giây, bỏ qua người đang bị cấm bắn.</summary>
         public static int RandomTarget(GameState s, Func<double> rng)
         {
-            int t = (int)(rng() * (s.Count - 1));
-            if (t >= s.Shooter) t++;
-            return t;
+            int blocked = BlockedTarget(s);
+            var free = Enumerable.Range(0, s.Count).Where(i => i != s.Shooter && i != blocked).ToList();
+            return free[(int)(rng() * free.Count)];
         }
 
         /// <summary>Ghế i bấm Á lúc tMs (từ BANG). Chỉ lần bấm đầu trong cửa sổ được tính. Trả về null nếu không tính.</summary>

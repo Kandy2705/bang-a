@@ -93,6 +93,50 @@ namespace Game.Tests
             Assert.Throws<ArgumentException>(() => Game(3, 0));   // tối thiểu 4 người
         }
 
+        static void PlayShot(GameState s, int target)
+        {
+            Assert.IsTrue(Rules.Shoot(s, target));
+            foreach (int i in Rules.MustPress(s)) Rules.PressA(s, i, 100);
+            Rules.Resolve(s); Rules.NextTurn(s);
+        }
+
+        [Test]
+        public void PairLimit_BlocksFourthShot_AndResetsOnThirdPlayer()
+        {
+            var s = Game(4, 0);
+            PlayShot(s, 1); PlayShot(s, 0);
+            Assert.AreEqual(-1, Rules.BlockedTarget(s));
+            PlayShot(s, 1);                                 // 0→1, 1→0, 0→1: đủ 3 phát
+            Assert.AreEqual(1, s.Shooter); Assert.AreEqual(0, Rules.BlockedTarget(s));
+            Assert.IsFalse(Rules.Shoot(s, 0)); Assert.AreEqual(Phase.Aiming, s.Phase);
+            for (int k = 0; k < 300; k++)
+            {
+                Assert.That(Rules.RandomTarget(s, Rng), Is.EqualTo(2).Or.EqualTo(3));
+                Assert.That(Bots.PlanShot(s, Bots.Normal, Rng).Target, Is.EqualTo(2).Or.EqualTo(3));
+            }
+            PlayShot(s, 2);                                 // bắn người thứ ba: đếm lại
+            Assert.AreEqual(1, s.PairShots); Assert.AreEqual(-1, Rules.BlockedTarget(s));
+            PlayShot(s, 1); PlayShot(s, 0);                 // 1 bắn 0 lại được
+            Assert.AreEqual(0, s.Shooter);
+        }
+
+        [Test]
+        public void PairLimit_CanBeChangedOrOff()
+        {
+            var one = Game(4, 0, null, new GameConfig { MaxPairShots = 1 });
+            PlayShot(one, 1); Assert.AreEqual(0, Rules.BlockedTarget(one));
+            var off = Game(4, 0, null, new GameConfig { MaxPairShots = 0 });
+            for (int k = 0; k < 10; k++) PlayShot(off, off.Shooter == 0 ? 1 : 0);
+            Assert.AreEqual(-1, Rules.BlockedTarget(off));
+        }
+
+        [Test]
+        public void PairLimit_TwoPlayers_NeverRunsOutOfTargets()
+        {
+            var s = Game(2, 0, null, new GameConfig { MinPlayers = 2, WinScore = 99 });
+            for (int k = 0; k < 10; k++) { Rules.Shoot(s, Rules.RandomTarget(s, Rng)); Rules.Resolve(s); Assert.IsTrue(Rules.NextTurn(s)); }
+        }
+
         [Test]
         public void Window_ShrinksWithLeader()
         {

@@ -37,8 +37,8 @@ namespace Game.Features.Gameplay.Core
         {
             int target;
             var last = s.LastResult;
-            // 30% bắn trả người vừa bắn mình cho có "thù".
-            if (last != null && last.Shooter != s.Shooter && rng() < 0.3) target = last.Shooter;
+            // 30% bắn trả người vừa bắn mình cho có "thù" (trừ khi hai người đã bắn qua lại hết số lần cho phép).
+            if (last != null && last.Shooter != s.Shooter && last.Shooter != Rules.BlockedTarget(s) && rng() < 0.3) target = last.Shooter;
             else target = Rules.RandomTarget(s, rng);
             int delay = rng() < L.Stall ? -1 : (int)Math.Round(Tri(L.AimMin, L.AimMax, rng));
             return new ShotPlan { Target = target, DelayMs = delay };
