@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=overlays-content">
-<title>Bằng Á</title>
-<meta name="description" content="Bằng Á: tạo phòng, gửi mã cho bạn bè, ai chậm tay là thua.">
+<title>Sun Village</title>
+<meta name="description" content="Sun Village: tạo phòng, gửi mã cho bạn bè, chơi từng màn, ai trụ lại cuối là thắng.">
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: #0a1838; color: #fff; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
   #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
@@ -28,11 +28,10 @@
   #load .s { width: calc(var(--w) * .055); height: calc(var(--w) * .055); }
   .s1 { left: 28%; top: 15%; } .s2 { left: 70%; top: 9%; } .s3 { left: 31%; top: 73%; transform: rotate(-14deg); } .s4 { left: 73%; top: 58%; transform: rotate(12deg); }
   #mid { position: absolute; left: 50%; top: 47%; width: var(--w); transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; }
-  #logo { position: relative; width: 100%; aspect-ratio: 1000 / 330; opacity: 0; transition: opacity .25s; }
+  #logo { position: relative; width: 88%; aspect-ratio: 2 / 1; opacity: 0; transition: opacity .25s; }
   .on + #mid #logo { opacity: 1; }
   #logo img { width: 100%; height: 100%; }
-  #logo .crown { width: 15%; height: auto; left: 31%; top: -17%; transform: rotate(-6deg); filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 2px 2px #3a2a6a66); }
-  #bar { position: relative; box-sizing: border-box; width: 84%; height: clamp(24px, calc(var(--w) * .078), 46px); margin-top: calc(var(--w) * .07); padding: 3px; border-radius: 99px; background: #4a4668; border: 3px solid #5b3413; box-shadow: 0 0 0 2px #ffffffb0, 0 4px 10px #3a2a6a40; }
+  #bar { position: relative; box-sizing: border-box; width: 84%; height: clamp(24px, calc(var(--w) * .078), 46px); margin-top: calc(var(--w) * .035); padding: 3px; border-radius: 99px; background: #4a4668; border: 3px solid #5b3413; box-shadow: 0 0 0 2px #ffffffb0, 0 4px 10px #3a2a6a40; }
   #fill { width: 0; min-width: 0; height: 100%; border-radius: 99px; background: linear-gradient(#ffd45e, #ffae2b 55%, #f28c1c); box-shadow: inset 0 2px 0 #ffffff80; transition: width .2s; }
   #pct { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 800 clamp(13px, calc(var(--w) * .038), 22px)/1 ui-rounded, system-ui, -apple-system, "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; text-shadow: 0 1px 2px #5b3413, 0 0 3px #5b3413; }
   #msg { box-sizing: border-box; max-width: 100%; margin-top: 16px; padding: 10px 16px; border-radius: 14px; background: #2b2350e6; text-align: center; line-height: 1.4; }
@@ -57,7 +56,7 @@
 <div class="g br"><img class="bear" src="load/bear.webp" alt=""><svg class="front" viewBox="0 0 300 180"><use href="#cloud"/></svg></div>
 </div>
 <div id="mid">
-<div id="logo"><img src="load/logo.webp" alt="Bằng Á"><img class="crown" src="load/crown.webp" alt=""></div>
+<div id="logo"><img src="load/logo_sun_village.webp" alt="Sun Village"></div>
 <div id="bar" role="progressbar" aria-label="Đang tải game" aria-valuemin="0" aria-valuemax="100"><div id="fill"></div><div id="pct">0%</div></div>
 <div id="msg" role="alert"></div>
 </div>
