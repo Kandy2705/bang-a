@@ -101,14 +101,14 @@ namespace Game.Tests
         }
 
         [Test]
-        public void PairLimit_BlocksFourthShot_AndResetsOnThirdPlayer()
+        public void PairLimit_BlocksThirdShot_AndResetsOnThirdPlayer()
         {
             var s = Game(4, 0);
-            PlayShot(s, 1); PlayShot(s, 0);
-            Assert.AreEqual(-1, Rules.BlockedTarget(s));
-            PlayShot(s, 1);                                 // 0→1, 1→0, 0→1: đủ 3 phát
-            Assert.AreEqual(1, s.Shooter); Assert.AreEqual(0, Rules.BlockedTarget(s));
-            Assert.IsFalse(Rules.Shoot(s, 0)); Assert.AreEqual(Phase.Aiming, s.Phase);
+            PlayShot(s, 1);
+            Assert.AreEqual(-1, Rules.BlockedTarget(s));    // được bắn trả một phát
+            PlayShot(s, 0);                                 // 0→1, 1→0: đủ 2 phát
+            Assert.AreEqual(0, s.Shooter); Assert.AreEqual(1, Rules.BlockedTarget(s));
+            Assert.IsFalse(Rules.Shoot(s, 1)); Assert.AreEqual(Phase.Aiming, s.Phase);
             for (int k = 0; k < 300; k++)
             {
                 Assert.That(Rules.RandomTarget(s, Rng), Is.EqualTo(2).Or.EqualTo(3));
@@ -116,7 +116,9 @@ namespace Game.Tests
             }
             PlayShot(s, 2);                                 // bắn người thứ ba: đếm lại
             Assert.AreEqual(1, s.PairShots); Assert.AreEqual(-1, Rules.BlockedTarget(s));
-            PlayShot(s, 1); PlayShot(s, 0);                 // 1 bắn 0 lại được
+            PlayShot(s, 1);                                 // 0→2, 2→1: cặp mới
+            Assert.AreEqual(1, s.PairShots);
+            PlayShot(s, 0);                                 // 1 bắn 0 lại được
             Assert.AreEqual(0, s.Shooter);
         }
 

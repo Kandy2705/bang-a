@@ -20,7 +20,7 @@ namespace Game.Features.Gameplay.Core
         public bool SpeedUp = false;   // rút ngắn cửa sổ theo điểm người dẫn đầu (GDD mục 6)
         public bool Penalty = true;    // người sai bị -1 (luật GDD). Tắt thì chỉ người bắn được cộng.
         public bool CorrectBonus = true; // người ngồi cạnh bấm Á kịp được +1
-        public int MaxPairShots = 3;   // hai người chỉ được bắn qua bắn lại liên tiếp tối đa bấy nhiêu phát (0 = không giới hạn)
+        public int MaxPairShots = 2;   // hai người chỉ được bắn qua bắn lại liên tiếp tối đa bấy nhiêu phát (0 = không giới hạn)
         public int MinPlayers = 4;
         public int MaxPlayers = 8;
     }
