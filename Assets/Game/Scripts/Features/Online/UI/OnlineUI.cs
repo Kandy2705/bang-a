@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using Game.Features.Gameplay;
 using Game.Features.Gameplay.Core;
 using Game.Features.Gameplay.Data;
@@ -60,8 +59,6 @@ namespace Game.Features.Online.UI
         [SerializeField] RectTransform _lockSlot;
         [SerializeField] CharacterItemView _characterItemPrefab;
         [Tooltip("Nút bánh răng, mở màn Luật chơi")] [SerializeField] PressArea _hostOpenButton;
-        [Tooltip("Dòng tóm tắt luật, chạm vào cũng mở màn Luật chơi")] [SerializeField] PressArea _rulesPill;
-        [SerializeField] TMP_Text _rulesText;
         [SerializeField] ChunkyButton _startButton;
         [SerializeField] TMP_Text _lobbyStatus;
         [SerializeField] TMP_Text _serverHint;
@@ -76,7 +73,6 @@ namespace Game.Features.Online.UI
 
         GameSettings _settings;
         GameplayConfigSO _config;
-        MiniGameCatalogSO _games;
         NetMsg _room;
         bool _busy;
         readonly List<CharacterItemView> _characters = new List<CharacterItemView>();
@@ -119,7 +115,6 @@ namespace Game.Features.Online.UI
             };
             _startButton.Clicked += () => StartRequested?.Invoke();
             _hostOpenButton.Click += () => RulesRequested?.Invoke();
-            _rulesPill.Click += () => RulesRequested?.Invoke();
             MicButton.Ensure((RectTransform)_backButton.transform, 140);
             _toast.localScale = Vector3.zero;
             Popup(_joinPopup, false); Popup(_settingsPopup, false); Popup(_helpPopup, false);
@@ -148,9 +143,9 @@ namespace Game.Features.Online.UI
             JoinRequested?.Invoke(code);
         }
 
-        public void Bind(GameSettings settings, GameplayConfigSO config, MiniGameCatalogSO games)
+        public void Bind(GameSettings settings, GameplayConfigSO config)
         {
-            _settings = settings; _config = config; _games = games;
+            _settings = settings; _config = config;
             if (_characters.Count == 0) BuildCharacters();
             _nameInput.SetTextWithoutNotify(settings.PlayerName);
             _serverInput.SetTextWithoutNotify(settings.ServerAddress);
@@ -243,10 +238,6 @@ namespace Game.Features.Online.UI
                 _characters[i].Select(i == mine);
                 _characters[i].SetTaken(taken.Contains(i));
             }
-
-            var s = room.settings;
-            int people = Mathf.Max(s.fillTo, n);
-            _rulesText.text = string.Join(", ", PartyRules.Playable(s.games, people).Select(g => _games.Find(g.Id)?.Title ?? g.Name));
 
             bool playing = room.state == RoomState.Playing;
             _startButton.gameObject.SetActive(host && !playing);

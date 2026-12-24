@@ -33,7 +33,7 @@ namespace Game.Features.Gameplay
             ResetTable();
             _onlineUI = _ui.ShowView<OnlineUI>(EAssetUI.OnlineUI);
             if (_onlineUI == null) return;
-            _onlineUI.Bind(_settings, _config, _games);
+            _onlineUI.Bind(_settings, _config);
             _onlineUI.ShowConnect(statusRich);
             WebHost.CheckUpdate();
             _onlineUI.CreateRequested -= OnCreate; _onlineUI.CreateRequested += OnCreate;
@@ -247,7 +247,7 @@ namespace Game.Features.Gameplay
                     _online = false;
                     ResetTable();
                     _onlineUI = _ui.ShowView<OnlineUI>(EAssetUI.OnlineUI);
-                    _onlineUI.Bind(_settings, _config, _games);
+                    _onlineUI.Bind(_settings, _config);
                 }
                 _onlineUI.ShowRoom(m);
                 BindRules();
@@ -275,7 +275,7 @@ namespace Game.Features.Gameplay
             _online = false;
             ResetTable();
             _onlineUI = _ui.ShowView<OnlineUI>(EAssetUI.OnlineUI);
-            _onlineUI.Bind(_settings, _config, _games);
+            _onlineUI.Bind(_settings, _config);
             if (_room != null) _onlineUI.ShowRoom(_room);
             else _onlineUI.ShowConnect("");
         }
