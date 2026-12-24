@@ -1,10 +1,6 @@
 using System;
-using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
-using System.Net;
-using System.Net.NetworkInformation;
-using System.Net.Sockets;
 using UnityEngine;
 using Debug = UnityEngine.Debug;
 
@@ -12,7 +8,7 @@ namespace Game.Features.Online
 {
     /// <summary>
     /// Tự bật server Bằng Á ngay trên máy này (file Server/mac/SunVillage.Server cạnh thư mục Assets, cần máy có .NET 10),
-    /// để chơi thử không cần mở Terminal. Chỉ dùng khi ô Máy chủ là localhost.
+    /// để chơi thử không cần mở Terminal. Chỉ dùng khi địa chỉ máy chủ là localhost.
     /// </summary>
     public static class LocalServer
     {
@@ -101,24 +97,6 @@ namespace Game.Features.Online
             }
             catch { }
             return -1;
-        }
-
-        /// <summary>Địa chỉ IP trong mạng nội bộ của máy này, để người khác cùng Wi-Fi nhập vào ô Máy chủ.</summary>
-        public static List<string> LanAddresses()
-        {
-            var list = new List<string>();
-            try
-            {
-                foreach (var ni in NetworkInterface.GetAllNetworkInterfaces())
-                {
-                    if (ni.OperationalStatus != OperationalStatus.Up || ni.NetworkInterfaceType == NetworkInterfaceType.Loopback) continue;
-                    foreach (var a in ni.GetIPProperties().UnicastAddresses)
-                        if (a.Address.AddressFamily == AddressFamily.InterNetwork && !IPAddress.IsLoopback(a.Address) && !a.Address.ToString().StartsWith("169.254."))
-                            list.Add(a.Address.ToString());
-                }
-            }
-            catch { }
-            return list;
         }
     }
 }

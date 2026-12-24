@@ -92,9 +92,6 @@ MonoBehaviour:
   _joinClose: {fileID: 321855411001728487}
   _joinStatus: {fileID: 263414516020351178}
   _settingsPopup: {fileID: 7094282942932584249}
-  _serverRow: {fileID: 8877701976613685824}
-  _serverLabel: {fileID: 438010043680986858}
-  _serverInput: {fileID: 4407216973756369545}
   _settingsClose: {fileID: 3329596122345932976}
   _helpPopup: {fileID: 3865332706316282695}
   _helpClose: {fileID: 2417884937204619391}
@@ -996,17 +993,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: e86b3bfc71aac4395af99e6bcfe28537, type: 3}
---- !u!114 &438010043680986858 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 7278650111937465511, guid: e86b3bfc71aac4395af99e6bcfe28537, type: 3}
-  m_PrefabInstance: {fileID: 7140151983516375629}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!114 &3329596122345932976 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 5558550721923240701, guid: e86b3bfc71aac4395af99e6bcfe28537, type: 3}
@@ -1023,24 +1009,8 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 6862512837156389065, guid: e86b3bfc71aac4395af99e6bcfe28537, type: 3}
   m_PrefabInstance: {fileID: 7140151983516375629}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &4407216973756369545 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 6791285415968592068, guid: e86b3bfc71aac4395af99e6bcfe28537, type: 3}
-  m_PrefabInstance: {fileID: 7140151983516375629}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2da0c512f12947e489f739169773d7ca, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TMP_InputField
 --- !u!1 &7094282942932584249 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 100520487370055028, guid: e86b3bfc71aac4395af99e6bcfe28537, type: 3}
-  m_PrefabInstance: {fileID: 7140151983516375629}
-  m_PrefabAsset: {fileID: 0}
---- !u!224 &8877701976613685824 stripped
-RectTransform:
-  m_CorrespondingSourceObject: {fileID: 1739801845324107789, guid: e86b3bfc71aac4395af99e6bcfe28537, type: 3}
   m_PrefabInstance: {fileID: 7140151983516375629}
   m_PrefabAsset: {fileID: 0}

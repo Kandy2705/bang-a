@@ -14,7 +14,7 @@ cd "Server/mac"
 
 Cửa sổ Terminal sẽ in ra địa chỉ, ví dụ `Người cùng mạng nhập địa chỉ: 192.168.1.5:5080`.
 Nếu macOS hỏi cho phép kết nối mạng đến, bấm Cho phép.
-Bản `mac/SunVillage.Server` dành cho Mac chip Apple (M1 trở lên). Bấm Chơi online với máy chủ `localhost` thì Unity tự bật file này.
+Bản `mac/SunVillage.Server` dành cho Mac chip Apple (M1 trở lên). Bấm Tạo phòng hay Vào phòng thì Unity tự bật file này.
 `mac/BangA.Server` là bản cũ của game Bằng Á, không chạy với Sun Village.
 
 Sửa code server hoặc `Core`, `NetMsg.cs` xong thì đóng gói lại:
@@ -36,7 +36,7 @@ dotnet run -- --port 5080
 
 1. Một máy chạy server.
 2. Mở Unity (scene `Assets/Game/Bundles/Scenes/Gameplay.unity`), bấm Play.
-3. Nút bánh răng > ô **Máy chủ**: máy chạy server gõ `localhost`; máy khác cùng Wi-Fi gõ IP của máy chạy server (ghi ngay trên ô đó).
+3. Unity luôn nối tới server trên chính máy đó. Muốn nối sang máy khác cùng Wi-Fi thì sửa `ServerAddress` trong `GameSettings.cs` thành IP máy chạy server.
 4. Một người bấm **Tạo phòng**, đọc mã 4 ký tự cho bạn bè; mọi người bấm **Vào phòng** rồi gõ mã.
 5. Phòng chờ: mỗi người chọn nhân vật (không trùng). Chủ phòng chọn trò và số người (2–8),
    rồi bấm **Bắt đầu!**. Thiếu người thì bot ngồi vào cho đủ.

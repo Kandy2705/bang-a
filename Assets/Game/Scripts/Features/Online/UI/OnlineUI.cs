@@ -41,9 +41,6 @@ namespace Game.Features.Online.UI
         [SerializeField] PressArea _joinClose;
         [SerializeField] TMP_Text _joinStatus;
         [SerializeField] GameObject _settingsPopup;
-        [Tooltip("Hàng nhập máy chủ, bản web không có")] [SerializeField] RectTransform _serverRow;
-        [SerializeField] TMP_Text _serverLabel;
-        [SerializeField] TMP_InputField _serverInput;
         [SerializeField] PressArea _settingsClose;
         [SerializeField] GameObject _helpPopup;
         [SerializeField] PressArea _helpClose;
@@ -85,13 +82,6 @@ namespace Game.Features.Online.UI
             _nameInput.onValueChanged.AddListener(v => { _settings.PlayerName = v.Trim(); _settings.Save(); });
             _codeInput.onValueChanged.AddListener(v => { var up = v.ToUpperInvariant(); if (up != v) _codeInput.SetTextWithoutNotify(up); JoinStatus(""); ShowCode(); });
             _codeInput.onSubmit.AddListener(_ => Join());
-            _serverInput.onValueChanged.AddListener(v => { _settings.ServerAddress = v.Trim(); _settings.Save(); });
-            if (WebHost.IsWeb)
-            {
-                // bản web luôn vào server chung: bỏ hàng nhập máy chủ, hộp thấp lại
-                _serverRow.gameObject.SetActive(false);
-                ((RectTransform)_serverRow.parent).sizeDelta -= new Vector2(0, _serverRow.sizeDelta.y);
-            }
 #if UNITY_WEBGL && !UNITY_EDITOR
             WebTextField.Attach(_nameInput); WebTextField.Attach(_codeInput, true);
 #endif
@@ -99,7 +89,7 @@ namespace Game.Features.Online.UI
             _joinOpenButton.Clicked += () => { if (!_busy) OpenJoin(); };
             _joinButton.Clicked += Join;
             _joinClose.Click += () => Popup(_joinPopup, false);
-            _settingsButton.Click += OpenSettings;
+            _settingsButton.Click += () => Popup(_settingsPopup, true);
             _settingsClose.Click += () => Popup(_settingsPopup, false);
             _helpButton.Click += () => Popup(_helpPopup, true);
             _helpClose.Click += () => Popup(_helpPopup, false);
@@ -135,17 +125,6 @@ namespace Game.Features.Online.UI
 
         /* ---------- nhập mã phòng ---------- */
         public bool JoinOpen => _joinPopup.activeSelf;
-
-        void OpenSettings()
-        {
-            if (!WebHost.IsWeb)
-            {
-                _serverInput.SetTextWithoutNotify(_settings.ServerAddress);
-                var ips = LocalServer.LanAddresses();
-                _serverLabel.text = ips.Count > 0 ? $"Máy chủ (IP máy này: {ips[0]})" : "Máy chủ";
-            }
-            Popup(_settingsPopup, true);
-        }
 
         void OpenJoin()
         {

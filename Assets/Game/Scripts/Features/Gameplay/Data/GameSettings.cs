@@ -11,7 +11,7 @@ namespace Game.Features.Gameplay.Data
         public int CharacterIndex;     // nhân vật của bạn trong bộ 15
         public bool SpeedUp;
         public bool NoPenalty;
-        public string ServerAddress = "localhost";  // máy chạy server Bằng Á (chơi online)
+        public string ServerAddress = "localhost";  // máy chạy server khi thử trong Unity, bản web có địa chỉ riêng
         public bool DoNotSave;
 
         const string K = "banga.";
@@ -24,7 +24,6 @@ namespace Game.Features.Gameplay.Data
             CharacterIndex = Mathf.Max(0, PlayerPrefs.GetInt(K + "character", 0)),
             SpeedUp = PlayerPrefs.GetInt(K + "speedUp", 0) == 1,
             NoPenalty = PlayerPrefs.GetInt(K + "noPenalty", 0) == 1,
-            ServerAddress = PlayerPrefs.GetString(K + "server", "localhost"),
         };
 
         public void Save()
@@ -36,7 +35,6 @@ namespace Game.Features.Gameplay.Data
             PlayerPrefs.SetInt(K + "character", CharacterIndex);
             PlayerPrefs.SetInt(K + "speedUp", SpeedUp ? 1 : 0);
             PlayerPrefs.SetInt(K + "noPenalty", NoPenalty ? 1 : 0);
-            PlayerPrefs.SetString(K + "server", ServerAddress ?? "");
             PlayerPrefs.Save();
         }
     }
