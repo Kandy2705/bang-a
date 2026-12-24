@@ -12,9 +12,9 @@ namespace BangA.Server
         void SetupBomb(NetMsg begin)
         {
             _bomb = new BombReferee(TablePlayers(), new BombConfig { MaxOut = 1 }, i => At(i).Bot, Bots.Levels.IndexOf(Level), Rng);
-            _bomb.RoundStarted += (round, holder, ms) => Broadcast(new NetMsg(NetType.BombRound) { turn = round, seat = holder, ms = ms });
-            _bomb.Thrown += (from, to, ms) => Broadcast(new NetMsg(NetType.Throw) { shooter = from, target = to, ms = ms });
-            _bomb.StageChanged += stage => Broadcast(new NetMsg(NetType.BombStage) { stage = stage });
+            _bomb.RoundStarted += (round, holder, ms) => Broadcast(new NetMsg(NetType.BombRound) { turn = round, seat = holder, ms = ms, left = _bomb.FuseLeftMs });
+            _bomb.Thrown += (from, to, ms) => Broadcast(new NetMsg(NetType.Throw) { shooter = from, target = to, ms = ms, left = _bomb.FuseLeftMs });
+            _bomb.StageChanged += stage => Broadcast(new NetMsg(NetType.BombStage) { stage = stage, left = _bomb.FuseLeftMs });
             _bomb.Exploded += seat =>
             {
                 Broadcast(new NetMsg(NetType.Boom) { seat = seat, on = true });

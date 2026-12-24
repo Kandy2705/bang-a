@@ -15,8 +15,12 @@ namespace Game.Features.Gameplay.Core
         readonly int _level;
         long _landAt = Never, _worryAt = Never, _dangerAt = Never, _boomAt = Never, _botAt = Never, _nextAt = Never;
         bool _fuseDone;   // hết giờ lúc bom đang bay
+        long _now;        // giờ của việc đang xử lý
 
         public BombState State { get; }
+
+        /// <summary>Lúc vừa báo một việc: còn bao lâu nữa bom nổ (ms). Mọi máy đếm ngược theo số này.</summary>
+        public int FuseLeftMs => _boomAt == Never ? 0 : (int)Math.Max(0, _boomAt - _now);
 
         /// <summary>Vòng mới: số vòng, người cầm đầu tiên, bao lâu nữa bom tới tay.</summary>
         public event Action<int, int, int> RoundStarted;
@@ -36,11 +40,14 @@ namespace Game.Features.Gameplay.Core
 
         void NextRound(long now)
         {
+            _now = now;
             if (!BombRules.StartRound(State, _rng)) return;
-            _worryAt = _dangerAt = _boomAt = _botAt = Never;
+            _botAt = Never;
             _fuseDone = false;
             int ready = State.Round == 1 ? State.Cfg.FirstReadyMs : State.Cfg.ReadyMs;
             _landAt = now + ready;
+            var f = BombRules.PlanFuse(State, _rng);
+            _worryAt = _landAt + f.WorryMs; _dangerAt = _landAt + f.DangerMs; _boomAt = _landAt + f.BoomMs;
             RoundStarted?.Invoke(State.Round, State.Holder, ready);
         }
 
@@ -51,6 +58,7 @@ namespace Game.Features.Gameplay.Core
         public bool Throw(int from, int to, long now)
         {
             Tick(now);
+            _now = now;
             if (from == State.Holder && _landAt != Never && _landAt - now <= State.Cfg.EarlyThrowMs) Landed(now);
             return Toss(from, to, now);
         }
@@ -82,6 +90,7 @@ namespace Game.Features.Gameplay.Core
             {
                 long t = Math.Min(Math.Min(Math.Min(_landAt, _worryAt), Math.Min(_dangerAt, _boomAt)), Math.Min(_botAt, _nextAt));
                 if (t == Never || t > now) return;
+                _now = t;
                 if (t == _landAt) Landed(t);
                 else if (t == _worryAt) { _worryAt = Never; Stage(BombStage.Worry, t); }
                 else if (t == _dangerAt) { _dangerAt = Never; Stage(BombStage.Danger, t); }
@@ -94,13 +103,7 @@ namespace Game.Features.Gameplay.Core
         void Landed(long t)
         {
             _landAt = Never;
-            bool first = State.Phase == BombPhase.Ready;
             BombRules.Land(State);
-            if (first)
-            {
-                var f = BombRules.PlanFuse(State, _rng);
-                _worryAt = t + f.WorryMs; _dangerAt = t + f.DangerMs; _boomAt = t + f.BoomMs;
-            }
             if (_fuseDone) { _boomAt = t + State.Cfg.LateBoomMs; return; }
             PlanBot(t);
         }

@@ -37,6 +37,7 @@ namespace Game.Features.BombPass
             _ui = GetComponent<BombPassUI>();
             _ui.Picked += OnPicked;
             _ui.PauseRequested += AskPause;
+            _ui.Bomb.SecondPassed += s => { if (s > 0 && s <= 3) Ctx.Sfx.Tick(); };
             _ui.Show();
             _ui.Build(Ctx.Players.Select((p, i) => (p.Name, p.Look, i == _me)).ToList());
             _ui.SetRoom(Ctx.RoomText);
@@ -52,9 +53,9 @@ namespace Game.Features.BombPass
         {
             switch (m.t)
             {
-                case NetType.BombRound: OnRound(m.turn, m.seat, m.ms); break;
-                case NetType.Throw: OnThrow(m.shooter, m.target, m.ms); break;
-                case NetType.BombStage: OnStage(m.stage); break;
+                case NetType.BombRound: OnRound(m.turn, m.seat, m.ms); _ui.Bomb.SetFuse(m.left, m.left - m.ms); break;
+                case NetType.Throw: OnThrow(m.shooter, m.target, m.ms); _ui.Bomb.SetFuse(m.left); break;
+                case NetType.BombStage: OnStage(m.stage); _ui.Bomb.SetFuse(m.left); break;
                 case NetType.Boom: OnBoom(m.seat, m.on); break;
             }
         }

@@ -9,13 +9,14 @@ namespace Game.Features.Gameplay.Core
 {
     public enum BombPhase { Ready, Holding, Flying, Boom, Over }
 
-    /// <summary>Quả bom đổi mặt theo ba mức. Mức chỉ nói "sắp nổ", không nói còn mấy giây.</summary>
+    /// <summary>Quả bom đổi mặt theo ba mức; mức cuối là mấy giây cuối (DangerMs).</summary>
     public static class BombStage { public const int Calm = 0, Worry = 1, Danger = 2; }
 
     [Serializable]
     public class BombConfig
     {
         public int FuseMinMs = 9000, FuseMaxMs = 20000;   // bom nổ ngẫu nhiên trong khoảng này
+        public int DangerMs = 3000;       // còn bấy nhiêu thì bom sang mức cuối
         public int ReadyMs = 1700;        // bom bay từ giữa sân tới người cầm đầu tiên của vòng
         public int FirstReadyMs = 3200;   // vòng đầu lâu hơn, để mọi người tìm ra chỗ mình ngồi
         public int FlyMs = 480;           // bom bay từ người này sang người kia
@@ -70,15 +71,13 @@ namespace Game.Features.Gameplay.Core
             return true;
         }
 
-        /// <summary>Hẹn giờ nổ. Còn ít người thì ngắn hơn. Các mốc đổi mặt cũng ngẫu nhiên, nên nhìn mặt bom không tính ra được lúc nổ.</summary>
+        /// <summary>Hẹn giờ nổ. Còn ít người thì ngắn hơn. Ai cũng thấy đồng hồ đếm ngược, nên mặt bom đổi theo đúng giờ còn lại.</summary>
         public static BombFuse PlanFuse(BombState s, Func<double> rng)
         {
             double Between(double a, double b) => a + (b - a) * rng();
             double few = s.AliveCount >= 5 ? 1 : .6 + .08 * s.AliveCount;
             double boom = Between(s.Cfg.FuseMinMs, s.Cfg.FuseMaxMs) * few;
-            double worry = boom * Between(.35, .6);
-            double danger = worry + (boom - worry) * Between(.35, .7);
-            return new BombFuse { WorryMs = (int)worry, DangerMs = (int)danger, BoomMs = (int)boom };
+            return new BombFuse { WorryMs = (int)(boom * .45), DangerMs = (int)boom - s.Cfg.DangerMs, BoomMs = (int)boom };
         }
 
         /// <summary>Người còn chơi ngồi gần nhất ở mỗi bên. Chỉ còn hai người thì cả hai bên là một.</summary>

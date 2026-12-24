@@ -71,9 +71,9 @@ namespace Game.Features.BombPass
         {
             game.Begin(ctx);
             var referee = _referee = new BombReferee(ctx.Players.Select((p, i) => new PlayerInfo(i.ToString(), p.Name)).ToList(), new BombConfig(), i => i != Me || Watch, BotLevel, rnd.NextDouble);
-            referee.RoundStarted += (round, seat, ms) => game.OnMessage(new NetMsg(NetType.BombRound) { turn = round, seat = seat, ms = ms });
-            referee.Thrown += (from, to, ms) => game.OnMessage(new NetMsg(NetType.Throw) { shooter = from, target = to, ms = ms });
-            referee.StageChanged += stage => game.OnMessage(new NetMsg(NetType.BombStage) { stage = stage });
+            referee.RoundStarted += (round, seat, ms) => game.OnMessage(new NetMsg(NetType.BombRound) { turn = round, seat = seat, ms = ms, left = referee.FuseLeftMs });
+            referee.Thrown += (from, to, ms) => game.OnMessage(new NetMsg(NetType.Throw) { shooter = from, target = to, ms = ms, left = referee.FuseLeftMs });
+            referee.StageChanged += stage => game.OnMessage(new NetMsg(NetType.BombStage) { stage = stage, left = referee.FuseLeftMs });
             referee.Exploded += seat => game.OnMessage(new NetMsg(NetType.Boom) { seat = seat, on = referee.State.Phase == BombPhase.Over });
             referee.Exploded += _ => { if (referee.State.Phase == BombPhase.Over) StartCoroutine(ShowWinner(ctx, referee.State.Winner)); };
             referee.Start(0);

@@ -1,5 +1,6 @@
 using Game.Features.Gameplay.Core;
 using Game.Foundation.Tween;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -17,6 +18,8 @@ namespace Game.Features.BombPass
         [SerializeField] RectTransform _flame;
         [SerializeField] Sprite[] _faces;
         [Tooltip("Đầu ngòi của từng mặt bom, ngọn lửa bám theo")] [SerializeField] RectTransform[] _fuseTips;
+        [Tooltip("Số giây còn lại, đi theo bom")] [SerializeField] TMP_Text _seconds;
+        [Tooltip("Màu số giây của ba mức")] [SerializeField] Color[] _secondColors;
 
         // lắc (độ), nhịp lắc, phồng, rung (px) của ba mức
         static readonly float[] Sway = { 4, 7, 9 }, Speed = { 3, 7, 16 }, Puff = { .02f, .05f, .09f }, Jitter = { 0, 1.5f, 5 };
@@ -28,6 +31,31 @@ namespace Game.Features.BombPass
 
         Coroutine _move;
         float _pop = 1, _phase;
+        float _left = -1, _most;   // ms còn lại; lúc bom chưa tới tay người đầu tiên thì số đứng yên ở _most
+        int _shown = -1;
+        Vector2 _secondsAt;
+        float _side;     // 0: số nằm bên trái bom, 1: sang bên phải vì bom sát mép trái màn hình
+
+        /// <summary>Số giây trên bom vừa đổi.</summary>
+        public event System.Action<int> SecondPassed;
+        public int SecondsShown => _shown;
+
+        void Awake() => _secondsAt = _seconds.transform.localPosition;
+
+        /// <summary>Đặt lại đồng hồ theo trọng tài: còn <paramref name="left"/> ms nữa nổ, số hiện ra không quá <paramref name="most"/>.</summary>
+        public void SetFuse(float left, float most = float.MaxValue) { _left = left; _most = most; ShowSeconds(); }
+
+        void ShowSeconds()
+        {
+            _seconds.gameObject.SetActive(_left >= 0);
+            if (_left < 0) return;
+            int s = Mathf.CeilToInt(Mathf.Min(_left, _most) / 1000), before = _shown;
+            _seconds.color = _secondColors[s <= 3 ? 2 : Mathf.Min(Stage, 1)];
+            if (s == before) return;
+            _shown = s;
+            _seconds.text = s.ToString();
+            if (s < before) SecondPassed?.Invoke(s);
+        }
 
         public void SetStage(int stage, bool pop = true)
         {
@@ -37,7 +65,7 @@ namespace Game.Features.BombPass
             if (pop) Tweener.Run(260, k => _pop = 1 + .45f * Mathf.Sin(k * Mathf.PI), () => _pop = 1, this);
         }
 
-        public void Hide() { Stop(); gameObject.SetActive(false); }
+        public void Hide() { Stop(); _left = -1; _shown = -1; gameObject.SetActive(false); }
 
         void Stop() { Tweener.Stop(_move); _move = null; Flying = false; }
 
@@ -89,6 +117,7 @@ namespace Game.Features.BombPass
 
         void Update()
         {
+            if (_left >= 0) { _left = Mathf.Max(0, _left - Time.deltaTime * 1000); ShowSeconds(); }
             _phase += Time.deltaTime * Speed[Stage];
             float t = Time.time;
             _shake.localEulerAngles = new Vector3(0, 0, Flying ? 0 : Sway[Stage] * Mathf.Sin(_phase));
@@ -98,6 +127,24 @@ namespace Game.Features.BombPass
             _flame.localScale = Vector3.one * (1 + .16f * Mathf.Sin(t * 23) + .1f * Mathf.Sin(t * 37));
             _flame.localEulerAngles = new Vector3(0, 0, 8 * Mathf.Sin(t * 17));
             _glow.color = new Color(1, 1, 1, Stage == 0 ? 0 : Stage == 1 ? .35f + .15f * Mathf.Sin(_phase) : .7f + .3f * Mathf.Sin(_phase));
+        }
+
+        // bom xoay lúc bay, số vẫn đứng thẳng ở một bên; mấy giây cuối nhún theo từng giây
+        void LateUpdate()
+        {
+            var t = _seconds.transform;
+            t.rotation = Rect.parent.rotation;
+            var room = ((RectTransform)Rect.parent).rect;
+            float k = Rect.localScale.x;
+            Vector2 at = Rect.localPosition;
+            bool right = at.x + (_secondsAt.x - 75) * k < room.xMin;
+            _side = Mathf.MoveTowards(_side, right ? 1 : 0, Time.deltaTime * 8);
+            // bên phải thì thấp xuống một chút để tránh ngọn lửa
+            at += Vector2.Lerp(_secondsAt, new Vector2(-_secondsAt.x, _secondsAt.y - 35), _side) * k;
+            at.y = Mathf.Min(at.y, room.yMax - 65 * k);
+            t.position = Rect.parent.TransformPoint(at);
+            float beat = Stage == 2 && _left > 0 ? _left % 1000 / 1000 : 0;
+            t.localScale = Vector3.one * (1 + .35f * beat * beat);
         }
     }
 }

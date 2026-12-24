@@ -58,11 +58,13 @@ namespace Game.Tests.PlayMode
             demo.Referee.Thrown += (a, b, ms) => thrown.Add((a, b));
 
             // chưa tới tay mình thì bấm không có tác dụng gì
-            int me = demo.Me, other = (me + 1) % 5, far = (me + 2) % 5;
+            int me = demo.Me, other = (me + 1) % 5;
             if (s.Holder != me) { Tap(demo.Game.UI.Players[other]); Assert.IsFalse(thrown.Any(t => t.from == me)); }
 
             for (int f = 0; f < 4000 && !(demo.Game.State.Holder == me && demo.Game.State.Phase == BombPhase.Holding && s.Phase == BombPhase.Holding); f++) yield return null;
             Assert.AreEqual(me, s.Holder, "bom không tới tay mình");
+            int far = Enumerable.Range(0, 5).First(i => i != me && s.Alive[i] && !BombRules.Neighbors(s, me).Contains(i));   // trước đó có thể đã có người bị loại
+            Assert.AreEqual(Mathf.CeilToInt(demo.Referee.FuseLeftMs / 1000f), demo.Game.UI.Bomb.SecondsShown, 1, "đồng hồ trên bom lệch với trọng tài");
             Tap(demo.Game.UI.Players[far]);
             Assert.IsFalse(thrown.Any(t => t.from == me), "ném được cho người không ngồi cạnh");
             int to = BombRules.Targets(s)[0];

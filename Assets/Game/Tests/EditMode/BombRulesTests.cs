@@ -164,6 +164,24 @@ namespace Game.Tests
         }
 
         [Test]
+        public void CountdownMatchesTheExplosion()
+        {
+            for (int seed = 0; seed < 100; seed++)
+            {
+                var g = Referee(4, seed, _ => true, new BombConfig { MaxOut = 1 }, 2);
+                long now = 0, boom = -1, blew = -1;
+                void Check() { if (boom < 0) boom = now + g.FuseLeftMs; Assert.AreEqual(boom, now + g.FuseLeftMs, 1.5, "đồng hồ nhảy giờ"); }
+                g.RoundStarted += (r, h, ms) => { Check(); Assert.GreaterOrEqual(g.FuseLeftMs - ms, 6000); };
+                g.Thrown += (a, b, ms) => Check();
+                g.StageChanged += stage => { Check(); if (stage == BombStage.Danger) Assert.AreEqual(g.State.Cfg.DangerMs, g.FuseLeftMs, 1.5); };
+                g.Exploded += s => blew = now;
+                g.Start(0);
+                while (blew < 0 && now < 60000) g.Tick(++now);
+                Assert.That(blew, Is.InRange(boom - 1, boom + g.State.Cfg.FlyMs + g.State.Cfg.LateBoomMs + 1));
+            }
+        }
+
+        [Test]
         public void SomeoneLeaves_BotThrowsForThem()
         {
             var left = new HashSet<int>();

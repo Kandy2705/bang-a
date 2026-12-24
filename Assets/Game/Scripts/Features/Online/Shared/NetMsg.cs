@@ -20,7 +20,7 @@ namespace Game.Features.Online.Shared
         public const string Pause = "pause";     // on (true dừng / false chơi tiếp). Server gửi lại cho cả phòng kèm seat (ai bấm)
         public const string Voice = "voice";     // voice (mã của mình trong kênh nói), on (mic đang mở)
         public const string Ping = "ping";
-        public const string Throw = "throw";     // Bom chuyền tay: target. Server gửi lại cho cả phòng: shooter (người ném), target, ms (bay bao lâu)
+        public const string Throw = "throw";     // Bom chuyền tay: target. Server gửi lại cho cả phòng: shooter (người ném), target, ms (bay bao lâu), left
 
         // server → client
         public const string Room = "room";       // code, you, host, state, players, settings
@@ -35,8 +35,8 @@ namespace Game.Features.Online.Shared
         public const string Press = "press";     // seat, ms
         public const string Result = "result";   // turn, scores, seat (người thấp điểm nhất bị loại, -1 nếu chưa hết màn), on (hoà thấp nhất, chơi tiếp)
         public const string Pong = "pong";
-        public const string BombRound = "bround"; // turn (vòng), seat (người cầm đầu tiên), ms (bao lâu nữa bom tới tay)
-        public const string BombStage = "bstage"; // stage: bom đổi mặt
+        public const string BombRound = "bround"; // turn (vòng), seat (người cầm đầu tiên), ms (bao lâu nữa bom tới tay), left (bao lâu nữa bom nổ, tính từ lúc gửi)
+        public const string BombStage = "bstage"; // stage: bom đổi mặt, left
         public const string Boom = "boom";       // seat bị loại, on (hết màn)
     }
 
@@ -82,6 +82,7 @@ namespace Game.Features.Online.Shared
         public int shooter = -1;
         public int ms;
         public int windowMs;
+        public int left = -1;
         public int turn;
         public int stage;
         public int round, rounds;
@@ -103,7 +104,7 @@ namespace Game.Features.Online.Shared
     {
         public const int DefaultPort = 5080;
         /// <summary>Tăng khi gói tin hoặc luật bắn đổi; máy khách thấy server cũ hơn thì bật lại server trên máy.</summary>
-        public const int Protocol = 13;
+        public const int Protocol = 14;
         /// <summary>Màn giới thiệu trò: đủ đọc luật và đếm 3, 2, 1.</summary>
         public const int RoundIntroMs = 4600;
         /// <summary>Xem kết quả màn rồi tự sang màn sau; màn cuối thì ngắn hơn, sang luôn màn người thắng.</summary>
