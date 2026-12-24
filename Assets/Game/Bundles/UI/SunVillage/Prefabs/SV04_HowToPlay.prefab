@@ -224,6 +224,7 @@ GameObject:
   - component: {fileID: 858122592850367697}
   - component: {fileID: 6677956743804874184}
   - component: {fileID: 4395624801163124186}
+  - component: {fileID: 967136660258678684}
   m_Layer: 5
   m_Name: Icon
   m_TagString: Untagged
@@ -245,10 +246,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 4188391368056006832}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 70}
-  m_SizeDelta: {x: 240, y: 240}
+  m_AnchorMin: {x: 0.5, y: 1}
+  m_AnchorMax: {x: 0.5, y: 1}
+  m_AnchoredPosition: {x: 0, y: -85}
+  m_SizeDelta: {x: 280, y: 243}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &6677956743804874184
 CanvasRenderer:
@@ -288,6 +289,32 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &967136660258678684
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 369061381140941401}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f70434d90fb84019a389a36c2d5aeac, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::Game.Foundation.UI.Common.OrientationRect
+  Landscape:
+    AnchorMin: {x: 0.5, y: 1}
+    AnchorMax: {x: 0.5, y: 1}
+    Pivot: {x: 0.5, y: 0.5}
+    Position: {x: 0, y: -85}
+    Size: {x: 280, y: 243}
+    Scale: 1
+  Portrait:
+    AnchorMin: {x: 0.5, y: 0.5}
+    AnchorMax: {x: 0.5, y: 0.5}
+    Pivot: {x: 0.5, y: 0.5}
+    Position: {x: -194, y: 0}
+    Size: {x: 280, y: 243}
+    Scale: 1
 --- !u!1 &449692820749650138
 GameObject:
   m_ObjectHideFlags: 0
@@ -299,6 +326,7 @@ GameObject:
   - component: {fileID: 1110887115873448243}
   - component: {fileID: 6696433356797727927}
   - component: {fileID: 9006738270616191609}
+  - component: {fileID: 3277415213568432466}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -320,10 +348,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 3266782852448720988}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -130}
-  m_SizeDelta: {x: 410, y: 130}
+  m_AnchorMin: {x: 0.5, y: 0}
+  m_AnchorMax: {x: 0.5, y: 0}
+  m_AnchoredPosition: {x: 0, y: 30}
+  m_SizeDelta: {x: 300, y: 60}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &6696433356797727927
 CanvasRenderer:
@@ -425,6 +453,32 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &3277415213568432466
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 449692820749650138}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f70434d90fb84019a389a36c2d5aeac, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::Game.Foundation.UI.Common.OrientationRect
+  Landscape:
+    AnchorMin: {x: 0.5, y: 0}
+    AnchorMax: {x: 0.5, y: 0}
+    Pivot: {x: 0.5, y: 0.5}
+    Position: {x: 0, y: 30}
+    Size: {x: 300, y: 60}
+    Scale: 1
+  Portrait:
+    AnchorMin: {x: 0.5, y: 0.5}
+    AnchorMax: {x: 0.5, y: 0.5}
+    Pivot: {x: 0.5, y: 0.5}
+    Position: {x: 134, y: 0}
+    Size: {x: 340, y: 120}
+    Scale: 1
 --- !u!1 &999020206466928715
 GameObject:
   m_ObjectHideFlags: 0
@@ -436,6 +490,7 @@ GameObject:
   - component: {fileID: 1113498366829882276}
   - component: {fileID: 1169518877741140285}
   - component: {fileID: 124454558913527579}
+  - component: {fileID: 6648478909882619123}
   m_Layer: 5
   m_Name: Cross
   m_TagString: Untagged
@@ -457,10 +512,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 3266782852448720988}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 95, y: 150}
-  m_SizeDelta: {x: 84, y: 84}
+  m_AnchorMin: {x: 0.5, y: 1}
+  m_AnchorMax: {x: 0.5, y: 1}
+  m_AnchoredPosition: {x: 88, y: -18}
+  m_SizeDelta: {x: 80, y: 80}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1169518877741140285
 CanvasRenderer:
@@ -500,6 +555,32 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &6648478909882619123
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 999020206466928715}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f70434d90fb84019a389a36c2d5aeac, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::Game.Foundation.UI.Common.OrientationRect
+  Landscape:
+    AnchorMin: {x: 0.5, y: 1}
+    AnchorMax: {x: 0.5, y: 1}
+    Pivot: {x: 0.5, y: 0.5}
+    Position: {x: 88, y: -18}
+    Size: {x: 80, y: 80}
+    Scale: 1
+  Portrait:
+    AnchorMin: {x: 0.5, y: 0.5}
+    AnchorMax: {x: 0.5, y: 0.5}
+    Pivot: {x: 0.5, y: 0.5}
+    Position: {x: -106, y: 75}
+    Size: {x: 80, y: 80}
+    Scale: 1
 --- !u!1 &1040288761314249231
 GameObject:
   m_ObjectHideFlags: 0
@@ -593,7 +674,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: -20}
-  m_SizeDelta: {x: 1420, y: 700}
+  m_SizeDelta: {x: 1196, y: 421}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &3049038523573888274
 CanvasRenderer:
@@ -650,14 +731,14 @@ MonoBehaviour:
     AnchorMax: {x: 0.5, y: 0.5}
     Pivot: {x: 0.5, y: 0.5}
     Position: {x: 0, y: -20}
-    Size: {x: 1420, y: 700}
+    Size: {x: 1196, y: 421}
     Scale: 1
   Portrait:
     AnchorMin: {x: 0.5, y: 0.5}
     AnchorMax: {x: 0.5, y: 0.5}
     Pivot: {x: 0.5, y: 0.5}
     Position: {x: 0, y: -20}
-    Size: {x: 940, y: 1420}
+    Size: {x: 744, y: 981}
     Scale: 1
 --- !u!1 &1839508752862759110
 GameObject:
@@ -759,6 +840,7 @@ GameObject:
   - component: {fileID: 3409036372453350166}
   - component: {fileID: 1592100252230970048}
   - component: {fileID: 2898060389150370794}
+  - component: {fileID: 8617041144251337101}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -780,10 +862,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 4188391368056006832}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -130}
-  m_SizeDelta: {x: 410, y: 130}
+  m_AnchorMin: {x: 0.5, y: 0}
+  m_AnchorMax: {x: 0.5, y: 0}
+  m_AnchoredPosition: {x: 0, y: 30}
+  m_SizeDelta: {x: 300, y: 60}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1592100252230970048
 CanvasRenderer:
@@ -885,6 +967,32 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &8617041144251337101
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3057196816293240041}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f70434d90fb84019a389a36c2d5aeac, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::Game.Foundation.UI.Common.OrientationRect
+  Landscape:
+    AnchorMin: {x: 0.5, y: 0}
+    AnchorMax: {x: 0.5, y: 0}
+    Pivot: {x: 0.5, y: 0.5}
+    Position: {x: 0, y: 30}
+    Size: {x: 300, y: 60}
+    Scale: 1
+  Portrait:
+    AnchorMin: {x: 0.5, y: 0.5}
+    AnchorMax: {x: 0.5, y: 0.5}
+    Pivot: {x: 0.5, y: 0.5}
+    Position: {x: 134, y: 0}
+    Size: {x: 340, y: 120}
+    Scale: 1
 --- !u!1 &3896199058763080904
 GameObject:
   m_ObjectHideFlags: 0
@@ -918,10 +1026,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 2644472648379167324}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -220, y: -50}
-  m_SizeDelta: {x: 4, y: 400}
+  m_AnchorMin: {x: 0.5, y: 1}
+  m_AnchorMax: {x: 0.5, y: 1}
+  m_AnchoredPosition: {x: -200, y: -260}
+  m_SizeDelta: {x: 4, y: 254}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &3151245812327331397
 CanvasRenderer:
@@ -974,18 +1082,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Game::Game.Foundation.UI.Common.OrientationRect
   Landscape:
-    AnchorMin: {x: 0.5, y: 0.5}
-    AnchorMax: {x: 0.5, y: 0.5}
+    AnchorMin: {x: 0.5, y: 1}
+    AnchorMax: {x: 0.5, y: 1}
     Pivot: {x: 0.5, y: 0.5}
-    Position: {x: -220, y: -50}
-    Size: {x: 4, y: 400}
+    Position: {x: -200, y: -260}
+    Size: {x: 4, y: 254}
     Scale: 1
   Portrait:
-    AnchorMin: {x: 0.5, y: 0.5}
-    AnchorMax: {x: 0.5, y: 0.5}
+    AnchorMin: {x: 0.5, y: 1}
+    AnchorMax: {x: 0.5, y: 1}
     Pivot: {x: 0.5, y: 0.5}
-    Position: {x: 0, y: 175}
-    Size: {x: 700, y: 4}
+    Position: {x: 0, y: -383}
+    Size: {x: 608, y: 4}
     Scale: 1
 --- !u!1 &3974246209474114169
 GameObject:
@@ -998,6 +1106,7 @@ GameObject:
   - component: {fileID: 922885188913203406}
   - component: {fileID: 22600527287555846}
   - component: {fileID: 2988161575719246470}
+  - component: {fileID: 5805881864619256386}
   m_Layer: 5
   m_Name: Icon
   m_TagString: Untagged
@@ -1019,10 +1128,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 3266782852448720988}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 70}
-  m_SizeDelta: {x: 220, y: 220}
+  m_AnchorMin: {x: 0.5, y: 1}
+  m_AnchorMax: {x: 0.5, y: 1}
+  m_AnchoredPosition: {x: 0, y: -85}
+  m_SizeDelta: {x: 200, y: 200}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &22600527287555846
 CanvasRenderer:
@@ -1062,6 +1171,32 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &5805881864619256386
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3974246209474114169}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f70434d90fb84019a389a36c2d5aeac, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::Game.Foundation.UI.Common.OrientationRect
+  Landscape:
+    AnchorMin: {x: 0.5, y: 1}
+    AnchorMax: {x: 0.5, y: 1}
+    Pivot: {x: 0.5, y: 0.5}
+    Position: {x: 0, y: -85}
+    Size: {x: 200, y: 200}
+    Scale: 1
+  Portrait:
+    AnchorMin: {x: 0.5, y: 0.5}
+    AnchorMax: {x: 0.5, y: 0.5}
+    Pivot: {x: 0.5, y: 0.5}
+    Position: {x: -194, y: 0}
+    Size: {x: 200, y: 200}
+    Scale: 1
 --- !u!1 &4731372687473567424
 GameObject:
   m_ObjectHideFlags: 0
@@ -1095,10 +1230,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 2644472648379167324}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 220, y: -50}
-  m_SizeDelta: {x: 4, y: 400}
+  m_AnchorMin: {x: 0.5, y: 1}
+  m_AnchorMax: {x: 0.5, y: 1}
+  m_AnchoredPosition: {x: 200, y: -260}
+  m_SizeDelta: {x: 4, y: 254}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &4985879429263156844
 CanvasRenderer:
@@ -1151,18 +1286,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Game::Game.Foundation.UI.Common.OrientationRect
   Landscape:
-    AnchorMin: {x: 0.5, y: 0.5}
-    AnchorMax: {x: 0.5, y: 0.5}
+    AnchorMin: {x: 0.5, y: 1}
+    AnchorMax: {x: 0.5, y: 1}
     Pivot: {x: 0.5, y: 0.5}
-    Position: {x: 220, y: -50}
-    Size: {x: 4, y: 400}
+    Position: {x: 200, y: -260}
+    Size: {x: 4, y: 254}
     Scale: 1
   Portrait:
-    AnchorMin: {x: 0.5, y: 0.5}
-    AnchorMax: {x: 0.5, y: 0.5}
+    AnchorMin: {x: 0.5, y: 1}
+    AnchorMax: {x: 0.5, y: 1}
     Pivot: {x: 0.5, y: 0.5}
-    Position: {x: 0, y: -255}
-    Size: {x: 700, y: 4}
+    Position: {x: 0, y: -683}
+    Size: {x: 608, y: 4}
     Scale: 1
 --- !u!1 &5629512599439834752
 GameObject:
@@ -1272,10 +1407,10 @@ RectTransform:
   - {fileID: 3409036372453350166}
   m_Father: {fileID: 2644472648379167324}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -440, y: -50}
-  m_SizeDelta: {x: 420, y: 440}
+  m_AnchorMin: {x: 0.5, y: 1}
+  m_AnchorMax: {x: 0.5, y: 1}
+  m_AnchoredPosition: {x: -400, y: -260}
+  m_SizeDelta: {x: 300, y: 254}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &6987206246628031847
 MonoBehaviour:
@@ -1290,19 +1425,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Game::Game.Foundation.UI.Common.OrientationRect
   Landscape:
-    AnchorMin: {x: 0.5, y: 0.5}
-    AnchorMax: {x: 0.5, y: 0.5}
+    AnchorMin: {x: 0.5, y: 1}
+    AnchorMax: {x: 0.5, y: 1}
     Pivot: {x: 0.5, y: 0.5}
-    Position: {x: -440, y: -50}
-    Size: {x: 420, y: 440}
+    Position: {x: -400, y: -260}
+    Size: {x: 300, y: 254}
     Scale: 1
   Portrait:
-    AnchorMin: {x: 0.5, y: 0.5}
-    AnchorMax: {x: 0.5, y: 0.5}
+    AnchorMin: {x: 0.5, y: 1}
+    AnchorMax: {x: 0.5, y: 1}
     Pivot: {x: 0.5, y: 0.5}
-    Position: {x: 0, y: 390}
-    Size: {x: 420, y: 440}
-    Scale: 0.92
+    Position: {x: 0, y: -233}
+    Size: {x: 608, y: 200}
+    Scale: 1
 --- !u!1 &5960104734110349884
 GameObject:
   m_ObjectHideFlags: 0
@@ -1337,10 +1472,10 @@ RectTransform:
   - {fileID: 1110887115873448243}
   m_Father: {fileID: 2644472648379167324}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -50}
-  m_SizeDelta: {x: 420, y: 440}
+  m_AnchorMin: {x: 0.5, y: 1}
+  m_AnchorMax: {x: 0.5, y: 1}
+  m_AnchoredPosition: {x: 0, y: -260}
+  m_SizeDelta: {x: 300, y: 254}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &5802350198965764725
 MonoBehaviour:
@@ -1355,19 +1490,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Game::Game.Foundation.UI.Common.OrientationRect
   Landscape:
-    AnchorMin: {x: 0.5, y: 0.5}
-    AnchorMax: {x: 0.5, y: 0.5}
+    AnchorMin: {x: 0.5, y: 1}
+    AnchorMax: {x: 0.5, y: 1}
     Pivot: {x: 0.5, y: 0.5}
-    Position: {x: 0, y: -50}
-    Size: {x: 420, y: 440}
+    Position: {x: 0, y: -260}
+    Size: {x: 300, y: 254}
     Scale: 1
   Portrait:
-    AnchorMin: {x: 0.5, y: 0.5}
-    AnchorMax: {x: 0.5, y: 0.5}
+    AnchorMin: {x: 0.5, y: 1}
+    AnchorMax: {x: 0.5, y: 1}
     Pivot: {x: 0.5, y: 0.5}
-    Position: {x: 0, y: -40}
-    Size: {x: 420, y: 440}
-    Scale: 0.92
+    Position: {x: 0, y: -533}
+    Size: {x: 608, y: 200}
+    Scale: 1
 --- !u!1 &6831211327771697057
 GameObject:
   m_ObjectHideFlags: 0
@@ -1379,6 +1514,7 @@ GameObject:
   - component: {fileID: 2488981065361777876}
   - component: {fileID: 5279015501422171135}
   - component: {fileID: 8748553656930068879}
+  - component: {fileID: 87954258457861906}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -1400,10 +1536,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 8181557027145178230}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -130}
-  m_SizeDelta: {x: 410, y: 130}
+  m_AnchorMin: {x: 0.5, y: 0}
+  m_AnchorMax: {x: 0.5, y: 0}
+  m_AnchoredPosition: {x: 0, y: 30}
+  m_SizeDelta: {x: 300, y: 60}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &5279015501422171135
 CanvasRenderer:
@@ -1433,7 +1569,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Tr\u1EE5 l\u1EA1i cu\u1ED1i\nl\xE0 th\u1EAFng"
+  m_text: "Tr\u1EE5 cu\u1ED1i l\xE0 th\u1EAFng"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 9553203901c2448d6bb12702adb5e258, type: 2}
   m_sharedMaterial: {fileID: 7438058426709283902, guid: 9553203901c2448d6bb12702adb5e258, type: 2}
@@ -1505,6 +1641,32 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &87954258457861906
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6831211327771697057}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f70434d90fb84019a389a36c2d5aeac, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::Game.Foundation.UI.Common.OrientationRect
+  Landscape:
+    AnchorMin: {x: 0.5, y: 0}
+    AnchorMax: {x: 0.5, y: 0}
+    Pivot: {x: 0.5, y: 0.5}
+    Position: {x: 0, y: 30}
+    Size: {x: 300, y: 60}
+    Scale: 1
+  Portrait:
+    AnchorMin: {x: 0.5, y: 0.5}
+    AnchorMax: {x: 0.5, y: 0.5}
+    Pivot: {x: 0.5, y: 0.5}
+    Position: {x: 134, y: 0}
+    Size: {x: 340, y: 120}
+    Scale: 1
 --- !u!1 &7831095151990007362
 GameObject:
   m_ObjectHideFlags: 0
@@ -1516,6 +1678,7 @@ GameObject:
   - component: {fileID: 5634101361872074659}
   - component: {fileID: 9177643561127371886}
   - component: {fileID: 6634899380334907675}
+  - component: {fileID: 5741796914967162261}
   m_Layer: 5
   m_Name: Icon
   m_TagString: Untagged
@@ -1537,10 +1700,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 8181557027145178230}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 70}
-  m_SizeDelta: {x: 230, y: 190}
+  m_AnchorMin: {x: 0.5, y: 1}
+  m_AnchorMax: {x: 0.5, y: 1}
+  m_AnchoredPosition: {x: 0, y: -85}
+  m_SizeDelta: {x: 220, y: 182}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &9177643561127371886
 CanvasRenderer:
@@ -1580,6 +1743,32 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &5741796914967162261
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7831095151990007362}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f70434d90fb84019a389a36c2d5aeac, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::Game.Foundation.UI.Common.OrientationRect
+  Landscape:
+    AnchorMin: {x: 0.5, y: 1}
+    AnchorMax: {x: 0.5, y: 1}
+    Pivot: {x: 0.5, y: 0.5}
+    Position: {x: 0, y: -85}
+    Size: {x: 220, y: 182}
+    Scale: 1
+  Portrait:
+    AnchorMin: {x: 0.5, y: 0.5}
+    AnchorMax: {x: 0.5, y: 0.5}
+    Pivot: {x: 0.5, y: 0.5}
+    Position: {x: -194, y: 0}
+    Size: {x: 220, y: 182}
+    Scale: 1
 --- !u!1 &9214285333895318620
 GameObject:
   m_ObjectHideFlags: 0
@@ -1613,10 +1802,10 @@ RectTransform:
   - {fileID: 2488981065361777876}
   m_Father: {fileID: 2644472648379167324}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 440, y: -50}
-  m_SizeDelta: {x: 420, y: 440}
+  m_AnchorMin: {x: 0.5, y: 1}
+  m_AnchorMax: {x: 0.5, y: 1}
+  m_AnchoredPosition: {x: 400, y: -260}
+  m_SizeDelta: {x: 300, y: 254}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &4248749233508836100
 MonoBehaviour:
@@ -1631,16 +1820,16 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Game::Game.Foundation.UI.Common.OrientationRect
   Landscape:
-    AnchorMin: {x: 0.5, y: 0.5}
-    AnchorMax: {x: 0.5, y: 0.5}
+    AnchorMin: {x: 0.5, y: 1}
+    AnchorMax: {x: 0.5, y: 1}
     Pivot: {x: 0.5, y: 0.5}
-    Position: {x: 440, y: -50}
-    Size: {x: 420, y: 440}
+    Position: {x: 400, y: -260}
+    Size: {x: 300, y: 254}
     Scale: 1
   Portrait:
-    AnchorMin: {x: 0.5, y: 0.5}
-    AnchorMax: {x: 0.5, y: 0.5}
+    AnchorMin: {x: 0.5, y: 1}
+    AnchorMax: {x: 0.5, y: 1}
     Pivot: {x: 0.5, y: 0.5}
-    Position: {x: 0, y: -470}
-    Size: {x: 420, y: 440}
-    Scale: 0.92
+    Position: {x: 0, y: -833}
+    Size: {x: 608, y: 200}
+    Scale: 1

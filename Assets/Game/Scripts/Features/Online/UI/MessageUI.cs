@@ -16,9 +16,11 @@ namespace Game.Features.Online.UI
 
         Action _onOk, _onCancel;
         bool _busy;
+        float _frame;   // phần của khung ngoài dòng chữ: nơ, hình, nút, khoảng trống
 
         void Awake()
         {
+            _frame = _content.rect.height - _text.rectTransform.rect.height;
             _ok.Clicked += () => { if (!_busy) _onOk?.Invoke(); };
             if (_cancel != null) _cancel.Clicked += () => _onCancel?.Invoke();
             if (_close != null) _close.Click += () => _onCancel?.Invoke();
@@ -27,12 +29,21 @@ namespace Game.Features.Online.UI
         /// <param name="text">null: giữ câu có sẵn trong prefab.</param>
         public void Bind(string text, Action ok, Action cancel = null)
         {
-            if (text != null) _text.text = text;
+            Text = text ?? Text;
             _onOk = ok; _onCancel = cancel;
             SetBusy(false);
         }
 
-        public string Text { get => _text.text; set => _text.text = value; }
+        public string Text
+        {
+            get => _text.text;
+            set
+            {
+                _text.text = value;
+                // khung cao vừa đúng số dòng chữ, khoảng trống luôn đều
+                _content.sizeDelta = new Vector2(_content.sizeDelta.x, _frame + _text.GetPreferredValues(value, _text.rectTransform.rect.width, 0).y);
+            }
+        }
 
         /// <summary>Đang làm dở: nút chính mờ và không bấm được.</summary>
         public void SetBusy(bool on) { _busy = on; _ok.SetFill(on ? new Color(.8f, .8f, .8f) : Color.white); }
