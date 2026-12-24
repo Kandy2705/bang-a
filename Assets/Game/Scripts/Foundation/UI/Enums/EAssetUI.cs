@@ -5,7 +5,12 @@ namespace Game.Foundation.UI
     public enum EAssetUI
     {
         PauseUI = 2,
-        ResultUI = 3,
         OnlineUI = 4,
+        RulesUI = 5,
+        RoundIntroUI = 6,
+        RoundResultUI = 7,
+        EliminatedUI = 8,
+        WinnerUI = 9,
+        SurvivorsUI = 10,
     }
 }

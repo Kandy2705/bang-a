@@ -50,7 +50,7 @@ namespace Game.Editor
         const string OnlineTex = Bundles + "/UI/OnlineUI/Arts/Textures/";
         const string GameplayTex = Bundles + "/Gameplay/Arts/Textures/";
         /// <summary>Tư thế thắng 1024² để ngoài atlas nhân vật cho atlas khỏi quá 4096.</summary>
-        const string CharWinTex = Bundles + "/MiniGames/BangA/Resources/MiniGames/BangA/Win/";
+        const string CharWinTex = Bundles + "/MiniGames/BangA/Arts/Textures/Win/";
         /// <summary>Điểm chân trong khung hình nhân vật (8px trên 512px, tính từ dưới lên).</summary>
         const float FeetY = .015625f;
         const string FontShadowPath = Bundles + "/Fonts/Baloo2-ExtraBold SDF Shadow.mat";
@@ -415,7 +415,8 @@ namespace Game.Editor
                 Gameplay = LoadOrCreate<GameplayConfigSO>(Bundles + "/Config/Gameplay/GameplayConfig.asset"),
             };
             c.UI.Set(EAssetUI.PauseUI, p.PauseUI.GetComponent<BaseUI>());
-            c.UI.Set(EAssetUI.ResultUI, null, "UI/ResultUI");   // hình nền to, chỉ nạp lúc có người thắng
+            // các màn của chơi theo màn: nặng nên chỉ nạp lúc mở
+            foreach (var id in new[] { EAssetUI.RulesUI, EAssetUI.RoundIntroUI, EAssetUI.RoundResultUI, EAssetUI.EliminatedUI, EAssetUI.WinnerUI, EAssetUI.SurvivorsUI }) c.UI.Set(id, null, "UI/" + id);
             c.UI.Set(EAssetUI.OnlineUI, p.OnlineUI.GetComponent<BaseUI>());
             EditorUtility.SetDirty(c.UI);
 

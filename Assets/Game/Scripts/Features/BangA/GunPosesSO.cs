@@ -18,7 +18,5 @@ namespace Game.Features.BangA
         [Tooltip("Độ ngước sẵn của súng trong hình")] public float AimAngle;
 
         public static string PathOf(CharacterData c) => "MiniGames/BangA/Guns/" + c.Id;
-        /// <summary>Hình thắng cầm súng, chỉ nạp cho đúng người thắng.</summary>
-        public static string WinPathOf(CharacterData c) => $"MiniGames/BangA/Win/char_{c.Id}_win";
     }
 }

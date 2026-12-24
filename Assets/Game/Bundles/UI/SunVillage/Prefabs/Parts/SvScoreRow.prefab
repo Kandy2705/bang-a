@@ -84,6 +84,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8089602975956444958}
+  - component: {fileID: 4489833584520474090}
+  - component: {fileID: 7597992742124677708}
   m_Layer: 5
   m_Name: SvScoreRow
   m_TagString: Untagged
@@ -118,6 +120,50 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 300, y: 48}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &4489833584520474090
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 346463692215466879}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 306cc8c2b49d7114eaa3623786fc2126, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
+  m_IgnoreLayout: 0
+  m_MinWidth: -1
+  m_MinHeight: -1
+  m_PreferredWidth: -1
+  m_PreferredHeight: 48
+  m_FlexibleWidth: -1
+  m_FlexibleHeight: -1
+  m_LayoutPriority: 1
+--- !u!114 &7597992742124677708
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 346463692215466879}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d98e3e377bbde4fe2ae364a2174bb9ae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::Game.Features.Gameplay.UI.ScoreRowView
+  _low: {fileID: 4069465442724558961}
+  _avatar: {fileID: 4842914842831886086}
+  _pips:
+  - {fileID: 9196825485692420662}
+  - {fileID: 1677064200708205971}
+  - {fileID: 179188883811416654}
+  - {fileID: 8427048105513802577}
+  - {fileID: 1605945702573980835}
+  _score: {fileID: 2081802325620833897}
+  _pipOn: {r: 1, g: 0.788, b: 0.235, a: 1}
+  _pipOff: {r: 1, g: 1, b: 1, a: 0.28}
+  _meColor: {r: 0.498, g: 0.831, b: 1, a: 1}
 --- !u!1 &2862397717772263738
 GameObject:
   m_ObjectHideFlags: 0

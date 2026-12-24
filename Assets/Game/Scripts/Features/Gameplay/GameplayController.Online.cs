@@ -1,6 +1,4 @@
-using System.Linq;
 using Game.Features.Gameplay.UI;
-using Game.Features.MiniGames;
 using Game.Features.Online;
 using Game.Features.Online.Shared;
 using Game.Features.Online.UI;
@@ -13,8 +11,8 @@ namespace Game.Features.Gameplay
     /// <summary>
     /// Phòng online: kết nối, phòng chờ, vào ván, tạm dừng, nói chuyện. Tin riêng của từng trò chuyển thẳng cho màn chơi đang mở.
     ///
-    /// Ghế: dùng thẳng số ghế của server, không xoay. Mỗi người có một chỗ cố định, giống nhau trên mọi máy;
-    /// ghế của bạn là Me.
+    /// Ghế: dùng thẳng số ghế của server, không xoay, giống nhau trên mọi máy. _you là ghế của bạn trong phòng;
+    /// chỗ ngồi trong bàn của từng màn thì theo _table (GameplayController.Party).
     /// </summary>
     public partial class GameplayController
     {
@@ -22,7 +20,7 @@ namespace Game.Features.Gameplay
         OnlineUI _onlineUI;
         bool _online;          // đang trong một ván online (hoặc màn kết quả của nó)
         NetMsg _room;          // tin "room" mới nhất
-        int _you, _n;
+        int _you;
 
         bool IsHost => _room != null && _room.you == _room.host;
 
@@ -41,8 +39,8 @@ namespace Game.Features.Gameplay
             _onlineUI.CreateRequested -= OnCreate; _onlineUI.CreateRequested += OnCreate;
             _onlineUI.JoinRequested -= OnJoin; _onlineUI.JoinRequested += OnJoin;
             _onlineUI.PickRequested -= OnPick; _onlineUI.PickRequested += OnPick;
-            _onlineUI.SettingsRequested -= OnSettings; _onlineUI.SettingsRequested += OnSettings;
             _onlineUI.StartRequested -= OnStart; _onlineUI.StartRequested += OnStart;
+            _onlineUI.RulesRequested -= OpenRules; _onlineUI.RulesRequested += OpenRules;
             _onlineUI.LeaveRequested -= OnLeaveRoom; _onlineUI.LeaveRequested += OnLeaveRoom;
             _onlineUI.PlayerRowClicked -= OnLobbyRow; _onlineUI.PlayerRowClicked += OnLobbyRow;
         }
@@ -58,12 +56,12 @@ namespace Game.Features.Gameplay
 
         NetSettings MySettings() => new NetSettings
         {
-            game = _settings.Game,
-            winScore = _settings.WinScore,
+            games = _settings.Games,
+            rounds = _settings.Rounds,
             speedUp = _settings.SpeedUp,
             noPenalty = _settings.NoPenalty,
             level = _settings.LevelIndex,
-            fillTo = Mathf.Clamp(_settings.BotCount + 1, NetConst.MinPlayers, NetConst.MaxPlayers),
+            fillTo = _settings.People,
         };
 
         void OnCreate() => ConnectThen(new NetMsg(NetType.Create) { name = MyName, character = _settings.CharacterIndex, settings = MySettings() });
@@ -175,7 +173,7 @@ namespace Game.Features.Gameplay
 
         void OnSettings(NetSettings s)
         {
-            _settings.Game = s.game; _settings.WinScore = s.winScore; _settings.LevelIndex = s.level; _settings.BotCount = Mathf.Clamp(s.fillTo - 1, 3, 7);
+            _settings.Games = s.games; _settings.Rounds = s.rounds; _settings.LevelIndex = s.level; _settings.People = s.fillTo;
             _settings.Save();
             _net?.Send(new NetMsg(NetType.Settings) { settings = s });
         }
@@ -187,6 +185,7 @@ namespace Game.Features.Gameplay
             _net?.Send(new NetMsg(NetType.Leave));
             _room = null; _online = false;
             CloseGame();   // bấm rời đúng lúc ván đang được nạp
+            CloseRules();
             VoiceChat.Exit(); _onlineUI?.ShowConnect("");
         }
 
@@ -218,10 +217,12 @@ namespace Game.Features.Gameplay
                     else GameToast($"<color=#e23b4c>{Esc(m.msg)}</color>", 1600);
                     break;
                 case NetType.Begin: OnBegin(m); break;
+                case NetType.RoundEnd: OnRoundEnd(m); break;
+                case NetType.PartyEnd: OnPartyEnd(m); break;
                 case NetType.Pong: _pongVersion = m.version; break;
                 default:
                     if (!_online) break;
-                    if (_loader.Loading) _early.Enqueue(m);   // màn chơi chưa nạp xong: để dành, lát xử lý theo thứ tự
+                    if (!_begun) _early.Enqueue(m);   // còn đang giới thiệu hoặc nạp dở: để dành, lát xử lý theo thứ tự
                     else OnGameMessage(m);
                     break;
             }
@@ -241,6 +242,7 @@ namespace Game.Features.Gameplay
             SendVoice();
             if (m.state == RoomState.Lobby)
             {
+                _away = false;
                 if (_online || _onlineUI == null || !_onlineUI.IsOpen)
                 {
                     // vừa xong ván, chủ phòng bấm Chơi lại: về phòng chờ
@@ -250,6 +252,7 @@ namespace Game.Features.Gameplay
                     _onlineUI.Bind(_settings, _config, _games);
                 }
                 _onlineUI.ShowRoom(m);
+                BindRules();
                 if (LocalServer.IsLocal(_settings.ServerAddress))
                 {
                     var ips = LocalServer.LanAddresses();
@@ -257,46 +260,17 @@ namespace Game.Features.Gameplay
                 }
                 return;
             }
+            if (!_online && _onlineUI != null && _onlineUI.IsOpen) { _onlineUI.ShowRoom(m); return; }   // đã về phòng chờ, những người khác chơi tiếp
             RefreshVoiceBadges();
+            RefreshWinners();
             // đang chơi: báo ai rớt mạng (bot chơi thay)
-            if (_online && before != null && Game != null && before.players.Length == m.players.Length)
+            if (_online && _begun && before != null && Game != null && before.players.Length == m.players.Length)
                 for (int s = 0; s < m.players.Length; s++)
                     if (before.players[s].connected && !m.players[s].connected)
-                        GameToast($"<b>{Esc(m.players[s].name)}</b> rớt mạng, bot chơi thay", 1600);
+                        GameToast(m.players[s].lost ? $"<b>{Esc(m.players[s].name)}</b> đã rời phòng" : $"<b>{Esc(m.players[s].name)}</b> rớt mạng, bot chơi thay", 1600);
         }
 
-        /// <summary>Ván bắt đầu: nạp màn chơi của trò chủ phòng chọn, phòng chờ vẫn hiện cho tới khi nạp xong.</summary>
-        void OnBegin(NetMsg m)
-        {
-            _you = _room != null ? _room.you : 0;
-            _n = m.players.Length;
-            _online = true;
-            CloseGame();
-            var settings = m.settings ?? new NetSettings();
-            var info = _games.Find(settings.game);
-            if (info == null) { BackToLobby(); _onlineUI.LobbyStatus("<color=#e23b4c>Bản game này chưa có trò đó, cập nhật rồi vào lại nhé</color>"); return; }
-            if (_onlineUI != null && _onlineUI.IsOpen) _onlineUI.LobbyStatus($"Đang vào <color=#FFE14D>{info.Title}</color>…");
-            OpenGame(new MiniGameContext
-            {
-                Info = info, Sfx = _sfx, Me = Me, RoomText = $"phòng {_room?.code}", Settings = settings, Begin = m,
-                Players = m.players.Select(p => new MiniGamePlayer { Name = p.name, Look = _config.Character(p.character) }).ToList(),
-                Send = msg => _net?.Send(msg),
-            });
-        }
-
-        /* ---------- hết ván, menu ---------- */
-        void OnlineAgain()
-        {
-            if (IsHost) { _net?.Send(new NetMsg(NetType.Again)); return; }
-            // khách: về phòng chờ, đợi chủ phòng mở ván mới
-            _online = false;
-            ResetTable();
-            _onlineUI = _ui.ShowView<OnlineUI>(EAssetUI.OnlineUI);
-            _onlineUI.Bind(_settings, _config, _games);
-            if (_room != null) _onlineUI.ShowRoom(_room);
-            _onlineUI.LobbyStatus("Đợi chủ phòng mở ván mới…");
-        }
-
+        /* ---------- về phòng chờ, tạm dừng ---------- */
         /// <summary>Về phòng chờ (vẫn giữ kết nối và phòng), đợi ván sau.</summary>
         void BackToLobby()
         {
@@ -318,29 +292,22 @@ namespace Game.Features.Gameplay
         /// <summary>Server báo cả phòng dừng hoặc chơi tiếp: mọi máy cùng đứng hình và hiện hộp tạm dừng.</summary>
         void OnPauseMsg(NetMsg m)
         {
-            if (!_online || Game == null) return;
+            if (!_online || Game == null || !_begun) return;
             Game.Paused = m.on;
             Time.timeScale = m.on ? 0 : 1;
             if (m.on)
             {
-                var pause = _ui.ShowView<PauseUI>(EAssetUI.PauseUI);
-                pause.ResumeRequested -= Resume; pause.ResumeRequested += Resume;
-                pause.MenuRequested -= LeaveToLobby; pause.MenuRequested += LeaveToLobby;
-                pause.ExitRequested -= ExitRoom; pause.ExitRequested += ExitRoom;
-                pause.SetHelp(_ctx.Info.Help);
-                int by = m.seat;
-                pause.SetWho(by == Me ? "Bạn đã dừng game, cả phòng đang chờ" : $"<color=#FFE14D>{Esc(m.name)}</color> đã dừng game");
+                ShowPause(m.seat == _you ? "Bạn đã dừng game, cả phòng đang chờ" : $"<color=#FFE14D>{Esc(m.name)}</color> đã dừng game");
             }
             else
             {
                 _ui.Close(EAssetUI.PauseUI);
-                int by = m.seat;
-                if (by != Me) GameToast($"<b>{Esc(m.name)}</b> cho chơi tiếp", 1200);
+                if (m.seat != _you) GameToast($"<b>{Esc(m.name)}</b> cho chơi tiếp", 1200);
             }
         }
 
-        void LeaveToLobby() { RequestPause(false); BackToLobby(); }
-        void ExitRoom() { RequestPause(false); ShowOnline(); }
+        void LeaveToLobby() { if (!_ctx.Watching) RequestPause(false); _away = true; BackToLobby(); }
+        void ExitRoom() { if (!_ctx.Watching) RequestPause(false); ShowOnline(); }
 
         /* ---------- nói chuyện trong phòng ---------- */
         void BindVoice()
@@ -369,12 +336,15 @@ namespace Game.Features.Gameplay
 
         void RefreshVoiceBadges()
         {
-            if (!_online || Game == null || _room == null || _room.players.Length != _n) return;
-            Game.SetVoices(seat => { var p = Seat(seat); return p == null ? ("", false) : (p.voice, p.mic); });
+            if (!_online || Game == null || !_begun || _room == null) return;
+            Game.SetVoices(at => { var p = AtTable(at); return p == null ? ("", false) : (p.voice, p.mic); });
         }
 
+        /// <summary>Người ngồi chỗ này trong bàn của màn đang chơi.</summary>
+        NetPlayer AtTable(int at) => at >= 0 && at < _table.Length ? Seat(_table[at]) : null;
+
         void OnLobbyRow(int seat) => ToggleMutePlayer(Seat(seat));
-        void OnPlayerRow(int seat) { if (_online) ToggleMutePlayer(Seat(seat)); }
+        void OnPlayerRow(int at) { if (_online) ToggleMutePlayer(AtTable(at)); }
 
         /// <summary>Tắt/mở tiếng một người, chỉ trên máy này.</summary>
         void ToggleMutePlayer(NetPlayer p)

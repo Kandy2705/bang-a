@@ -735,6 +735,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6369594107946908161}
+  - component: {fileID: 7813395423676352702}
   m_Layer: 5
   m_Name: SvPlayerCell
   m_TagString: Untagged
@@ -767,3 +768,19 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 178, y: 186}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &7813395423676352702
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9159074190377076183}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9ec4392786d7b42b886ee8f49a09e290, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::Game.Features.Party.PlayerCellView
+  _avatar: {fileID: 3159739253530241292}
+  _name: {fileID: 5044261370797250967}
+  _score: {fileID: 7920913696113627177}
+  _scoreText: {fileID: 2201979182024631920}

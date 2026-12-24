@@ -187,6 +187,23 @@ namespace Game.Features.Gameplay.Views
         }
 
         /* ---------- điểm ---------- */
+        static readonly Color LowBg = new Color(.93f, .33f, .36f);
+        Image _scoreImage;
+        Color _scoreBgColor, _scoreColor;
+
+        /// <summary>Đang thấp điểm nhất (sắp bị loại): ô điểm tô đỏ.</summary>
+        public void SetLow(bool on)
+        {
+            if (_scoreImage == null)
+            {
+                _scoreImage = _scoreBg.GetComponentInChildren<Image>();
+                if (_scoreImage == null) return;
+                _scoreBgColor = _scoreImage.color; _scoreColor = _score.color;
+            }
+            _scoreImage.color = on ? LowBg : _scoreBgColor;
+            _score.color = on ? Color.white : _scoreColor;
+        }
+
         public void SetScore(int value, bool bump = true)
         {
             if (_shownScore == value) return;

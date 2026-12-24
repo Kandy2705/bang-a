@@ -1,8 +1,10 @@
+using System.Collections;
 using System.Linq;
 using Game.Features.Gameplay;
 using Game.Features.Gameplay.Core;
 using Game.Features.MiniGames;
 using Game.Features.Online.Shared;
+using Game.Features.Party;
 using Game.Foundation.Audio;
 using Game.Foundation.UI;
 using Game.Foundation.UI.Common;
@@ -67,14 +69,29 @@ namespace Game.Features.BombPass
         /// <summary>Trọng tài chạy tại chỗ, báo cho màn chơi bằng đúng những tin mà server sẽ gửi.</summary>
         void Run(MiniGame game, MiniGameContext ctx, System.Random rnd)
         {
-            game.Finished += r => { Finished = true; StartCoroutine(MiniGameEnding.Show(_ui, _loader, ctx, r, Restart, Restart)); };
             game.Begin(ctx);
             var referee = _referee = new BombReferee(ctx.Players.Select((p, i) => new PlayerInfo(i.ToString(), p.Name)).ToList(), new BombConfig(), i => i != Me || Watch, BotLevel, rnd.NextDouble);
             referee.RoundStarted += (round, seat, ms) => game.OnMessage(new NetMsg(NetType.BombRound) { turn = round, seat = seat, ms = ms });
             referee.Thrown += (from, to, ms) => game.OnMessage(new NetMsg(NetType.Throw) { shooter = from, target = to, ms = ms });
             referee.StageChanged += stage => game.OnMessage(new NetMsg(NetType.BombStage) { stage = stage });
-            referee.Exploded += seat => game.OnMessage(new NetMsg(NetType.Boom) { seat = seat, winner = referee.State.Winner });
+            referee.Exploded += seat => game.OnMessage(new NetMsg(NetType.Boom) { seat = seat, on = referee.State.Phase == BombPhase.Over });
+            referee.Exploded += _ => { if (referee.State.Phase == BombPhase.Over) StartCoroutine(ShowWinner(ctx, referee.State.Winner)); };
             referee.Start(0);
+        }
+
+        IEnumerator ShowWinner(MiniGameContext ctx, int winner)
+        {
+            var game = _loader.Current;
+            yield return new WaitForSeconds(3);
+            yield return _ui.Prepare(EAssetUI.WinnerUI);
+            if (_loader.Current != game || game == null) yield break;
+            Finished = true;
+            var view = _ui.ShowView<WinnersUI>(EAssetUI.WinnerUI);
+            view.Bind($"{ctx.NameOf(winner)} đã thắng!", new[] { (ctx.NameOf(winner), ctx.Players[winner].Look.Yell) });
+            view.AgainRequested += Restart; view.LobbyRequested += Restart;
+            _sfx.Duck(true); _sfx.Win();
+            yield return new WaitForSecondsRealtime(.4f);
+            if (_loader.Current == game) _loader.Close();
         }
 
         void Update()

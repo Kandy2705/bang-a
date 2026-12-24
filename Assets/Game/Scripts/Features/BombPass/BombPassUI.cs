@@ -36,7 +36,7 @@ namespace Game.Features.BombPass
         [SerializeField] CanvasGroup _hintGroup;
         [SerializeField] RectTransform _toast;
         [SerializeField] TMP_Text _toastText;
-        [SerializeField] TMP_Text _countText;
+        [Tooltip("\"Màn 2/5\", hoặc số người còn lại khi chơi thử")] [SerializeField] TMP_Text _roundText;
         [SerializeField] TMP_Text _roomText;
         [SerializeField] GameObject _watching;
         [SerializeField] PressArea _pauseButton;
@@ -207,7 +207,16 @@ namespace Game.Features.BombPass
             Tweener.Delay(140, () => _views[seat].SetOut(), _views[seat]);
         }
 
-        public void SetPickable(IList<int> seats) { foreach (var v in _views) v.Pickable = seats != null && seats.Contains(v.Index); }
+        /// <summary>Lượt bạn ném: ném được cho ai, ai đang bị khoá (-1 là không). Những người khác mờ đi. null là chưa tới lượt bạn.</summary>
+        public void SetPickable(IList<int> seats, int blocked = -1)
+        {
+            foreach (var v in _views)
+            {
+                v.Pickable = seats != null && seats.Contains(v.Index);
+                v.Blocked = seats != null && v.Index == blocked;
+                v.Dim = seats != null && !v.Pickable && !v.Blocked && !v.IsMe;
+            }
+        }
 
         /* ---------- chữ ---------- */
         public void Hint(string rich, bool urgent = false)
@@ -225,7 +234,7 @@ namespace Game.Features.BombPass
             _toastAnim = Tweener.Run(ms, k => _toast.localScale = Vector3.one * Tweener.Keys(k, new[] { 0, .1f, .16f, .9f, 1 }, new[] { 0, 1.1f, 1, 1, 0f }), () => _toast.gameObject.SetActive(false), _toast);
         }
 
-        public void SetCount(int alive, int total) => _countText.text = $"{alive} / {total}";
+        public void SetRound(string text) => _roundText.text = text;
         public void SetRoom(string text) => _roomText.text = text ?? "";
         public void SetWatching(bool on) => _watching.SetActive(on);
     }

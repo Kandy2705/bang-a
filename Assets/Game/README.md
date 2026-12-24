@@ -18,7 +18,8 @@ Assets/Game
 │  │  ├─ Audio/ SfxService, AudioConfigSO
 │  │  ├─ Assets/ ResourcePath (ô kéo thả chỉ lưu đường dẫn), AssetRelease (trả RAM)
 │  │  └─ Tween/ Tweener (thay PrimeTween vì project chưa cài)
-│  ├─ Features/MiniGames        khung chung: MiniGameSO, MiniGameCatalogSO, MiniGame, MiniGameLoader, MiniGameEnding
+│  ├─ Features/MiniGames        khung chung: MiniGameSO, MiniGameCatalogSO, MiniGame, MiniGameLoader
+│  ├─ Features/Party            chơi theo màn: luật chơi, giới thiệu màn, kết quả màn, bị loại, người thắng
 │  ├─ Features/BangA, BombPass   mỗi trò một thư mục
 │  ├─ Features/Gameplay
 │  │  ├─ Core/  Rules, Bots (luật thuần C#, Game.Core.asmdef, không dùng UnityEngine)
@@ -49,21 +50,24 @@ Tên hình theo quy ước Solitaire: `btn_`, `ico_`, `cont_`, `bg_`, `fx_`, `ch
 ## Thêm một trò mới
 1. Prefab màn chơi để ở `Bundles/MiniGames/<Trò>/Resources/MiniGames/`, gốc prefab gắn một lớp con của `MiniGame` (xem `BombPassGame`).
    Hình, tiếng riêng của trò chỉ gán trong prefab này. Gán ở scene, `AudioConfig` hay `GameplayConfig` là chúng sẽ nằm trong RAM suốt.
-2. Chuột phải > Create > Game > Mini Game > Trò chơi, để ở `Bundles/Config/MiniGames`: điền số, tên, cách chơi, kéo prefab vào ô Màn chơi.
-3. Kéo file đó vào `MiniGameCatalog`. Phòng chờ tự có thêm nút chọn trò.
-4. Server: thêm số và tên vào `NetGame` (Online/Shared), luật và trọng tài ở `Gameplay/Core`, nhánh bắt đầu ván trong `Server/BangA.Server/Room.cs`.
+2. Chuột phải > Create > Game > Mini Game > Trò chơi, để ở `Bundles/Config/MiniGames`: điền số, tên, số người, các dòng luật, kéo prefab vào ô Màn chơi, hình vào ô Icon.
+3. Kéo file đó vào `MiniGameCatalog`. Màn Luật chơi tự có thêm thẻ trò này.
+4. Server: thêm số, tên, số người ít nhất và nhiều nhất vào `PartyGames` (`Gameplay/Core/Party.cs`), luật và trọng tài ở `Gameplay/Core`,
+   nhánh vào màn trong `Server/BangA.Server/Room.Party.cs`. Số người trong `MiniGameSO` phải khớp (có test kiểm tra).
+5. Trò phải biết loại đúng một người mỗi màn. Màn giới thiệu, kết quả, bị loại và người thắng dùng chung, lấy chữ từ `MiniGameSO`.
+6. `Ctx.Me` là -1 khi người chơi đã bị loại và đang xem: đừng cho bấm.
 
-Màn chơi được tạo khi ván bắt đầu và bị huỷ khi hết ván hoặc rời phòng, nên không giữ gì trong đó cho ván sau.
+Màn chơi được tạo khi vào màn và bị huỷ khi hết màn hoặc rời phòng, nên không giữ gì trong đó cho màn sau.
 
 ## Sửa giao diện
 - Prefab là file thật: mở và chỉnh trực tiếp trong Unity.
-- Lưu ý: **Bằng Á > Dựng lại toàn bộ** sẽ ghi đè prefab theo code của builder. Khi đã chỉnh tay thì đừng chạy lại menu đó (hoặc sửa luôn trong builder).
+- Lưu ý: **Bằng Á > Dựng lại toàn bộ** sẽ ghi đè prefab theo code của builder (trừ `PlayUI` và `OnlineUI`, hai file này chỉ sửa tay). Khi đã chỉnh tay thì đừng chạy lại menu đó (hoặc sửa luôn trong builder).
 - Thay hình tạm bằng hình thật: ghi đè file PNG cùng tên, prefab tự nhận.
 
 ## Nhân vật
 15 nhân vật. Ảnh đầu `char_<id>_avatar.png` ở `Bundles/Gameplay/Arts/Atlas/Characters` (luôn nạp sẵn).
 Hình cả người ở `Bundles/Gameplay/Arts/Textures/Characters`, để rời từng file để nạp riêng từng con: `_idle` (ngồi), `_aa` (giơ tay),
-`_shooter` và `_aim_*` (cầm súng, chỉ Bằng Á dùng). Hình thắng cầm súng `_win` ở `Bundles/MiniGames/BangA/Resources`.
+`_shooter` và `_aim_*` (cầm súng, chỉ Bằng Á dùng). Hình thắng cầm súng `_win` ở `Bundles/MiniGames/BangA/Arts/Textures/Win`, hiện chưa dùng (màn thắng dùng `_aa`) nên không nằm trong bản build.
 Danh sách nhân vật, màu áo, màu tay nằm trong `Config/Gameplay/GameplayConfig.asset` (sửa được trong Inspector).
 
 ## Vẽ lại hình và âm thanh

@@ -31,6 +31,11 @@ namespace Game.Features.Gameplay.UI
         [SerializeField] RectTransform _scoreboard;
         [SerializeField] RectTransform _scoreRows;
         [SerializeField] ScoreRowView _scoreRowPrefab;
+        [Tooltip("Màn dừng khi nào, đổi chữ khi hoà điểm thấp nhất")] [SerializeField] TMP_Text _goalText;
+        [Tooltip("Phần đầu bảng điểm và lề dưới")] [SerializeField] float _scoreboardPad = 114;
+        [Header("Chơi theo màn")]
+        [SerializeField] TMP_Text _roundText;
+        [Tooltip("Hiện thay nút Á khi bạn đã bị loại và đang ngồi xem")] [SerializeField] GameObject _watching;
         [Header("Popup kết quả lượt (đã bỏ, luôn ẩn)")]
         [SerializeField] CanvasGroup _result;
 
@@ -61,6 +66,16 @@ namespace Game.Features.Gameplay.UI
 
         public void SetMode(string s) => _modeText.text = s;
 
+        /// <summary>"Màn 2/5".</summary>
+        public void SetRound(string s) => _roundText.text = s;
+
+        /// <summary>Đang ngồi xem: không có nút Á.</summary>
+        public void SetWatching(bool on) { _watching.SetActive(on); _aaButton.gameObject.SetActive(!on); }
+
+        public void SetGoal(int points, bool tie) => _goalText.text = tie
+            ? "<color=#FFD23F>Hoà thấp nhất!</color>\nChơi tiếp cho rõ ai thua"
+            : $"Màn dừng khi có\nngười đủ <color=#FFD23F>{points} điểm</color>";
+
         /// <summary>Nút Á luôn hiện; máy tính thêm gợi ý phím Space nhỏ bên dưới.</summary>
         public void SetLayout(bool touch, float s, Vector2 toastAnchor)
         {
@@ -72,7 +87,7 @@ namespace Game.Features.Gameplay.UI
         public void SetPauseVisible(bool on) => _pauseButton.gameObject.SetActive(on);
 
         /* ---------- bảng điểm ---------- */
-        public void SetScores(IList<(string name, Sprite avatar, int score, bool me)> list)
+        public void SetScores(IList<(Sprite avatar, int score, bool me)> list)
         {
             while (_rows.Count < list.Count)
             {
@@ -81,8 +96,8 @@ namespace Game.Features.Gameplay.UI
                 view.Clicked += () => { if (row < _rowPlayer.Count) PlayerRowClicked?.Invoke(_rowPlayer[row]); };
                 _rows.Add(view);
             }
-            int best = int.MinValue;
-            foreach (var r in list) best = Mathf.Max(best, r.score);
+            int best = int.MinValue, low = int.MaxValue;
+            foreach (var r in list) { best = Mathf.Max(best, r.score); low = Mathf.Min(low, r.score); }
             // xếp theo điểm giảm dần
             var order = new List<int>();
             for (int i = 0; i < list.Count; i++) order.Add(i);
@@ -93,9 +108,9 @@ namespace Game.Features.Gameplay.UI
                 _rows[k].gameObject.SetActive(k < list.Count);
                 if (k >= list.Count) continue;
                 var r = list[order[k]];
-                _rows[k].Bind(r.name, r.avatar, r.score, k == 0 && best > 0, r.me);
+                _rows[k].Bind(r.avatar, r.score, r.score == low && low < best, r.me);
             }
-            AdaptiveRect.SetSize(_scoreboard, -1, 40 + 62 * list.Count, list.Count > 6 ? .8f : 1);   // đông người: thu lại để không đè lên người ngồi bên trái
+            AdaptiveRect.SetSize(_scoreboard, -1, _scoreboardPad + 50 * list.Count);
         }
 
         readonly List<int> _rowPlayer = new List<int>();   // dòng thứ k đang hiện người chơi nào

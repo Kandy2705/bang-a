@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Game.Features.Gameplay.Data;
+using Game.Features.Gameplay.UI;
 using Game.Features.MiniGames;
 using Game.Features.Online.Shared;
 using Game.Features.Online.Voice;
@@ -13,14 +14,12 @@ using UnityEngine.InputSystem;
 namespace Game.Features.Gameplay
 {
     /// <summary>
-    /// Điều khiển phòng chơi: mở màn chơi của trò được chọn, tạm dừng, hiện người thắng, bỏ màn chơi khi xong.
+    /// Điều khiển phòng chơi: giữ màn chơi đang mở, tạm dừng. Thứ tự các màn nằm ở GameplayController.Party.
     /// Không biết gì về luật từng trò: mỗi trò là một MiniGameSO và một lớp con của MiniGame.
     /// Phần phòng online nằm ở GameplayController.Online.
     /// </summary>
     public partial class GameplayController : MonoBehaviour
     {
-        int Me => _you;   // ghế của bạn, theo số ghế của server
-
         UIManager _ui;
         MiniGameLoader _loader;
         MiniGameCatalogSO _games;
@@ -43,29 +42,13 @@ namespace Game.Features.Gameplay
 
         static string Esc(string s) => MiniGameContext.Esc(s);
 
-        /* ---------- mở, đóng màn chơi ---------- */
-        void OpenGame(MiniGameContext ctx)
-        {
-            _ctx = ctx;
-            _loader.Open(ctx, game =>
-            {
-                if (game == null) { BackToLobby(); _onlineUI.LobbyStatus("<color=#e23b4c>Không mở được trò này</color>"); return; }
-                _ui.CloseAll();
-                _sfx.PlayMusic(); _sfx.Duck(false);
-                game.PauseRequested += TogglePause;
-                game.PlayerClicked += OnPlayerRow;
-                game.Finished += r => StartCoroutine(MiniGameEnding.Show(_ui, _loader, ctx, r, OnlineAgain, ShowOnline));
-                game.Begin(ctx);
-                RefreshVoiceBadges();
-                while (_early.Count > 0 && Game == game) OnGameMessage(_early.Dequeue());
-            });
-        }
-
+        /* ---------- đóng màn chơi ---------- */
         /// <summary>Bỏ màn chơi đang mở hoặc đang nạp dở, trả RAM.</summary>
         void CloseGame()
         {
             Time.timeScale = 1;
-            _early.Clear();
+            StopFlow();
+            _begun = false; _early.Clear();
             _loader.Close();
         }
 
@@ -73,8 +56,29 @@ namespace Game.Features.Gameplay
         void GameToast(string rich, float ms) { if (Game != null) Game.Toast(rich, ms); }
 
         /* ---------- tạm dừng ---------- */
-        public void TogglePause() { if (Game != null && Game.Playing) RequestPause(!Game.Paused); }
-        void Resume() => RequestPause(false);
+        public void TogglePause()
+        {
+            if (Game == null || !_begun || !Game.Playing) return;
+            if (!_ctx.Watching) RequestPause(!Game.Paused);
+            else if (_ui.Find(EAssetUI.PauseUI) is PauseUI p && p.IsOpen) Resume();
+            else ShowPause("Bạn đang xem, ván vẫn chạy tiếp");   // người xem chỉ mở bảng cho riêng mình
+        }
+
+        void Resume()
+        {
+            if (_ctx == null || !_ctx.Watching) RequestPause(false);
+            else if (Game == null || !Game.Paused) _ui.Close(EAssetUI.PauseUI);   // cả phòng đang dừng thì đợi người chơi bấm tiếp
+        }
+
+        void ShowPause(string who)
+        {
+            var pause = _ui.ShowView<PauseUI>(EAssetUI.PauseUI);
+            pause.ResumeRequested -= Resume; pause.ResumeRequested += Resume;
+            pause.MenuRequested -= LeaveToLobby; pause.MenuRequested += LeaveToLobby;
+            pause.ExitRequested -= ExitRoom; pause.ExitRequested += ExitRoom;
+            pause.SetHelp(_ctx.Info.Help);
+            pause.SetWho(who);
+        }
 
         static bool PauseKey()
         {

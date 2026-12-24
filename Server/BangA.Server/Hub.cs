@@ -52,7 +52,7 @@ namespace BangA.Server
         readonly HashSet<Conn> _conns = new();
         bool _draining;
 
-        /// <summary>Sắp thay bằng server mới: ván đang chơi được chơi nốt, còn lại mời ra để vào server mới.</summary>
+        /// <summary>Sắp thay bằng server mới: màn đang chơi được chơi nốt, còn lại mời ra để vào server mới.</summary>
         public void Drain()
         {
             lock (Gate)
@@ -60,7 +60,7 @@ namespace BangA.Server
                 _draining = true;
                 foreach (var c in _conns.ToList())
                 {
-                    if (c.Room?.InGame == true) continue;
+                    if (c.Room?.InGame == true) { c.Room.WrapUp(); continue; }
                     c.Send(new NetMsg(NetType.Error) { msg = "Game vừa có bản mới, vào lại nhé" });
                     c.Close();
                 }

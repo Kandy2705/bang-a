@@ -1,4 +1,4 @@
-// Một phòng chơi: phòng chờ (3–8 ghế), rồi chạy ván bằng đúng Rules/Bots của bản bot.
+// Một phòng chơi: phòng chờ, rồi chơi nhiều màn (Room.Party.cs). File này lo người vào ra và phần Bằng Á; Bom chuyền tay ở Room.Bomb.cs.
 // Server là trọng tài: nhận "shoot" và "aa" từ người chơi, tự lên lịch cho bot,
 // đóng cửa sổ Á, tính điểm rồi gửi kết quả cho mọi người.
 // Mọi hàm ở đây chạy dưới khoá Hub.Gate (tin nhắn tới hoặc hẹn giờ đều khoá trước khi gọi).
@@ -55,13 +55,14 @@ namespace BangA.Server
         public void Join(Conn c, string name, int character)
         {
             if (_state != RoomState.Lobby) { c.Send(Err("Phòng đang chơi, đợi ván sau nhé")); return; }
-            if (_seats.Count >= NetConst.MaxPlayers) { c.Send(Err("Phòng đã đủ 8 người")); return; }
+            if (_seats.Count >= PartyRules.MaxPeople) { c.Send(Err("Phòng đã đủ 8 người")); return; }
             var seat = new Seat { Conn = c, Name = UniqueName(name), Character = FreeCharacter(character, null) };
             _seats.Add(seat);
             _host ??= seat;
             c.Room = this;
             c.Name = seat.Name;
-            Hub.Log($"{seat.Name} vào phòng {Code} ({_seats.Count}/{NetConst.MaxPlayers})");
+            Hub.Log($"{seat.Name} vào phòng {Code} ({_seats.Count}/{PartyRules.MaxPeople})");
+            _settings = Sanitize(_settings);   // thêm người thì số người chơi có thể tăng theo
             BroadcastRoom();
         }
 
@@ -81,9 +82,11 @@ namespace BangA.Server
             {
                 BroadcastRoom();
                 if (_paused) SetPaused(false, seatIndex);   // người rớt mạng không để cả phòng đứng chờ
-                _bomb?.TakeOver(seatIndex, _clock.ElapsedMilliseconds);   // đang cầm bom thì bot ném thay
+                int at = _table.IndexOf(seatIndex);
+                if (at < 0) return;   // người đang ngồi xem thì ván không đổi gì
+                _bomb?.TakeOver(at, _clock.ElapsedMilliseconds);   // đang cầm bom thì bot ném thay
                 // Nếu người vừa rớt đang cầm súng thì bot bắn thay.
-                if (_game != null && _game.Phase == Phase.Aiming && _game.Shooter == _seats.IndexOf(seat)) PlanBotShot();
+                if (_game != null && _game.Phase == Phase.Aiming && _game.Shooter == at && _bangATurns) PlanBotShot();
             }
         }
 
@@ -93,7 +96,7 @@ namespace BangA.Server
         {
             var seat = _seats.FirstOrDefault(s => s.Conn == c);
             if (seat == null) return;
-            int me = _seats.IndexOf(seat);
+            int me = _seats.IndexOf(seat), at = _table.IndexOf(me);   // at: chỗ trong bàn của màn này, -1 nếu đang ngồi xem
             switch (m.t)
             {
                 case NetType.Pick:
@@ -117,24 +120,24 @@ namespace BangA.Server
                     BroadcastRoom();
                     return;
                 case NetType.Start:
-                    if (seat != _host || _state != RoomState.Lobby) return;
-                    StartGame();
+                    if (seat != _host || _state == RoomState.Playing) return;
+                    StartParty();
                     return;
                 case NetType.Pause:
-                    if (_state != RoomState.Playing) return;
+                    if (_state != RoomState.Playing || at < 0 || (m.on && !InRound)) return;   // người ngồi xem không dừng được cả phòng
                     SetPaused(m.on, me);
                     return;
                 case NetType.Shoot:
                     if (_paused) return;
-                    if (_game == null || _game.Phase != Phase.Aiming || _game.Shooter != me) return;
+                    if (_game == null || _game.Phase != Phase.Aiming || _game.Shooter != at || !_bangATurns) return;
                     Fire(m.target);
                     return;
                 case NetType.Aa:
                     if (_paused) return;
-                    OnHumanPress(me, m.ms);
+                    if (at >= 0) OnHumanPress(at, m.ms);
                     return;
                 case NetType.Throw:
-                    if (!_paused) _bomb?.Throw(me, m.target, _clock.ElapsedMilliseconds);
+                    if (!_paused && at >= 0) _bomb?.Throw(at, m.target, _clock.ElapsedMilliseconds);
                     return;
                 case NetType.Again:
                     if (seat != _host || _state != RoomState.Over) return;
@@ -143,32 +146,17 @@ namespace BangA.Server
             }
         }
 
-        // ---------- Ván chơi ----------
+        // ---------- Bằng Á ----------
 
-        void StartGame()
+        /// <summary>Đã qua màn giới thiệu và chọn người bắn đầu, súng bắn được.</summary>
+        bool _bangATurns;
+
+        void SetupBangA(NetMsg begin)
         {
-            int want = Math.Clamp(Math.Max(_settings.fillTo, NetConst.MinPlayers), NetConst.MinPlayers, NetConst.MaxPlayers);
-            while (_seats.Count < want)
-            {
-                int ch = FreeCharacter(_rnd.Next(NetConst.CharacterNames.Length), null);
-                _seats.Add(new Seat { Bot = true, Character = ch, Name = UniqueName(NetConst.CharacterNames[ch]) });
-            }
-            // Xáo chỗ ngồi để bot không luôn ngồi cuối.
-            var order = _seats.OrderBy(_ => _rnd.Next()).ToList();
-            _seats.Clear();
-            _seats.AddRange(order);
-
-            if (_settings.game == NetGame.BombPass) { StartBomb(); return; }
-
-            var cfg = new GameConfig { WinScore = _settings.winScore, SpeedUp = _settings.speedUp, Penalty = !_settings.noPenalty };
-            _game = Rules.CreateGame(_seats.Select((s, i) => new PlayerInfo(i.ToString(), s.Name)).ToList(), cfg, Rng);
-            _state = RoomState.Playing;
-            _epoch++;
-            Hub.Log($"Phòng {Code} bắt đầu: {_seats.Count} ghế, {_seats.Count(s => s.Bot)} bot");
-
-            BroadcastRoom();
-            Broadcast(new NetMsg(NetType.Begin) { players = Players(), settings = _settings, shooter = _game.Shooter, turn = _game.Turn });
-            After(NetConst.IntroMs(_seats.Count, _game.Shooter) + 300, BeginTurn);
+            _game = Rules.CreateGame(TablePlayers(), new GameConfig { SpeedUp = _settings.speedUp, Penalty = !_settings.noPenalty }, Rng);
+            _bangATurns = false;
+            begin.shooter = _game.Shooter;
+            After(begin.ms + NetConst.IntroMs(_table.Count, _game.Shooter) + 300, () => { _bangATurns = true; BeginTurn(); });
         }
 
         void BeginTurn()
@@ -177,7 +165,7 @@ namespace BangA.Server
             Broadcast(new NetMsg(NetType.Turn) { turn = _game.Turn, shooter = _game.Shooter, scores = _game.Scores });
             // Hết 5 giây mà chưa bắn thì súng tự bắn ngẫu nhiên.
             After(_game.Cfg.AimMs, () => { if (_game.Phase == Phase.Aiming) Fire(Rules.RandomTarget(_game, Rng)); });
-            if (_seats[_game.Shooter].Bot) PlanBotShot();
+            if (At(_game.Shooter).Bot) PlanBotShot();
         }
 
         void PlanBotShot()
@@ -195,9 +183,9 @@ namespace BangA.Server
             _bangAt = _clock.ElapsedMilliseconds;
             Broadcast(new NetMsg(NetType.Bang) { turn = _game.Turn, shooter = _game.Shooter, target = target, windowMs = _game.WindowMs });
 
-            for (int i = 0; i < _seats.Count; i++)
+            for (int i = 0; i < _table.Count; i++)
             {
-                if (!_seats[i].Bot) continue;
+                if (!At(i).Bot) continue;
                 int seat = i, at = Bots.PlanReaction(_game, i, Level, Rng);
                 if (at >= 0 && at <= _game.WindowMs) After(at, () => Press(seat, at));
             }
@@ -226,12 +214,10 @@ namespace BangA.Server
             var r = Rules.Resolve(_game);
             if (r == null) return;
             _epoch++;
-            Broadcast(new NetMsg(NetType.Result) { turn = r.Turn, shooter = r.Shooter, target = r.Target, scores = r.After, winner = r.Winner });
+            Broadcast(new NetMsg(NetType.Result) { turn = r.Turn, shooter = r.Shooter, target = r.Target, scores = r.After, seat = r.Loser, on = r.Tie });
             if (_game.Phase == Phase.Over)
             {
-                _state = RoomState.Over;
-                Hub.Log($"Phòng {Code}: {_seats[r.Winner].Name} thắng");
-                BroadcastRoom();
+                EndRound(r.Loser, r.After, NetConst.ResultMs(r.ShooterGain) + NetConst.BangAOverMs);
                 return;
             }
             After(NetConst.ResultMs(r.ShooterGain), () => { if (Rules.NextTurn(_game)) BeginTurn(); });
@@ -261,7 +247,7 @@ namespace BangA.Server
                 if (best < 0) return;
                 var t = _timers[best];
                 _timers.RemoveAt(best);
-                if (t.epoch != _epoch || _game == null || Humans == 0) continue;
+                if (t.epoch != _epoch || Humans == 0) continue;
                 try { t.act(); } catch (Exception e) { Hub.Log($"Lỗi phòng {Code}: {e}"); }
                 if (_paused) return;
             }
@@ -273,8 +259,9 @@ namespace BangA.Server
             _timers.Clear();
             _paused = false; _clock.Start();
             _seats.RemoveAll(s => !s.Connected);
-            _game = null; _bomb = null;
+            _game = null; _bomb = null; _party = null; _table.Clear();
             _state = RoomState.Lobby;
+            _settings = Sanitize(_settings);
             BroadcastRoom();
         }
 
@@ -306,7 +293,7 @@ namespace BangA.Server
             return n;
         }
 
-        NetPlayer[] Players() => _seats.Select(s => new NetPlayer { name = s.Name, character = s.Character, bot = s.Bot, connected = s.Connected, voice = s.Voice, mic = s.Mic }).ToArray();
+        NetPlayer[] Players() => _seats.Select((s, i) => new NetPlayer { name = s.Name, character = s.Character, bot = s.Bot, connected = s.Connected, voice = s.Voice, mic = s.Mic, lost = _party != null && !_party.Alive[i] }).ToArray();
 
         void BroadcastRoom()
         {
@@ -316,7 +303,6 @@ namespace BangA.Server
                 _seats[i].Conn?.Send(new NetMsg(NetType.Room)
                 {
                     code = Code, voice = _voice, you = i, host = host, state = _state, players = players, settings = _settings,
-                    scores = _game?.Scores ?? new int[0], turn = _game?.Turn ?? 0, shooter = _game?.Shooter ?? -1,
                 });
         }
 
@@ -324,17 +310,21 @@ namespace BangA.Server
 
         static NetMsg Err(string s) => new(NetType.Error) { msg = s };
 
-        static NetSettings Sanitize(NetSettings s)
+        NetSettings Sanitize(NetSettings s)
         {
             s ??= new NetSettings();
+            // phòng có nhiều người thật hơn số đã chọn thì chơi đủ mọi người
+            int people = Math.Clamp(Math.Max(s.fillTo, _seats.Count), PartyRules.MinPeople, PartyRules.MaxPeople);
+            int games = s.games & PartyGames.All.Aggregate(0, (a, g) => a | g.Bit), rounds = s.rounds;
+            PartyRules.Fix(people, ref games, ref rounds);
             return new NetSettings
             {
-                game = Math.Clamp(s.game, 0, NetGame.Names.Length - 1),
-                winScore = Math.Clamp(s.winScore, 5, 50),
+                games = games,
+                rounds = rounds,
                 speedUp = s.speedUp,
                 noPenalty = s.noPenalty,
                 level = Math.Clamp(s.level, 0, 2),
-                fillTo = Math.Clamp(s.fillTo, NetConst.MinPlayers, NetConst.MaxPlayers),
+                fillTo = Math.Clamp(s.fillTo, PartyRules.MinPeople, PartyRules.MaxPeople),
             };
         }
     }

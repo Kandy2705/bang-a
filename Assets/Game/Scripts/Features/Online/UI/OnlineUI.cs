@@ -58,31 +58,20 @@ namespace Game.Features.Online.UI
         [SerializeField] RectTransform _characterRow;
         [SerializeField] RectTransform _lockSlot;
         [SerializeField] CharacterItemView _characterItemPrefab;
-        [SerializeField] GameObject _hostPanel;
-        [SerializeField] PressArea _hostOpenButton;
-        [SerializeField] PressArea _hostClose;
-        [SerializeField] RectTransform _gameRow;
-        [SerializeField] RectTransform _fillRow;
-        [SerializeField] RectTransform _levelRow;
-        [SerializeField] RectTransform _winRow;
-        [Tooltip("Chữ của hàng Chơi tới, ẩn cùng hàng đó khi trò không tính điểm")] [SerializeField] GameObject _winLabel;
-        [SerializeField] ChunkyButton _chipPrefab;
-        [SerializeField] Sprite _chipOn;
-        [SerializeField] Sprite _chipOff;
+        [Tooltip("Nút bánh răng, mở màn Luật chơi")] [SerializeField] PressArea _hostOpenButton;
+        [Tooltip("Dòng tóm tắt luật, chạm vào cũng mở màn Luật chơi")] [SerializeField] PressArea _rulesPill;
+        [SerializeField] TMP_Text _rulesText;
         [SerializeField] ChunkyButton _startButton;
         [SerializeField] TMP_Text _lobbyStatus;
         [SerializeField] TMP_Text _serverHint;
         [SerializeField] RectTransform _toast;
         [SerializeField] TMP_Text _toastText;
 
-        public event Action CreateRequested, StartRequested, LeaveRequested;
+        public event Action CreateRequested, StartRequested, LeaveRequested, RulesRequested;
         public event Action<string> JoinRequested;
         public event Action<int> PickRequested;
-        public event Action<NetSettings> SettingsRequested;
         /// <summary>Chạm vào một người trong danh sách phòng chờ (số ghế).</summary>
         public event Action<int> PlayerRowClicked;
-
-        static readonly Color ChipOnText = new Color(.353f, .176f, .047f);
 
         GameSettings _settings;
         GameplayConfigSO _config;
@@ -90,7 +79,6 @@ namespace Game.Features.Online.UI
         NetMsg _room;
         bool _busy;
         readonly List<CharacterItemView> _characters = new List<CharacterItemView>();
-        readonly List<ChunkyButton> _gameChips = new List<ChunkyButton>(), _fillChips = new List<ChunkyButton>(), _levelChips = new List<ChunkyButton>(), _winChips = new List<ChunkyButton>();
         readonly List<LobbyPlayerItemView> _rows = new List<LobbyPlayerItemView>();
 
         void Awake()
@@ -129,11 +117,11 @@ namespace Game.Features.Online.UI
                 Toast("Đã chép mã");
             };
             _startButton.Clicked += () => StartRequested?.Invoke();
-            _hostOpenButton.Click += () => Popup(_hostPanel, true);
-            _hostClose.Click += () => Popup(_hostPanel, false);
+            _hostOpenButton.Click += () => RulesRequested?.Invoke();
+            _rulesPill.Click += () => RulesRequested?.Invoke();
             MicButton.Ensure((RectTransform)_backButton.transform, 140);
             _toast.localScale = Vector3.zero;
-            Popup(_joinPopup, false); Popup(_settingsPopup, false); Popup(_helpPopup, false); Popup(_hostPanel, false);
+            Popup(_joinPopup, false); Popup(_settingsPopup, false); Popup(_helpPopup, false);
         }
 
         void Update()
@@ -162,17 +150,13 @@ namespace Game.Features.Online.UI
         public void Bind(GameSettings settings, GameplayConfigSO config, MiniGameCatalogSO games)
         {
             _settings = settings; _config = config; _games = games;
-            if (_characters.Count == 0) BuildChips();
+            if (_characters.Count == 0) BuildCharacters();
             _nameInput.SetTextWithoutNotify(settings.PlayerName);
             _serverInput.SetTextWithoutNotify(settings.ServerAddress);
         }
 
-        void BuildChips()
+        void BuildCharacters()
         {
-            if (_gameRow != null) foreach (var g in _games.Games) { int v = g.Id; var chip = Chip(_gameRow, g.Title, s => s.game = v); FitLabel(chip.Label); _gameChips.Add(chip); }
-            for (int n = NetConst.MinPlayers; n <= NetConst.MaxPlayers; n++) { int v = n; _fillChips.Add(Chip(_fillRow, n.ToString(), s => s.fillTo = v)); }
-            for (int i = 0; i < Bots.Levels.Count; i++) { int v = i; _levelChips.Add(Chip(_levelRow, Bots.Levels[i].Label, s => s.level = v)); }
-            foreach (var w in _config.WinScoreOptions) { int v = w; _winChips.Add(Chip(_winRow, w.ToString(), s => s.winScore = v)); }
             for (int i = 0; i < _config.Characters.Count; i++)
             {
                 int v = i;
@@ -185,35 +169,6 @@ namespace Game.Features.Online.UI
             if (_lockSlot != null) _lockSlot.SetAsLastSibling();
         }
 
-        ChunkyButton Chip(RectTransform row, string label, Action<NetSettings> set)
-        {
-            var c = Instantiate(_chipPrefab, row);
-            c.name = "Chip " + label;
-            c.SetText(label);
-            c.Clicked += () =>
-            {
-                if (_room == null || _room.you != _room.host) return;
-                var s = JsonUtility.FromJson<NetSettings>(JsonUtility.ToJson(_room.settings));
-                set(s);
-                SettingsRequested?.Invoke(s);
-            };
-            return c;
-        }
-
-        /// <summary>Tên trò dài thì chữ tự nhỏ lại cho vừa chip.</summary>
-        static void FitLabel(TMP_Text label)
-        {
-            label.margin = new Vector4(20, 0, 20, 0);
-            label.fontSizeMax = label.fontSize; label.fontSizeMin = 20;
-            label.enableAutoSizing = true;
-        }
-
-        void Style(ChunkyButton c, bool on, bool enabled)
-        {
-            c.SetStyle(on ? _chipOn : _chipOff, on ? ChipOnText : Color.white);
-            c.Label.alpha = enabled ? 1 : .55f;
-        }
-
         public void Toast(string s)
         {
             _toastText.text = s;
@@ -224,7 +179,6 @@ namespace Game.Features.Online.UI
         public void ShowConnect(string statusRich = "")
         {
             _room = null;
-            Popup(_hostPanel, false);
             _connectPanel.SetActive(true);
             _lobbyPanel.SetActive(false);
             SetBusy(false);
@@ -260,7 +214,7 @@ namespace Game.Features.Online.UI
 
             _codeLabel.text = $"Phòng: {room.code}";
             _hostCrown.SetActive(host);
-            _playersLabel.text = $"{n} / {NetConst.MaxPlayers}";
+            _playersLabel.text = $"{n} / {PartyRules.MaxPeople}";
             while (_rows.Count < n)
             {
                 int seat = _rows.Count;
@@ -290,19 +244,14 @@ namespace Game.Features.Online.UI
             }
 
             var s = room.settings;
-            for (int i = 0; i < _gameChips.Count; i++) Style(_gameChips[i], _games.Games[i].Id == s.game, host);
-            var game = _games.Find(s.game);
-            bool scored = game != null && game.HasScore;   // trò không tính điểm thì ẩn hàng "Chơi tới"
-            _winRow.gameObject.SetActive(scored);
-            if (_winLabel != null) _winLabel.SetActive(scored);
-            for (int i = 0; i < _fillChips.Count; i++) Style(_fillChips[i], i + NetConst.MinPlayers == s.fillTo, host);
-            for (int i = 0; i < _levelChips.Count; i++) Style(_levelChips[i], i == s.level, host);
-            for (int i = 0; i < _winChips.Count; i++) Style(_winChips[i], _config.WinScoreOptions[i] == s.winScore, host);
+            int people = Mathf.Max(s.fillTo, n);
+            var titles = new List<string>();
+            foreach (var g in _games.Games) if ((s.games & (1 << g.Id)) != 0 && people >= g.MinPlayers && people <= g.MaxPlayers) titles.Add(g.Title);
+            _rulesText.text = $"<color=#FFE14D>{s.rounds} màn</color>: {string.Join(", ", titles)}";
 
-            _startButton.gameObject.SetActive(host);
-            int bots = Mathf.Max(0, Mathf.Max(s.fillTo, NetConst.MinPlayers) - n);
-            string wait = host ? (bots > 0 ? $"Sẽ thêm {bots} bot" : "Đủ người!") : "Chờ chủ phòng…";
-            LobbyStatus($"<color=#FFE14D>{(game != null ? game.Title : "Trò mới")}</color> · {wait}");
+            bool playing = room.state == RoomState.Playing;
+            _startButton.gameObject.SetActive(host && !playing);
+            LobbyStatus(playing ? "Phòng đang chơi, đợi ván sau nhé" : !host ? "Chờ chủ phòng…" : people > n ? $"Sẽ thêm {people - n} bot" : "Đủ người!");
         }
 
         public void LobbyStatus(string rich) => _lobbyStatus.text = rich ?? "";

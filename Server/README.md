@@ -45,11 +45,29 @@ hai bên cùng vào một phòng.
   phát tiếp theo phải bắn người khác, server bỏ qua lệnh bắn sai luật này. Bắn người thứ ba thì đếm lại từ đầu.
 - Server gọi `Rules.Resolve` để tính điểm rồi gửi cho mọi người; máy khách lấy điểm này làm chuẩn.
 - Người rớt mạng giữa ván: bot chơi thay ghế đó. Hết người thật thì phòng tự đóng.
-- Hết ván, chủ phòng bấm Chơi lại: cả phòng về phòng chờ, bot và ghế rớt mạng được dọn.
+- Hết ván, chủ phòng bấm Chơi lại là chơi ván mới luôn (`start`), bấm Về phòng chờ thì cả phòng về (`again`).
+  Lúc nào bắt đầu ván mới, bot và ghế rớt mạng cũng được dọn.
+
+## Chơi theo màn
+
+Một ván có nhiều màn, mỗi màn chơi một trò và loại đúng một người. Phòng chọn các trò, số người và số màn
+(`settings.games` mỗi trò một bit, `fillTo`, `rounds`). Luật ở `Core/Party.cs`, phần nối với phòng ở `BangA.Server/Room.Party.cs`.
+
+- Trò của mỗi màn bốc ngẫu nhiên trong các trò được chọn và hợp số người còn lại. Số người tối thiểu, tối đa của từng trò
+  ở bảng `PartyGames`. Lựa chọn không chơi được thì `PartyRules.Fix` sửa lại.
+- Bằng Á: có người đủ 5 điểm thì người thấp điểm nhất bị loại. Hoà thấp nhất thì chơi tiếp tới khi chỉ còn một người.
+- Bom chuyền tay: một màn là một lần nổ.
+- Người bị loại vẫn ở trong phòng, nhận mọi tin để xem và vẫn nói chuyện được.
+- Hết số màn: mọi người còn lại cùng thắng.
+
+**Ghế và chỗ:** ghế là số thứ tự trong phòng (`room.players`), không đổi suốt ván. Chỗ là số thứ tự trong bàn của một màn.
+`begin.table[chỗ]` cho biết ghế. Các tin trong lúc chơi (`turn`, `bang`, `press`, `result`, `bround`, `throw`, `boom`) dùng chỗ;
+`rend.seat` và `pause.seat` dùng ghế.
 
 ## Bom chuyền tay
 
-Chủ phòng chọn trò ở nút bánh răng trong phòng chờ (`settings.game`: 0 Bằng Á, 1 Bom chuyền tay).
+Chỉ ném được cho hai người ngồi kế bên. Hai người chuyền qua lại 2 lần liền thì lần sau phải ném sang bên kia
+(`MaxPairThrows`), còn 2 người thì không chặn.
 Server giữ giờ nổ và không gửi cho máy khách, chỉ báo khi bom đổi mặt. Luật ở `Core/BombRules.cs`,
 trọng tài ở `Core/BombReferee.cs`, phần nối với phòng ở `BangA.Server/Room.Bomb.cs`.
 
@@ -61,7 +79,7 @@ trọng tài ở `Core/BombReferee.cs`, phần nối với phòng ở `BangA.Ser
 | `join` code, name, character | vào phòng bằng mã |
 | `pick` character | đổi nhân vật |
 | `settings` settings | chủ phòng đổi luật |
-| `start` / `again` / `leave` | chủ phòng bắt đầu, về phòng chờ, rời phòng |
+| `start` / `again` / `leave` | chủ phòng bắt đầu (hết ván bấm được luôn), về phòng chờ, rời phòng |
 | `shoot` target | người cầm súng bắn |
 | `throw` target | Bom chuyền tay: người cầm bom ném cho ghế này |
 | `voice` voice, on | mã của mình trong kênh nói (Vivox) và mic đang mở hay tắt |
@@ -70,13 +88,15 @@ trọng tài ở `Core/BombReferee.cs`, phần nối với phòng ở `BangA.Ser
 | Từ server | Ý nghĩa |
 |---|---|
 | `room` code, voice (tên kênh nói), you, host, state, players, settings | trạng thái phòng (gửi riêng từng người) |
-| `begin` players, settings, shooter | ván bắt đầu |
+| `begin` round, rounds, game, table, players, settings, shooter, ms | vào một màn; sau ms (màn giới thiệu) thì trò bắt đầu |
 | `turn` turn, shooter, scores | lượt mới |
 | `bang` shooter, target, windowMs | đã bắn, mở cửa sổ Á |
 | `press` seat, ms | ai đó bấm Á được tính |
-| `result` turn, scores, winner | kết quả lượt |
+| `result` turn, scores, seat, on | kết quả lượt; seat khác -1 là hết màn và chỗ đó bị loại, on là đang hoà thấp nhất |
 | `bround` turn, seat, ms | Bom chuyền tay: vòng mới, bom tới tay ghế này sau ms |
 | `throw` shooter, target, ms | Bom chuyền tay: ai ném cho ai, bay bao lâu |
 | `bstage` stage | Bom chuyền tay: bom đổi mặt (0 bình thường, 1 lo, 2 sắp nổ) |
-| `boom` seat, winner | Bom chuyền tay: bom nổ, ghế bị loại; winner khác -1 là hết ván |
+| `boom` seat, on | Bom chuyền tay: bom nổ, chỗ bị loại; on là hết màn |
+| `rend` round, rounds, game, next, seat, rank, table, scores, ms | hết màn: ghế bị loại, hạng, trò của màn sau (-1 là hết) |
+| `pend` table, players | hết ván: những người trụ lại cùng thắng |
 | `error` msg | lỗi (sai mã phòng, nhân vật đã có người...) |

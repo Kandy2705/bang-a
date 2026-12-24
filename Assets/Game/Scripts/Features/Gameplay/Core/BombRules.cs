@@ -1,5 +1,6 @@
 // Bom chuyền tay: luật chơi thuần C#, dùng chung cho Unity và server (giống Rules.cs của Bằng Á).
-// Ai cầm bom lúc nổ thì bị loại; người bị loại vẫn ngồi xem. Người trụ lại cuối cùng thắng.
+// Chỉ ném được cho người ngồi cạnh, hai người không được ném qua ném lại mãi. Ai cầm bom lúc nổ thì bị loại.
+// Chơi theo màn thì mỗi màn nổ một quả (MaxOut = 1); chơi riêng thì tới khi còn một người.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -22,6 +23,7 @@ namespace Game.Features.Gameplay.Core
         public int EarlyThrowMs = 200;    // ném sớm hơn lúc bom tới tay chừng này vẫn nhận
         public int BoomMs = 3600;         // xem nổ và ai bị loại, rồi sang vòng sau
         public int MaxOut = 0;            // loại đủ bấy nhiêu người thì dừng; 0 = chơi tới khi còn một người
+        public int MaxPairThrows = 2;     // hai người ném qua lại liền nhau được bấy nhiêu lần, lần sau phải ném cho người bên kia (0 = không giới hạn)
         public int MinPlayers = 2, MaxPlayers = 8;
     }
 
@@ -34,6 +36,7 @@ namespace Game.Features.Gameplay.Core
         public int Round;                 // vòng 1, 2, 3…; mỗi vòng một quả bom
         public int Holder = -1;           // người đang cầm, hoặc người sắp nhận khi bom đang bay
         public int From = -1;             // người vừa ném cho Holder
+        public int PairThrows;            // số lần ném liền nhau trong cùng một cặp, tính cả lần gần nhất
         public int Stage;
         public List<int> OutOrder = new List<int>();   // ghế bị loại, ai trước đứng trước
         public int Winner = -1;
@@ -62,7 +65,7 @@ namespace Game.Features.Gameplay.Core
             if (s.Phase == BombPhase.Over || (s.Round > 0 && s.Phase != BombPhase.Boom)) return false;
             s.Round++;
             s.Holder = Pick(Enumerable.Range(0, s.Count).Where(i => s.Alive[i]).ToList(), rng);
-            s.From = -1; s.Stage = BombStage.Calm;
+            s.From = -1; s.PairThrows = 0; s.Stage = BombStage.Calm;
             s.Phase = BombPhase.Ready;
             return true;
         }
@@ -78,12 +81,43 @@ namespace Game.Features.Gameplay.Core
             return new BombFuse { WorryMs = (int)worry, DangerMs = (int)danger, BoomMs = (int)boom };
         }
 
+        /// <summary>Người còn chơi ngồi gần nhất ở mỗi bên. Chỉ còn hai người thì cả hai bên là một.</summary>
+        public static List<int> Neighbors(BombState s, int seat)
+        {
+            var r = new List<int>();
+            foreach (int dir in new[] { -1, 1 })
+                for (int k = 1; k < s.Count; k++)
+                {
+                    int i = ((seat + dir * k) % s.Count + s.Count) % s.Count;
+                    if (!s.Alive[i]) continue;
+                    if (!r.Contains(i)) r.Add(i);
+                    break;
+                }
+            return r;
+        }
+
+        /// <summary>
+        /// Người ngồi cạnh mà người đang cầm bom không được ném trả lúc này (-1 = ném bên nào cũng được),
+        /// vì hai người đã ném qua lại đủ MaxPairThrows lần. Chỉ còn hai người thì không cấm, kẻo hết người để ném.
+        /// </summary>
+        public static int BlockedTarget(BombState s) =>
+            s.From >= 0 && s.Cfg.MaxPairThrows > 0 && s.PairThrows >= s.Cfg.MaxPairThrows && Neighbors(s, s.Holder).Count > 1 ? s.From : -1;
+
+        /// <summary>Những người mà người đang cầm bom được ném cho.</summary>
+        public static List<int> Targets(BombState s)
+        {
+            var r = Neighbors(s, s.Holder);
+            r.Remove(BlockedTarget(s));
+            return r;
+        }
+
         public static bool CanThrow(BombState s, int from, int to) =>
-            s.Phase == BombPhase.Holding && from == s.Holder && to != from && to >= 0 && to < s.Count && s.Alive[to];
+            s.Phase == BombPhase.Holding && from == s.Holder && Targets(s).Contains(to);
 
         public static bool Throw(BombState s, int from, int to)
         {
             if (!CanThrow(s, from, to)) return false;
+            s.PairThrows = to == s.From ? s.PairThrows + 1 : 1;
             s.From = from; s.Holder = to;
             s.Phase = BombPhase.Flying;
             return true;
@@ -108,10 +142,6 @@ namespace Game.Features.Gameplay.Core
             s.Phase = enough || s.AliveCount <= 1 ? BombPhase.Over : BombPhase.Boom;
             return seat;
         }
-
-        /// <summary>Thứ hạng: người còn trụ đứng đầu, rồi tới người bị loại sau cùng.</summary>
-        public static List<int> Ranking(BombState s) =>
-            Enumerable.Range(0, s.Count).Where(i => s.Alive[i]).Concat(Enumerable.Reverse(s.OutOrder)).ToList();
     }
 
     /// <summary>Cách bot chơi: cầm bom bao lâu rồi ném cho ai.</summary>
@@ -130,8 +160,8 @@ namespace Game.Features.Gameplay.Core
 
         public static int PlanTarget(BombState s, Func<double> rng)
         {
-            var others = Enumerable.Range(0, s.Count).Where(i => s.Alive[i] && i != s.Holder).ToList();
-            if (others.Count > 1 && rng() < .75) others.Remove(s.From);   // ít khi ném trả ngay
+            var others = BombRules.Targets(s);
+            if (others.Count > 1 && rng() < .5) others.Remove(s.From);   // ném trả thì dễ bị trả lại, nên hay ném tiếp sang bên kia
             return others[Math.Min(others.Count - 1, (int)(rng() * others.Count))];
         }
     }

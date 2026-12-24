@@ -6,7 +6,7 @@ using Game.Features.Gameplay;
 using Game.Features.Gameplay.UI;
 using Game.Features.Gameplay.Views;
 using Game.Features.MiniGames;
-using Game.Features.Online.Shared;
+using Game.Features.Gameplay.Core;
 using UnityEditor;
 using UnityEngine;
 
@@ -70,17 +70,21 @@ namespace Game.Editor
         /// <summary>Tạo file cho từng trò nếu chưa có. File đã có thì giữ nguyên chữ đã sửa trong Unity.</summary>
         static MiniGameCatalogSO BuildMiniGames()
         {
-            MiniGameSO Make(string file, int id, string title, bool score, string win, string screen, string help)
+            MiniGameSO Make(string file, int id, string title, string icon, string screen, string shortRule, string introRule, string outWhy, string outMe, string help)
             {
                 bool isNew = !File.Exists(GamesConfig + file + ".asset");
                 var g = LoadOrCreate<MiniGameSO>(GamesConfig + file + ".asset");
                 if (!isNew) return g;
-                g.Id = id; g.Title = title; g.HasScore = score; g.WinSubtitle = win; g.Help = help; g.SetScreen(screen);
+                g.Id = id; g.Title = title; g.Help = help; g.SetPaths(screen, icon);
+                g.MinPlayers = PartyGames.Find(id).Min; g.MaxPlayers = PartyGames.Find(id).Max;
+                g.ShortRule = shortRule; g.IntroRule = introRule; g.OutReason = outWhy; g.OutReasonMe = outMe;
                 EditorUtility.SetDirty(g);
                 return g;
             }
-            var bangA = Make("BangA", NetGame.BangA, "Bằng Á", true, "Chạm {0} điểm trước!", "MiniGames/BangAScreen", BangAHelp);
-            var bomb = Make("BombPass", NetGame.BombPass, "Bom chuyền tay", false, "Trụ lại cuối cùng!", "MiniGames/BombPassUI", BombHelp);
+            var bangA = Make("BangA", PartyGames.BangA, "Bằng Á", "MiniGames/Icons/ico_game_banga", "MiniGames/BangAScreen",
+                "Tới 5 điểm, ai thấp nhất bị loại", "Có người đủ 5 điểm là dừng. Ai thấp điểm nhất bị loại!", "Bị loại vì thấp điểm nhất", "Bạn thấp điểm nhất", BangAHelp);
+            var bomb = Make("BombPass", PartyGames.BombPass, "Bom chuyền tay", "MiniGames/Icons/ico_game_bomb", "MiniGames/BombPassUI",
+                "Bom nổ trúng ai, người đó bị loại", "Ném cho người ngồi cạnh. Nổ trúng ai, người đó bị loại!", "Bị loại vì bom nổ trúng", "Bom nổ trúng bạn", BombHelp);
             var catalog = LoadOrCreate<MiniGameCatalogSO>(GamesConfig + "MiniGameCatalog.asset");
             foreach (var g in new[] { bangA, bomb }) if (!catalog.Games.Contains(g)) catalog.Games.Add(g);
             EditorUtility.SetDirty(catalog);
@@ -95,13 +99,14 @@ namespace Game.Editor
             "<color=#FFE14D>Bị bắn hoặc ngồi xa:</color> im lặng.\n\n" +
             "Đúng <color=#7CFC8A>+1</color>, sai hoặc chậm <color=#FF6B6B>−1</color>.\n" +
             "Người bắn <color=#7CFC8A>+1</color> cho mỗi người sai.\n" +
-            "Càng về cuối, thời gian kêu Á càng ngắn.\n\n" + PauseHelp;
+            "Có người đủ <color=#FFE14D>5 điểm</color> thì ai <color=#FF6B6B>thấp nhất bị loại</color>.\n\n" + PauseHelp;
 
         const string BombHelp =
-            "<color=#FFE14D>Cầm bom:</color> chạm một người để ném cho họ.\n" +
+            "<color=#FFE14D>Cầm bom:</color> chạm người ngồi cạnh để ném.\n" +
+            "Hai người chuyền qua lại xong 1 vòng thì phải <color=#FFE14D>ném sang bên kia</color>.\n" +
             "<color=#FFE14D>Bom nổ bất ngờ:</color> đang ở tay ai thì người đó bị loại.\n\n" +
             "Bom đỏ mặt là <color=#FF6B6B>sắp nổ</color>.\n" +
             "Bị loại vẫn xem và nói chuyện được.\n" +
-            "Trụ lại cuối cùng là <color=#7CFC8A>thắng</color>.\n\n" + PauseHelp;
+            "\n" + PauseHelp;
     }
 }

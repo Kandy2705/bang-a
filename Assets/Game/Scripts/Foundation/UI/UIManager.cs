@@ -57,6 +57,11 @@ namespace Game.Foundation.UI
 
         public void Close(EAssetUI id) { if (_views.TryGetValue(id, out var v) && v != null) v.Close(); }
 
+        /// <summary>Màn đã tạo (kể cả đang ẩn), null nếu chưa có.</summary>
+        public BaseUI Find(EAssetUI id) => _views.TryGetValue(id, out var v) && v != null ? v : null;
+
         public void CloseAll() { foreach (var v in _views.Values.ToList()) if (v != null && v.IsOpen) v.Close(); }
+        /// <summary>Đóng hết, chừa lại một màn.</summary>
+        public void CloseAll(EAssetUI except) { foreach (var v in _views.Values.ToList()) if (v != null && v.IsOpen && v.Id != except) v.Close(); }
     }
 }

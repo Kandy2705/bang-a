@@ -42,7 +42,7 @@ namespace Game.Features.BangA
         bool _firing, _gunPassing, _iPressed;
         float _clock, _bangAt, _aimStart;
         Func<int, (string id, bool mic)> _voiceOf;
-        ResourceRequest _winPose;
+        bool _tieTold;
         readonly List<(float at, Action fn)> _tasks = new List<(float, Action)>();
 
         void After(float ms, Action fn) => _tasks.Add((_clock + ms, fn));
@@ -68,12 +68,15 @@ namespace Game.Features.BangA
         {
             var st = Ctx.Settings;
             var players = Ctx.Players.Select((p, i) => new PlayerInfo(i.ToString(), p.Name)).ToList();
-            State = Rules.CreateGame(players, new GameConfig { WinScore = st.winScore, SpeedUp = st.speedUp, Penalty = !st.noPenalty }, () => 0);
+            State = Rules.CreateGame(players, new GameConfig { SpeedUp = st.speedUp, Penalty = !st.noPenalty }, () => 0);
             State.Shooter = Ctx.Begin.shooter;
 
             _board.Build(Ctx.Players.Select((p, i) => (p.Name, p.Look, i == Me)).ToList());
             _playUI.Show();
             _playUI.SetMode(Ctx.RoomText);
+            _playUI.SetRound(Ctx.RoundText);
+            _playUI.SetWatching(Ctx.Watching);
+            _playUI.SetGoal(State.Cfg.WinScore, false);
             _playUI.Hint("");
             _playUI.SetPauseVisible(true);
             UpdateHudLayout();
@@ -82,10 +85,12 @@ namespace Game.Features.BangA
         }
 
         /* ---------- vòng chơi ---------- */
-        /// <summary>Bảng điểm bên trái: ảnh đầu, tên, điểm của mọi người.</summary>
+        /// <summary>Bảng điểm bên trái: ảnh đầu, điểm của mọi người, người thấp nhất tô đỏ.</summary>
         void UpdateScoreboard()
         {
-            _playUI.SetScores(Ctx.Players.Select((p, i) => (p.Name, p.Look != null ? p.Look.Avatar : null, State.Scores[i], i == Me)).ToList());
+            _playUI.SetScores(Ctx.Players.Select((p, i) => (p.Look != null ? p.Look.Avatar : null, State.Scores[i], i == Me)).ToList());
+            var low = Rules.Lowest(State.Scores);
+            foreach (var p in _board.Players) p.SetLow(low.Count < State.Count && low.Contains(p.Index));
             ShowVoices();
         }
 
@@ -202,26 +207,31 @@ namespace Game.Features.BangA
             if (State.Cfg.CorrectBonus && res.Correct.Exists(c => c != res.Shooter)) After(t, () => { if (tid == _turnId && res.ShooterGain == 0) Ctx.Sfx.Ding(); });
             t += res.ShooterGain * 260 + 250;
             After(t, () => { if (tid == _turnId) for (int i = 0; i < State.Count; i++) _board.SetScore(i, res.After[i], false); });
-            After(t, () => { if (tid == _turnId) { UpdateScoreboard(); } });
+            After(t, () => { if (tid == _turnId) { UpdateScoreboard(); ShowRoundState(res); } });
             After(t + 800, () =>   // đủ để đọc +1 / −1; đổi số này thì đổi cả NetConst.ResultMs
             {
                 if (tid != _turnId) return;
-                if (State.Phase == Gameplay.Core.Phase.Over) { End(); return; }
+                if (State.Phase == Gameplay.Core.Phase.Over) { Phase = EPhase.Over; return; }   // server sẽ báo kết quả màn
                 _board.AurasOff();
                 _gunPassing = true;
                 _board.PassGun(res.Shooter, res.Target, null);
             });
-
-            // hình thắng to, chỉ nạp đúng của người thắng, tranh thủ lúc đang xem điểm
-            if (State.Phase == Gameplay.Core.Phase.Over && Ctx.Players[State.Winner].Look != null)
-                _winPose = Resources.LoadAsync<Sprite>(GunPosesSO.WinPathOf(Ctx.Players[State.Winner].Look));
         }
 
-        void End()
+        /// <summary>Có người đủ điểm: nói rõ ai bị loại, hoặc đang hoà nên còn chơi tiếp.</summary>
+        void ShowRoundState(TurnResult res)
         {
-            Phase = EPhase.Over;
-            _board.AurasOff(); _playUI.Hint(""); _board.Timer.Hide();
-            Finish(new MiniGameResult { Ranking = Rules.Ranking(State).ToList(), Scores = State.Scores, WinnerBody = _winPose?.asset as Sprite });
+            if (res.Loser >= 0)
+            {
+                _board.Aura(res.Loser, true);
+                Ctx.Sfx.Fail();
+                _playUI.Hint(res.Loser == Me ? "<color=#FF8A7A>Bạn thấp điểm nhất, bị loại!</color>" : $"<color=#FFE14D>{Ctx.NameOf(res.Loser)}</color> thấp điểm nhất, bị loại!");
+                return;
+            }
+            _playUI.SetGoal(State.Cfg.WinScore, res.Tie);
+            if (!res.Tie || _tieTold) return;
+            _tieTold = true;
+            _playUI.Toast("<color=#FFD23F>Hoà điểm thấp nhất!</color>\nChơi tiếp tới khi chỉ còn 1 người thấp nhất", 2600);
         }
 
         /* ---------- dùng chung với khung mini game ---------- */

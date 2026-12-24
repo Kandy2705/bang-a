@@ -30,19 +30,58 @@ namespace Game.Tests
         public void OnlyHolderThrows_AndOnlyToSomeoneStillIn()
         {
             var s = Holding(5, 2);
-            s.Alive[4] = false;
-            Assert.IsFalse(BombRules.Throw(s, 1, 3), "không cầm bom mà ném được");
+            s.Alive[1] = false;
+            Assert.IsFalse(BombRules.Throw(s, 4, 3), "không cầm bom mà ném được");
             Assert.IsFalse(BombRules.Throw(s, 2, 2), "ném cho chính mình");
-            Assert.IsFalse(BombRules.Throw(s, 2, 4), "ném cho người đã bị loại");
+            Assert.IsFalse(BombRules.Throw(s, 2, 1), "ném cho người đã bị loại");
+            Assert.IsFalse(BombRules.Throw(s, 2, 4), "ném cho người ngồi xa");
             Assert.IsFalse(BombRules.Throw(s, 2, 9), "ném ra ngoài bàn");
             Assert.IsTrue(BombRules.Throw(s, 2, 3));
-            Assert.IsFalse(BombRules.Throw(s, 3, 1), "bom chưa rơi tới tay");
+            Assert.IsFalse(BombRules.Throw(s, 3, 4), "bom chưa rơi tới tay");
             BombRules.Land(s);
             Assert.IsTrue(BombRules.Throw(s, 3, 2), "được ném trả");
         }
 
         [Test]
-        public void HolderIsOut_LastOneWins_RankingFollowsOutOrder()
+        public void NeighborsSkipPeopleWhoAreOut()
+        {
+            var s = Holding(6, 0);
+            CollectionAssert.AreEqual(new[] { 5, 1 }, BombRules.Neighbors(s, 0));
+            s.Alive[5] = s.Alive[1] = s.Alive[2] = false;
+            CollectionAssert.AreEqual(new[] { 4, 3 }, BombRules.Neighbors(s, 0));
+            s.Alive[4] = false;
+            CollectionAssert.AreEqual(new[] { 3 }, BombRules.Neighbors(s, 0));
+        }
+
+        static void Pass(BombState s, int to) { Assert.IsTrue(BombRules.Throw(s, s.Holder, to), $"không ném được {s.Holder} → {to}"); BombRules.Land(s); }
+
+        [Test]
+        public void BackAndForthIsBlockedAfterTwoThrows()
+        {
+            var s = Holding(5, 0);
+            Pass(s, 1);
+            Assert.AreEqual(-1, BombRules.BlockedTarget(s), "được ném trả một lần");
+            Pass(s, 0);
+            Assert.AreEqual(1, BombRules.BlockedTarget(s));
+            CollectionAssert.AreEqual(new[] { 4 }, BombRules.Targets(s));
+            Assert.IsFalse(BombRules.Throw(s, 0, 1), "ném qua ném lại mãi");
+            for (int k = 0; k < 200; k++) Assert.AreEqual(4, BombBots.PlanTarget(s, new Random(k).NextDouble));
+            Pass(s, 4);                                  // sang người khác: đếm lại
+            Assert.AreEqual(-1, BombRules.BlockedTarget(s));
+            Pass(s, 0);
+            CollectionAssert.AreEqual(new[] { 1 }, BombRules.Targets(s));
+        }
+
+        [Test]
+        public void TwoPeopleLeft_BackAndForthIsAllowed()
+        {
+            var s = Holding(2, 0);
+            for (int k = 0; k < 10; k++) Pass(s, 1 - s.Holder);
+            Assert.AreEqual(-1, BombRules.BlockedTarget(s));
+        }
+
+        [Test]
+        public void HolderIsOut_LastOneWins()
         {
             var s = Holding(3, 1);
             Assert.AreEqual(1, BombRules.Explode(s));
@@ -53,7 +92,7 @@ namespace Game.Tests
             BombRules.Explode(s);
             Assert.AreEqual(BombPhase.Over, s.Phase);
             Assert.AreEqual(2, s.Winner);
-            CollectionAssert.AreEqual(new[] { 2, 0, 1 }, BombRules.Ranking(s));
+            CollectionAssert.AreEqual(new[] { 1, 0 }, s.OutOrder);
             Assert.IsFalse(BombRules.StartRound(s, () => 0));
         }
 
@@ -84,7 +123,7 @@ namespace Game.Tests
                 var g = Referee(n, seed, _ => true, null, seed % 3);
                 var outs = new List<int>(); int rounds = 0, throws = 0;
                 g.RoundStarted += (r, h, ms) => { rounds++; Assert.IsTrue(g.State.Alive[h]); };
-                g.Thrown += (a, b, ms) => { throws++; Assert.IsTrue(g.State.Alive[a] && g.State.Alive[b] && a != b); };
+                g.Thrown += (a, b, ms) => { throws++; Assert.IsTrue(g.State.Alive[a] && g.State.Alive[b] && a != b); CollectionAssert.Contains(BombRules.Neighbors(g.State, a), b, "bot ném cho người ngồi xa"); };
                 g.Exploded += seat => outs.Add(seat);
                 g.Start(0);
                 long now = 0;

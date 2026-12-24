@@ -10,9 +10,9 @@ using UnityEngine;
 namespace Game.Features.BombPass
 {
     /// <summary>
-    /// Một ván Bom chuyền tay trên máy này: nhận từng việc trọng tài báo (vòng mới, ném, đổi mặt, nổ) rồi hiện ra.
+    /// Một màn Bom chuyền tay trên máy này: nhận từng việc trọng tài báo (vòng mới, ném, đổi mặt, nổ) rồi hiện ra.
     /// Trọng tài là server khi chơi online, hoặc BombReferee chạy ngay trên máy khi chơi thử (BombPassDemo); lớp này không cần biết.
-    /// Gắn ở gốc prefab BombPassUI, sống đúng một ván.
+    /// Gắn ở gốc prefab BombPassUI, sống đúng một màn.
     /// </summary>
     [RequireComponent(typeof(BombPassUI))]
     public class BombPassGame : MiniGame
@@ -40,8 +40,11 @@ namespace Game.Features.BombPass
             _ui.Show();
             _ui.Build(Ctx.Players.Select((p, i) => (p.Name, p.Look, i == _me)).ToList());
             _ui.SetRoom(Ctx.RoomText);
-            _ui.SetCount(_s.AliveCount, _s.Count);
+            ShowRound();
+            _ui.SetWatching(Ctx.Watching);
         }
+
+        void ShowRound() => _ui.SetRound(Ctx.RoundText.Length > 0 ? Ctx.RoundText : $"Còn {_s.AliveCount} người");
 
         void OnDestroy() { _step++; if (Ctx?.Sfx != null) Ctx.Sfx.StopLoop(); }
 
@@ -52,7 +55,7 @@ namespace Game.Features.BombPass
                 case NetType.BombRound: OnRound(m.turn, m.seat, m.ms); break;
                 case NetType.Throw: OnThrow(m.shooter, m.target, m.ms); break;
                 case NetType.BombStage: OnStage(m.stage); break;
-                case NetType.Boom: OnBoom(m.seat, m.winner); break;
+                case NetType.Boom: OnBoom(m.seat, m.on); break;
             }
         }
 
@@ -68,7 +71,7 @@ namespace Game.Features.BombPass
         void OnRound(int round, int holder, int ms)
         {
             int step = ++_step;
-            _s.Round = round; _s.Holder = holder; _s.From = -1; _s.Stage = BombStage.Calm; _s.Phase = BombPhase.Ready;
+            _s.Round = round; _s.Holder = holder; _s.From = -1; _s.PairThrows = 0; _s.Stage = BombStage.Calm; _s.Phase = BombPhase.Ready;
             _ui.SetPickable(null);
             _ui.DropBomb(holder, ms);
             _ui.Hint(round == 1 ? "Bom rơi trúng ai đây…" : "Bom mới tới!");
@@ -89,6 +92,7 @@ namespace Game.Features.BombPass
         void OnThrow(int from, int to, int ms)
         {
             int step = ++_step;
+            _s.PairThrows = to == _s.From ? _s.PairThrows + 1 : 1;
             _s.From = from; _s.Holder = to; _s.Phase = BombPhase.Flying;
             _ui.SetPickable(null);
             Ctx.Sfx.Play(_throwSound, .8f);
@@ -109,8 +113,11 @@ namespace Game.Features.BombPass
         {
             if (_s.Phase != BombPhase.Holding) return;
             if (_s.Holder != _me) { _ui.Hint($"{NameOf(_s.Holder)} đang cầm bom"); return; }
-            _ui.SetPickable(Enumerable.Range(0, _s.Count).Where(i => i != _me && _s.Alive[i]).ToList());
-            _ui.Hint(_s.Stage == BombStage.Danger ? "<color=#FF8A7A>Sắp nổ rồi!</color>\nNém mau!" : "<color=#FFE14D>Bom đang ở tay bạn!</color>\nChạm một người để ném", true);
+            int blocked = BombRules.BlockedTarget(_s);
+            var to = BombRules.Targets(_s);
+            _ui.SetPickable(to, blocked);
+            string first = _s.Stage == BombStage.Danger ? "<color=#FF8A7A>Sắp nổ rồi, ném mau!</color>" : blocked >= 0 ? "<color=#FFE14D>Hai bạn vừa chuyền qua lại rồi!</color>" : "<color=#FFE14D>Bom đang ở tay bạn!</color>";
+            _ui.Hint(first + "\n" + (blocked >= 0 ? $"Lần này phải ném cho {NameOf(to[0])}" : to.Count == 1 ? $"Ném cho {NameOf(to[0])}" : "Ném cho người ngồi cạnh"), true);
         }
 
         /// <summary>Tiếng ngòi cháy: càng gần nổ càng to và gấp.</summary>
@@ -124,16 +131,16 @@ namespace Game.Features.BombPass
             Tell();
         }
 
-        void OnBoom(int seat, int winner)
+        void OnBoom(int seat, bool over)
         {
             int step = ++_step;
-            _s.Alive[seat] = false; _s.OutOrder.Add(seat); _s.Winner = winner;
-            _s.Phase = winner >= 0 ? BombPhase.Over : BombPhase.Boom;
+            _s.Alive[seat] = false; _s.OutOrder.Add(seat);
+            _s.Phase = over ? BombPhase.Over : BombPhase.Boom;
             _ui.SetPickable(null);
             Ctx.Sfx.StopLoop(); Ctx.Sfx.Play(_boomSound);
             _ui.Hint("");
             _ui.Explode(seat);
-            _ui.SetCount(_s.AliveCount, _s.Count);
+            ShowRound();
             Tweener.Delay(700, () =>
             {
                 if (step != _step) return;
@@ -141,8 +148,6 @@ namespace Game.Features.BombPass
                 if (seat == _me) { _ui.SetWatching(true); Ctx.Sfx.Fail(); }
                 foreach (var v in _ui.Players) if (_s.Alive[v.Index]) v.Cheer(1.6f);
             }, _ui);
-            if (winner < 0) return;
-            Tweener.Delay(3000, () => { if (step == _step) Finish(new MiniGameResult { Ranking = BombRules.Ranking(_s) }); }, _ui);
         }
     }
 }

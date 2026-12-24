@@ -7,27 +7,28 @@ using UnityEngine.UI;
 
 namespace Game.Features.Gameplay.UI
 {
-    /// <summary>Một dòng bảng điểm trong ván: ảnh đầu, tên, điểm. Người dẫn đầu: vương miện thay ảnh đầu, chữ vàng, gạch mảnh bên dưới.</summary>
+    /// <summary>Một dòng bảng điểm trong màn Bằng Á (prefab SvScoreRow): ảnh đầu, chấm vàng theo điểm, số điểm. Người thấp nhất nền đỏ.</summary>
     public class ScoreRowView : MonoBehaviour
     {
-        [SerializeField] Image _divider;
+        [SerializeField] GameObject _low;
         [SerializeField] Image _avatar;
-        [SerializeField] Image _crown;
-        [SerializeField] TMP_Text _name;
+        [SerializeField] Image[] _pips;
         [SerializeField] TMP_Text _score;
-        [SerializeField] Color _leadColor = new Color(1f, .824f, .247f);
-        [SerializeField] Color _meColor = new Color(1f, .561f, .671f);
+        [SerializeField] Color _pipOn = new Color(1f, .788f, .235f);
+        [SerializeField] Color _pipOff = new Color(1, 1, 1, .28f);
+        [SerializeField] Color _meColor = new Color(.498f, .831f, 1f);
 
         /// <summary>Chạm vào dòng này (để tắt/mở tiếng người đó).</summary>
         public event Action Clicked;
+        public bool Low => _low.activeSelf;
         VoiceBadge _voice;
 
-        /// <summary>Biểu tượng mic cạnh ảnh đầu. voiceId rỗng (bot) thì ẩn.</summary>
+        /// <summary>Biểu tượng mic ở góc ảnh đầu. voiceId rỗng (bot) thì ẩn.</summary>
         public void SetVoice(string voiceId, bool micOn)
         {
             if (_voice == null)
             {
-                _voice = VoiceBadge.For((RectTransform)transform, new Vector2(88, 0), 34);
+                _voice = VoiceBadge.For((RectTransform)transform, new Vector2(52, -13), 28);
                 if (GetComponent<Graphic>() == null) gameObject.AddComponent<Image>().color = Color.clear;   // để nhận chạm
                 var press = GetComponent<PressArea>();
                 if (press == null) press = gameObject.AddComponent<PressArea>();
@@ -37,16 +38,13 @@ namespace Game.Features.Gameplay.UI
             _voice.Bind(voiceId, micOn);
         }
 
-        public void Bind(string playerName, Sprite avatar, int score, bool leader, bool me)
+        public void Bind(Sprite avatar, int score, bool low, bool me)
         {
             _avatar.sprite = avatar;
-            _name.text = playerName;
-            _score.text = score.ToString();
-            _divider.enabled = leader;
-            _crown.gameObject.SetActive(leader);
-            _avatar.enabled = !leader;   // vương miện đứng thay ảnh đầu của người dẫn đầu
-            var c = leader ? _leadColor : me ? _meColor : Color.white;
-            _name.color = _score.color = c;
+            _score.text = score < 0 ? "−" + -score : score.ToString();
+            _score.color = me && !low ? _meColor : Color.white;
+            _low.SetActive(low);
+            for (int i = 0; i < _pips.Length; i++) _pips[i].color = i < score ? _pipOn : _pipOff;
         }
     }
 }

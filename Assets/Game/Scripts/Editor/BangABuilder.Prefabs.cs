@@ -15,8 +15,8 @@ namespace Game.Editor
     {
         class Prefabs
         {
-            public GameObject Button, Chip, CharacterItem, RankItem, Confetti, ScoreRow, ResultColumn, Divider;
-            public GameObject PlayUI, PauseUI, ResultUI, OnlineUI, LobbyPlayerItem;
+            public GameObject Button, Chip, CharacterItem, ResultColumn, Divider;
+            public GameObject PlayUI, PauseUI, OnlineUI, LobbyPlayerItem;
             public GameObject Player, Timer, Board, BangFx, ShoutFx, FloatText, PopStar, FlyGun;
         }
 
@@ -46,22 +46,19 @@ namespace Game.Editor
             p.CharacterItem = Save(MakeCharacterItem(), Bundles + "/UI/SetupUI/Prefabs/CharacterItem.prefab");
 
             // trong ván
-            p.ScoreRow = Save(MakeScoreRow(), Bundles + "/UI/PlayUI/Prefabs/ScoreRow.prefab");
             p.ResultColumn = Save(MakeResultColumn(), Bundles + "/UI/PlayUI/Prefabs/ResultColumn.prefab");
             p.Divider = Save(MakeFxImage("Divider", PlayArt + "cont_divider.png", new Vector2(12, 400)), Bundles + "/UI/PlayUI/Prefabs/Divider.prefab");
-            p.PlayUI = Save(MakePlayUI(p), Bundles + "/UI/PlayUI/Prefabs/PlayUI.prefab");
+            p.PlayUI = Keep(Bundles + "/UI/PlayUI/Prefabs/PlayUI.prefab");
             p.PauseUI = Save(MakePauseUI(p), Bundles + "/UI/PauseUI/Prefabs/PauseUI.prefab");
-
-            // màn thắng
-            p.RankItem = Save(MakeRankItem(), Bundles + "/UI/ResultUI/Prefabs/RankItem.prefab");
-            p.Confetti = Save(MakeFxImage("Confetti", ResultArt + "fx_confetti_gold.png", new Vector2(26, 30)), Bundles + "/UI/ResultUI/Prefabs/Confetti.prefab");
-            p.ResultUI = Save(MakeResultUI(p), Bundles + "/UI/ResultUI/Resources/UI/ResultUI.prefab");
 
             // online
             p.LobbyPlayerItem = Save(MakeLobbyPlayerItem(), Bundles + "/UI/OnlineUI/Prefabs/LobbyPlayerItem.prefab");
-            p.OnlineUI = Save(MakeOnlineUI(p), Bundles + "/UI/OnlineUI/Prefabs/OnlineUI.prefab");
+            p.OnlineUI = Keep(Bundles + "/UI/OnlineUI/Prefabs/OnlineUI.prefab");
             return p;
         }
+
+        /// <summary>Prefab đã chỉnh tay trong Unity: dùng bản đang có, không dựng lại từ code.</summary>
+        static GameObject Keep(string path) => AssetDatabase.LoadAssetAtPath<GameObject>(path);
 
         static GameObject Save(GameObject go, string path)
         {

@@ -29,6 +29,8 @@ namespace Game.Features.BombPass
         [SerializeField] GameObject _dizzy;
         [SerializeField] GameObject _outMark;
         [SerializeField] PressArea _hit;
+        [Tooltip("Mũi tên trên đầu người ném tới được")] [SerializeField] RectTransform _arrow;
+        [Tooltip("Ổ khoá: vừa chuyền qua lại với người này, lần này không ném trả được")] [SerializeField] GameObject _lock;
         [Tooltip("Tâm quả bom khi người này cầm")] [SerializeField] RectTransform _bombSpot;
         [SerializeField] Color _meTagColor = new Color(.13f, .6f, .98f);
         [SerializeField] Color _outColor = new Color(.6f, .58f, .67f, 1);
@@ -38,13 +40,20 @@ namespace Game.Features.BombPass
         public bool Holding { get; set; }
         public bool Danger { get; set; }
         public bool Pickable { get; set; }
+        /// <summary>Ngồi cạnh nhưng đang bị cấm ném trả.</summary>
+        public bool Blocked { get; set; }
+        /// <summary>Ngồi xa, không ném tới được.</summary>
+        public bool Dim { get; set; }
         public bool Out { get; private set; }
         public event Action<int> Picked;
 
         RectTransform _rt;
         public RectTransform Rect => _rt != null ? _rt : _rt = (RectTransform)transform;
 
+        static readonly Color DimColor = new Color(.72f, .7f, .76f), BlockedColor = new Color(.5f, .48f, .55f);
+
         CharacterData _look;
+        Vector2 _arrowAt;
         bool _hover;
         float _pop = 1, _phase, _shakeX, _cheerUntil;
 
@@ -56,6 +65,7 @@ namespace Game.Features.BombPass
             _meRing.gameObject.SetActive(me);
             if (me) _tagBg.color = _meTagColor;
             _dizzy.SetActive(false); _outMark.SetActive(false);
+            _arrowAt = _arrow.anchoredPosition; _arrow.gameObject.SetActive(false); _lock.SetActive(false);
             _hit.Quiet = true;
             _hit.Down += () => { if (Pickable) { Pop(); Picked?.Invoke(Index); } };
             _hit.Enter += () => _hover = true;
@@ -69,7 +79,7 @@ namespace Game.Features.BombPass
 
         public void SetOut()
         {
-            Out = true; Holding = Danger = Pickable = false;
+            Out = true; Holding = Danger = Pickable = Blocked = Dim = false;
             _dizzy.SetActive(true); _outMark.SetActive(true);
             Tweener.Run(500, k => _shakeX = Mathf.Sin(k * Mathf.PI * 6) * 16 * (1 - k), () => _shakeX = 0, this);
         }
@@ -84,7 +94,10 @@ namespace Game.Features.BombPass
             float t = Time.time;
             bool up = Holding || t < _cheerUntil;
             if (_look != null) _body.sprite = up && _look.Yell != null ? _look.Yell : _look.Normal;
-            _body.color = Out ? _outColor : Color.white;
+            _body.color = Out ? _outColor : Blocked ? BlockedColor : Dim ? DimColor : Color.white;
+            if (_lock.activeSelf != Blocked) _lock.SetActive(Blocked);
+            if (_arrow.gameObject.activeSelf != Pickable) _arrow.gameObject.SetActive(Pickable);
+            if (Pickable) _arrow.anchoredPosition = _arrowAt + new Vector2(0, 12 * Mathf.Abs(Mathf.Sin(t * 5)));
 
             float breathe = 1 - .03f * (Mathf.Sin((t / 1.2f + _phase) * Mathf.PI * 2) * .5f + .5f);
             float shiver = Danger ? Mathf.Sin(t * 60) * 4 : 0;   // bom sắp nổ: run lẩy bẩy

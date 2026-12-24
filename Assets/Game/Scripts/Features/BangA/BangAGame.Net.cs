@@ -7,7 +7,7 @@ namespace Game.Features.BangA
     /// <summary>
     /// Phần online của Bằng Á. Server chọn người bắn đầu, nhận lệnh bắn, chấm tiếng Á, tính điểm.
     /// Máy này chép lại các bước bằng chính Rules (Core) để hiện hình, và lấy điểm của server làm chuẩn.
-    /// Ghế dùng thẳng số ghế của server, giống nhau trên mọi máy.
+    /// Chỗ ngồi theo đúng thứ tự trong bàn mà server gửi, giống nhau trên mọi máy.
     /// </summary>
     public partial class BangAGame
     {
@@ -90,7 +90,7 @@ namespace Game.Features.BangA
         /// <summary>Bạn bấm Á: báo server ngay (kèm thời điểm đo trên máy này), hiện hiệu ứng luôn cho nhanh tay.</summary>
         public void Press()
         {
-            if (Paused || Phase != EPhase.Window || _iPressed) return;
+            if (Paused || Ctx.Watching || Phase != EPhase.Window || _iPressed) return;
             int ms = Mathf.RoundToInt(_clock - _bangAt);
             _iPressed = true;
             Ctx.Send(new NetMsg(NetType.Aa) { ms = ms });
@@ -112,8 +112,8 @@ namespace Game.Features.BangA
             // điểm của server là chuẩn
             res.After = FromServer(m.scores);
             State.Scores = (int[])res.After.Clone();
-            res.Winner = State.Winner = m.winner;
-            State.Phase = m.winner >= 0 ? Gameplay.Core.Phase.Over : Gameplay.Core.Phase.Result;
+            res.Loser = State.Loser = m.seat; res.Tie = m.on;
+            State.Phase = m.seat >= 0 ? Gameplay.Core.Phase.Over : Gameplay.Core.Phase.Result;
             ShowTurnResult(res);
         }
     }

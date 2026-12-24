@@ -435,8 +435,8 @@ MonoBehaviour:
     - Panel/PeopleChips/Chip_8/Off
     - Panel/RoundsChips/Chip_2/On
     - Panel/Summary/TextSmall
-    - Panel/Game_BangA/Need
-    - Panel/Game_BangA/Lock
+    - Panel/Games/Game_BangA/Need
+    - Panel/Games/Game_BangA/Lock
     - Panel/RoundsChips/Chip_3/Locked
     - Panel/RoundsChips/Chip_4/Locked
     - Panel/RoundsChips/Chip_5/Locked
@@ -448,8 +448,8 @@ MonoBehaviour:
     - Panel/RoundsChips/Chip_2/Off
     - Panel/RoundsChips/Chip_5/On
     - Panel/Summary/Text
-    - Panel/Game_BangA/Rule
-    - Panel/Game_BangA/Tick
+    - Panel/Games/Game_BangA/Rule
+    - Panel/Games/Game_BangA/Tick
     - Panel/RoundsChips/Chip_3/Off
     - Panel/RoundsChips/Chip_4/Off
     - Panel/RoundsChips/Chip_5/Off

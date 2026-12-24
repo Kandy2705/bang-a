@@ -12,7 +12,7 @@ namespace Game.Features.Online.Shared
         public const string Join = "join";       // code, name, character
         public const string Pick = "pick";       // character
         public const string Settings = "settings"; // settings (chỉ chủ phòng)
-        public const string Start = "start";     // (chỉ chủ phòng)
+        public const string Start = "start";     // (chỉ chủ phòng) bắt đầu từ phòng chờ, hoặc chơi lại luôn sau khi có người thắng
         public const string Shoot = "shoot";     // target
         public const string Aa = "aa";
         public const string Again = "again";     // về phòng chờ sau khi hết ván (chỉ chủ phòng)
@@ -25,27 +25,24 @@ namespace Game.Features.Online.Shared
         // server → client
         public const string Room = "room";       // code, you, host, state, players, settings
         public const string Error = "error";     // msg
-        public const string Begin = "begin";     // players, settings, shooter: ván bắt đầu
+        // Chơi theo màn. Số ghế trong tin của từng trò (turn, bang, throw, boom...) là thứ tự trong bàn của màn đó,
+        // table cho biết mỗi chỗ trong bàn là người nào trong phòng. Người đã bị loại không có trong table nhưng vẫn nhận đủ mọi tin.
+        public const string Begin = "begin";     // round, rounds, game, table, players (theo table), settings, shooter, ms (giới thiệu màn bao lâu rồi mới chơi)
+        public const string RoundEnd = "rend";   // round, rounds, game, table, scores (theo table), seat (người bị loại, số ghế trong phòng), rank, next (trò của màn sau, -1 là hết), ms (bao lâu nữa sang màn sau)
+        public const string PartyEnd = "pend";   // table, players: những người trụ lại
         public const string Turn = "turn";       // turn, shooter
         public const string Bang = "bang";       // shooter, target, windowMs
         public const string Press = "press";     // seat, ms
-        public const string Result = "result";   // turn, scores, winner
+        public const string Result = "result";   // turn, scores, seat (người thấp điểm nhất bị loại, -1 nếu chưa hết màn), on (hoà thấp nhất, chơi tiếp)
         public const string Pong = "pong";
         public const string BombRound = "bround"; // turn (vòng), seat (người cầm đầu tiên), ms (bao lâu nữa bom tới tay)
         public const string BombStage = "bstage"; // stage: bom đổi mặt
-        public const string Boom = "boom";       // seat bị loại, winner (-1 nếu chưa hết ván)
+        public const string Boom = "boom";       // seat bị loại, on (hết màn)
     }
 
     public static class RoomState
     {
         public const string Lobby = "lobby", Playing = "playing", Over = "over";
-    }
-
-    /// <summary>Số của từng trò (NetSettings.game), khớp với MiniGameSO.Id bên Unity. Tên hiện trong game lấy ở MiniGameSO.</summary>
-    public static class NetGame
-    {
-        public const int BangA = 0, BombPass = 1;
-        public static readonly string[] Names = { "Bằng Á", "Bom chuyền tay" };
     }
 
     [Serializable]
@@ -57,17 +54,18 @@ namespace Game.Features.Online.Shared
         public bool connected = true;
         public string voice = "";   // mã trong kênh nói, rỗng nếu là bot hoặc chưa vào kênh
         public bool mic;            // đang mở mic
+        public bool lost;           // đã bị loại, đang ngồi xem
     }
 
     [Serializable]
     public class NetSettings
     {
-        public int game;           // NetGame
-        public int winScore = 15;
+        public int games = -1;     // các trò được chọn, mỗi trò một bit (PartyGame.Bit); -1 là chọn hết
+        public int rounds = 3;     // số màn, mỗi màn loại một người
         public bool speedUp;
         public bool noPenalty;
         public int level = 1;      // 0 Chậm, 1 Vừa, 2 Nhanh (cho bot)
-        public int fillTo = 4;     // bot lấp chỗ cho đủ số người này khi bắt đầu (4–8)
+        public int fillTo = 4;     // bot lấp chỗ cho đủ số người này khi bắt đầu (2–8)
     }
 
     [Serializable]
@@ -88,11 +86,14 @@ namespace Game.Features.Online.Shared
         public int windowMs;
         public int turn;
         public int stage;
-        public int winner = -1;
+        public int round, rounds;
+        public int game = -1, next = -1;
+        public int rank;
         public bool on;
         public string voice = "";   // tin "room": tên kênh nói của phòng; tin "voice": mã người gửi
         public int version;   // server ghi phiên bản giao thức vào pong
         public int[] scores = new int[0];
+        public int[] table = new int[0];
         public NetPlayer[] players = new NetPlayer[0];
         public NetSettings settings = new NetSettings();
 
@@ -104,8 +105,13 @@ namespace Game.Features.Online.Shared
     {
         public const int DefaultPort = 5080;
         /// <summary>Tăng khi gói tin hoặc luật bắn đổi; máy khách thấy server cũ hơn thì bật lại server trên máy.</summary>
-        public const int Protocol = 11;
-        public const int MaxPlayers = 8, MinPlayers = 4;
+        public const int Protocol = 12;
+        /// <summary>Màn giới thiệu trò: đủ đọc luật và đếm 3, 2, 1.</summary>
+        public const int RoundIntroMs = 4600;
+        /// <summary>Xem kết quả màn rồi tự sang màn sau; màn cuối thì ngắn hơn, sang luôn màn người thắng.</summary>
+        public const int RoundEndMs = 7000, LastRoundEndMs = 4500;
+        /// <summary>Hết màn rồi còn để nguyên bàn chơi chừng này cho mọi người thấy ai bị loại.</summary>
+        public const int BangAOverMs = 1600, BoomOverMs = 3000;
         /// <summary>Thời gian màn chọn người bắn đầu (súng nhảy qua các ghế), giống bản bot.</summary>
         public static int IntroMs(int players, int firstShooter) => (players + firstShooter + 1) * 110 + 1400;
         /// <summary>Thời gian hiện +1 / −1 và chuyền súng trước khi sang lượt mới. Người bắn được mấy điểm thì hiện bấy nhiêu chữ +1, mỗi chữ 0,26 giây.</summary>

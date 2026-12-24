@@ -1087,8 +1087,9 @@ GameObject:
   m_Component:
   - component: {fileID: 2273121015296924107}
   - component: {fileID: 6008635735204891858}
+  - component: {fileID: 7654119178970757718}
   m_Layer: 5
-  m_Name: SV07_RoundIntro
+  m_Name: RoundIntroUI
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1127,6 +1128,28 @@ CanvasGroup:
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
+--- !u!114 &7654119178970757718
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4756121077856833292}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4096137e398d1428c9f95852bba534a9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::Game.Features.Party.RoundIntroUI
+  _content: {fileID: 3878386057609043679}
+  _popAnimation: 1
+  _round: {fileID: 7269473496409199624}
+  _title: {fileID: 6874858991528033990}
+  _rule: {fileID: 2093876458240907458}
+  _icon: {fileID: 2502100608947815150}
+  _count: {fileID: 8146127868474113984}
+  _countMarks:
+  - {fileID: 8193724517733050712}
+  - {fileID: 3479618982101903938}
 --- !u!1 &7379788260804000754
 GameObject:
   m_ObjectHideFlags: 0

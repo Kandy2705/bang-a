@@ -4,7 +4,8 @@ using System.Collections;
 using System.Linq;
 using Game.Features.Gameplay;
 using Game.Features.MiniGames;
-using Game.Features.Online.Shared;
+using Game.Features.Gameplay.Core;
+using Game.Foundation.UI;
 using Game.Foundation.Audio;
 using NUnit.Framework;
 using UnityEditor;
@@ -23,8 +24,22 @@ namespace Game.Tests.PlayMode
         public void EveryServerGameIsInTheCatalogOnce()
         {
             var catalog = AssetDatabase.LoadAssetAtPath<MiniGameCatalogSO>(Config + "MiniGames/MiniGameCatalog.asset");
-            CollectionAssert.AreEquivalent(Enumerable.Range(0, NetGame.Names.Length), catalog.Games.Select(g => g.Id));
-            foreach (var g in catalog.Games) Assert.IsFalse(string.IsNullOrEmpty(g.Title) || string.IsNullOrEmpty(g.Help), g.name + " thiếu tên hoặc cách chơi");
+            CollectionAssert.AreEquivalent(PartyGames.All.Select(g => g.Id), catalog.Games.Select(g => g.Id));
+            foreach (var g in catalog.Games)
+            {
+                foreach (var text in new[] { g.Title, g.Help, g.ShortRule, g.IntroRule, g.OutReason, g.OutReasonMe }) Assert.IsFalse(string.IsNullOrEmpty(text), g.name + " thiếu chữ");
+                Assert.IsNotNull(g.LoadIcon(), g.name + " thiếu hình");
+                var rule = PartyGames.Find(g.Id);
+                Assert.AreEqual((rule.Min, rule.Max), (g.MinPlayers, g.MaxPlayers), g.name + ": số người khác với luật");
+            }
+        }
+
+        [Test]
+        public void EveryScreenCanBeLoaded()
+        {
+            var assets = AssetDatabase.LoadAssetAtPath<UIAssetsSO>(Config + "UI/UIAssets.asset");
+            foreach (EAssetUI id in System.Enum.GetValues(typeof(EAssetUI)))
+                Assert.IsNotNull(assets.Find(id)?.Load(), "thiếu màn " + id);
         }
 
         [UnityTest, Timeout(60000)]

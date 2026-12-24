@@ -27,12 +27,11 @@ namespace Game.Features.Gameplay
         public void Unload() { Poses = null; Guns = null; }
     }
 
-    /// <summary>Cấu hình ván chơi: bộ nhân vật và các mốc điểm thắng.</summary>
+    /// <summary>Cấu hình ván chơi: bộ nhân vật.</summary>
     [CreateAssetMenu(menuName = "Game/Gameplay/Gameplay Config", fileName = "GameplayConfig")]
     public class GameplayConfigSO : ScriptableObject
     {
         public List<CharacterData> Characters = new List<CharacterData>();
-        public int[] WinScoreOptions = { 15, 10, 5 };
 
         public CharacterData Character(int i) => Characters.Count == 0 ? null : Characters[Mathf.Clamp(i, 0, Characters.Count - 1)];
 

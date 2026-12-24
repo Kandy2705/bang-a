@@ -76,12 +76,37 @@ namespace Game.Tests
         }
 
         [Test]
-        public void WinAtFifteen()
+        public void SomeoneReachesFive_LowestIsOut()
         {
-            var s = Game(4, 0, new[] { 14, 0, 0, 0 });
-            Rules.Shoot(s, 2); Rules.PressA(s, 1, 300);
+            var s = Game(4, 0, new[] { 4, 1, 2, 1 });
+            Rules.Shoot(s, 2); Rules.PressA(s, 1, 300);   // 1 kịp, 3 trễ: người bắn đủ 5 điểm
             var r = Rules.Resolve(s);
-            Assert.AreEqual(0, r.Winner); Assert.AreEqual(Phase.Over, s.Phase); Assert.IsFalse(Rules.NextTurn(s));
+            CollectionAssert.AreEqual(new[] { 5, 2, 2, 0 }, s.Scores);
+            Assert.AreEqual(3, r.Loser); Assert.AreEqual(3, s.Loser); Assert.IsFalse(r.Tie);
+            Assert.AreEqual(Phase.Over, s.Phase); Assert.IsFalse(Rules.NextTurn(s));
+        }
+
+        [Test]
+        public void LowestTied_KeepsPlayingUntilOnlyOneIsLowest()
+        {
+            var s = Game(5, 0, new[] { 4, 1, 1, 1, 0 });
+            Rules.Shoot(s, 2); Rules.PressA(s, 1, 300);   // 1 kịp, 3 trễ
+            var r = Rules.Resolve(s);
+            CollectionAssert.AreEqual(new[] { 5, 2, 1, 0, 0 }, s.Scores);
+            Assert.IsTrue(r.Tie); Assert.AreEqual(-1, r.Loser); Assert.AreEqual(Phase.Result, s.Phase);
+            Assert.IsTrue(Rules.NextTurn(s));
+            Rules.Shoot(s, 4); Rules.PressA(s, 0, 100);   // ghế 2 bắn ghế 4: 0 kịp, 3 trễ
+            r = Rules.Resolve(s);
+            Assert.AreEqual(3, r.Loser); Assert.AreEqual(Phase.Over, s.Phase);
+        }
+
+        [Test]
+        public void NobodyAtFiveYet_NoTieNoLoser()
+        {
+            var s = Game(4, 0);
+            Rules.Shoot(s, 2);
+            var r = Rules.Resolve(s);
+            Assert.IsFalse(r.Tie); Assert.AreEqual(-1, r.Loser); Assert.AreEqual(Phase.Result, s.Phase);
         }
 
         [Test]
@@ -171,20 +196,29 @@ namespace Game.Tests
         }
 
         [Test]
-        public void BotsOnly_GameFinishes([Values(4, 5, 8)] int n)
+        public void BotsOnly_RoundFinishes([Values(4, 5, 6, 7, 8)] int n, [Values(0, 1, 2)] int level)
         {
-            var s = Game(n, 0, null, new GameConfig { WinScore = 5 });
-            int turns = 0;
-            while (s.Phase != Phase.Over && turns < 100000)
+            const int games = 300;
+            int total = 0, longest = 0;
+            for (int g = 0; g < games; g++)
             {
-                var plan = Bots.PlanShot(s, Bots.Normal, Rng);
-                Rules.Shoot(s, plan.Target);
-                for (int i = 0; i < n; i++) { int t = Bots.PlanReaction(s, i, Bots.Normal, Rng); if (t >= 0) Rules.PressA(s, i, t); }
-                Rules.Resolve(s);
-                if (s.Phase == Phase.Result) Rules.NextTurn(s);
-                turns++;
+                var s = Game(n, g % n);
+                int turns = 0;
+                while (s.Phase != Phase.Over && turns < 2000)
+                {
+                    var plan = Bots.PlanShot(s, Bots.Levels[level], Rng);
+                    Rules.Shoot(s, plan.Target);
+                    for (int i = 0; i < n; i++) { int t = Bots.PlanReaction(s, i, Bots.Levels[level], Rng); if (t >= 0) Rules.PressA(s, i, t); }
+                    Rules.Resolve(s);
+                    if (s.Phase == Phase.Result) Rules.NextTurn(s);
+                    turns++;
+                }
+                Assert.AreEqual(Phase.Over, s.Phase);
+                Assert.IsTrue(Enumerable.Range(0, n).All(i => i == s.Loser || s.Scores[i] > s.Scores[s.Loser]), "người bị loại không phải người thấp điểm nhất");
+                Assert.GreaterOrEqual(s.Scores.Max(), 5);
+                total += turns; longest = Math.Max(longest, turns);
             }
-            Assert.AreEqual(Phase.Over, s.Phase);
+            TestContext.WriteLine($"{n} người, bot {Bots.Levels[level].Label}: trung bình {total / (double)games:0.0} lượt, lâu nhất {longest}");
         }
     }
 }

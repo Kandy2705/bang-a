@@ -942,8 +942,9 @@ GameObject:
   m_Component:
   - component: {fileID: 802355112239602725}
   - component: {fileID: 5127166446895279032}
+  - component: {fileID: 8148414409839468169}
   m_Layer: 5
-  m_Name: SV09_Eliminated
+  m_Name: EliminatedUI
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -982,6 +983,25 @@ CanvasGroup:
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
+--- !u!114 &8148414409839468169
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9043319660250856559}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5935d1a257fc64f1aa82d5dc1d7787d3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::Game.Features.Party.EliminatedUI
+  _content: {fileID: 5626128578622106071}
+  _popAnimation: 1
+  _avatar: {fileID: 5737808488844092258}
+  _reason: {fileID: 2085641549373629450}
+  _rank: {fileID: 3652691529272591094}
+  _watch: {fileID: 7247061942405684176}
+  _leave: {fileID: 5269368185577721006}
 --- !u!1001 &52276471538667776
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1160,6 +1180,17 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 1461594224393776606, guid: a78682199aae842be99fc31604d8667f, type: 3}
   m_PrefabInstance: {fileID: 52276471538667776}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &5269368185577721006 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5303330916430945710, guid: a78682199aae842be99fc31604d8667f, type: 3}
+  m_PrefabInstance: {fileID: 52276471538667776}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6b62c5fc2e03f44f69401e4a0412948a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::Game.Foundation.UI.Common.ChunkyButton
 --- !u!1001 &3245840987987199614
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1318,3 +1349,14 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 1461594224393776606, guid: a78682199aae842be99fc31604d8667f, type: 3}
   m_PrefabInstance: {fileID: 3245840987987199614}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &7247061942405684176 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5303330916430945710, guid: a78682199aae842be99fc31604d8667f, type: 3}
+  m_PrefabInstance: {fileID: 3245840987987199614}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6b62c5fc2e03f44f69401e4a0412948a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::Game.Foundation.UI.Common.ChunkyButton

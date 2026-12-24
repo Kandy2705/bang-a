@@ -14,7 +14,7 @@ namespace Game.Features.Gameplay.Core
     [Serializable]
     public class GameConfig
     {
-        public int WinScore = 15;      // chạm 15 là thắng
+        public int WinScore = 5;       // có người chạm số điểm này thì hết màn, người thấp điểm nhất bị loại
         public int AimMs = 5000;       // 5 giây để chọn, hết giờ tự bắn
         public int WindowMs = 1500;    // cửa sổ bấm Á lúc đầu ván (sau đó giảm dần, xem WindowMsFor)
         public bool SpeedUp = false;   // rút ngắn cửa sổ theo điểm người dẫn đầu (GDD mục 6)
@@ -55,7 +55,8 @@ namespace Game.Features.Gameplay.Core
         public int ShooterGain;
         public int[] Before, After;
         public bool Nobody => Wrong.Count == 0;
-        public int Winner = -1;
+        public bool Tie;               // đã có người đủ điểm nhưng chưa rõ ai thấp nhất: chơi tiếp
+        public int Loser = -1;         // ghế bị loại, -1 nếu chưa hết màn
     }
 
     public class GameState
@@ -72,7 +73,7 @@ namespace Game.Features.Gameplay.Core
         public int WindowMs;
         public Dictionary<int, int> Presses = new Dictionary<int, int>(); // ghế → ms từ BANG (chỉ lần đầu)
         public TurnResult LastResult;
-        public int Winner = -1;
+        public int Loser = -1;         // người thấp điểm nhất lúc hết màn
         public int Count => Players.Count;
     }
 
@@ -168,7 +169,7 @@ namespace Game.Features.Gameplay.Core
         }
 
         /// <summary>
-        /// Đóng cửa sổ Á và tính điểm.
+        /// Đóng cửa sổ Á và tính điểm. Có người đủ điểm và chỉ một người thấp nhất thì hết màn; hoà thấp nhất thì chơi tiếp.
         /// Sai: người bị bắn lỡ bấm, người ngồi cạnh không bấm kịp, người ngoài bấm nhầm.
         /// Người ngồi cạnh bấm Á kịp được +1 (trừ người bắn).
         /// Mỗi người sai -1 (điểm có thể âm). Người bắn +1 cho mỗi người sai, trừ khi chính
@@ -199,12 +200,16 @@ namespace Game.Features.Gameplay.Core
             for (int i = 0; i < n; i++) s.Scores[i] += delta[i];   // điểm được xuống âm
             r.After = (int[])s.Scores.Clone();
 
-            for (int i = 0; i < n; i++)
-                if (s.Scores[i] >= s.Cfg.WinScore && (r.Winner < 0 || s.Scores[i] > s.Scores[r.Winner])) r.Winner = i;
+            if (s.Scores.Max() >= s.Cfg.WinScore)
+            {
+                var low = Lowest(s.Scores);
+                if (low.Count == 1) r.Loser = low[0];
+                else r.Tie = true;
+            }
 
             s.LastResult = r;
-            if (r.Winner >= 0) { s.Winner = r.Winner; s.Phase = Phase.Over; }
-            else s.Phase = Phase.Result;
+            s.Loser = r.Loser;
+            s.Phase = r.Loser >= 0 ? Phase.Over : Phase.Result;
             return r;
         }
 
@@ -220,8 +225,11 @@ namespace Game.Features.Gameplay.Core
             return true;
         }
 
-        /// <summary>Bảng xếp hạng: ghế theo điểm cao trước.</summary>
-        public static List<int> Ranking(GameState s) =>
-            Enumerable.Range(0, s.Count).OrderByDescending(i => s.Scores[i]).ThenBy(i => i).ToList();
+        /// <summary>Những ghế đang thấp điểm nhất.</summary>
+        public static List<int> Lowest(int[] scores)
+        {
+            int min = scores.Min();
+            return Enumerable.Range(0, scores.Length).Where(i => scores[i] == min).ToList();
+        }
     }
 }
