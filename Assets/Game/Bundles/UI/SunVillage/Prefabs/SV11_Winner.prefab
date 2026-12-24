@@ -106,12 +106,12 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 9079826514219205817}
+  m_Father: {fileID: 2813391936405186194}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0}
-  m_AnchorMax: {x: 0.5, y: 0}
-  m_AnchoredPosition: {x: 90, y: 0}
-  m_SizeDelta: {x: 520, y: 520}
+  m_AnchorMin: {x: 0.21799028, y: -0.017287234}
+  m_AnchorMax: {x: 1.0607779, y: 1.0890957}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.015625}
 --- !u!222 &897427395891288624
 CanvasRenderer:
@@ -1528,15 +1528,14 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 372423745958732703}
-  - {fileID: 9055334523517393609}
+  - {fileID: 2813391936405186194}
   m_Father: {fileID: 5687259571766491823}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.29}
-  m_AnchorMax: {x: 0.5, y: 0.29}
-  m_AnchoredPosition: {x: 0, y: -93}
-  m_SizeDelta: {x: 900, y: 600}
-  m_Pivot: {x: 0.5, y: 0}
+  m_AnchorMin: {x: 0.17, y: 0}
+  m_AnchorMax: {x: 0.83, y: 1}
+  m_AnchoredPosition: {x: 0, y: -62.5}
+  m_SizeDelta: {x: 0, y: -525}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1537307440747534775
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1550,19 +1549,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Game::Game.Foundation.UI.Common.OrientationRect
   Landscape:
-    AnchorMin: {x: 0.5, y: 0.29}
-    AnchorMax: {x: 0.5, y: 0.29}
-    Pivot: {x: 0.5, y: 0}
-    Position: {x: 0, y: -93}
-    Size: {x: 900, y: 600}
+    AnchorMin: {x: 0.17, y: 0}
+    AnchorMax: {x: 0.83, y: 1}
+    Pivot: {x: 0.5, y: 0.5}
+    Position: {x: 0, y: -62.5}
+    Size: {x: 0, y: -525}
     Scale: 1
   Portrait:
-    AnchorMin: {x: 0.5, y: 0}
-    AnchorMax: {x: 0.5, y: 0}
-    Pivot: {x: 0.5, y: 0}
-    Position: {x: 0, y: 570}
-    Size: {x: 900, y: 600}
-    Scale: 1.36
+    AnchorMin: {x: 0.03, y: 0}
+    AnchorMax: {x: 0.97, y: 1}
+    Pivot: {x: 0.5, y: 0.5}
+    Position: {x: 0, y: -115}
+    Size: {x: 0, y: -1170}
+    Scale: 1
 --- !u!1 &4834906127706782935
 GameObject:
   m_ObjectHideFlags: 0
@@ -1713,6 +1712,58 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!1 &5400420049711600631
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2813391936405186194}
+  - component: {fileID: 4351522150697230471}
+  m_Layer: 5
+  m_Name: Group
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &2813391936405186194
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5400420049711600631}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 372423745958732703}
+  - {fileID: 9055334523517393609}
+  m_Father: {fileID: 9079826514219205817}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &4351522150697230471
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5400420049711600631}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86710e43de46f6f4bac7c8e50813a599, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.AspectRatioFitter
+  m_AspectMode: 3
+  m_AspectRatio: 1.312766
 --- !u!1 &5557494442158719927
 GameObject:
   m_ObjectHideFlags: 0
@@ -1751,7 +1802,7 @@ RectTransform:
   - {fileID: 3244569355173687193}
   - {fileID: 9079826514219205817}
   - {fileID: 7029301201890952761}
-  - {fileID: 4750527081675292418}
+  - {fileID: 6171588462544687838}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -2190,12 +2241,12 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 9079826514219205817}
+  m_Father: {fileID: 2813391936405186194}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0}
-  m_AnchorMax: {x: 0.5, y: 0}
-  m_AnchoredPosition: {x: -235, y: -20}
-  m_SizeDelta: {x: 270, y: 405}
+  m_AnchorMin: {x: -0.025121557, y: -0.04255319}
+  m_AnchorMax: {x: 0.41247973, y: 0.81914896}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0}
 --- !u!222 &3135788235150221785
 CanvasRenderer:
@@ -3145,7 +3196,12 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 5494423377401624318}
   m_SourcePrefab: {fileID: 100100000, guid: a78682199aae842be99fc31604d8667f, type: 3}
---- !u!1 &4750527081675292417 stripped
+--- !u!224 &6171588462544687838 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 1461594224393776606, guid: a78682199aae842be99fc31604d8667f, type: 3}
+  m_PrefabInstance: {fileID: 4750527081675292416}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &8565657826474976085 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 3977267118007983189, guid: a78682199aae842be99fc31604d8667f, type: 3}
   m_PrefabInstance: {fileID: 4750527081675292416}
@@ -3156,7 +3212,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4750527081675292417}
+  m_GameObject: {fileID: 8565657826474976085}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8f70434d90fb84019a389a36c2d5aeac, type: 3}
@@ -3176,11 +3232,6 @@ MonoBehaviour:
     Position: {x: 0, y: 145}
     Size: {x: 460, y: 144}
     Scale: 1
---- !u!224 &4750527081675292418 stripped
-RectTransform:
-  m_CorrespondingSourceObject: {fileID: 1461594224393776606, guid: a78682199aae842be99fc31604d8667f, type: 3}
-  m_PrefabInstance: {fileID: 4750527081675292416}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &8486391414181014503
 PrefabInstance:
   m_ObjectHideFlags: 0
