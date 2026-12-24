@@ -240,7 +240,7 @@ namespace Game.Features.Gameplay
         /* ---------- menu, phím ---------- */
         public void TogglePause()
         {
-            if (State == null || Phase == EPhase.Over || Phase == EPhase.None) return;
+            if (_bomb == null && (State == null || Phase == EPhase.Over || Phase == EPhase.None)) return;
             RequestPause(!_paused);
         }
 
@@ -268,6 +268,8 @@ namespace Game.Features.Gameplay
                 if (Key(KeySpace) && !_paused && Phase != EPhase.Over) { _playUI.PressFeedback(); PressMe(); }
                 if (Key(KeyPause)) TogglePause();
             }
+
+            if (_bomb != null && Key(KeyPause)) TogglePause();
 
             if (State == null || _paused) return;
             _clock += Time.deltaTime * 1000f;

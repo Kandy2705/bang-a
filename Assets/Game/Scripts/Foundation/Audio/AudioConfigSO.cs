@@ -14,6 +14,10 @@ namespace Game.Foundation.Audio
         public AudioClip Click;
         [Range(0, 1)] public float Volume = 1f;
 
+        [Header("Bom chuyền tay")]
+        [Tooltip("Ngòi cháy xì xì, phát lặp lại")] public AudioClip BombFuse;
+        public AudioClip BombThrow, BombCatch, BombBoom;
+
         [Header("Nhạc nền")]
         public AudioClip Music;
         [Range(0, 1)] public float MusicVolume = .45f;

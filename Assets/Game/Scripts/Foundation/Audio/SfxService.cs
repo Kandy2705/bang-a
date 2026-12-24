@@ -61,6 +61,27 @@ namespace Game.Foundation.Audio
         public void Ding() => Play(_config?.Ding);
         public void Win() => Play(_config?.Win);
         public void Tick() => Play(_config?.Tick, .6f);
+        public void BombThrow() => Play(_config?.BombThrow, .8f);
+        public void BombCatch() => Play(_config?.BombCatch, .7f);
+        public void BombBoom() => Play(_config?.BombBoom);
+
+        /* ---------- tiếng lặp (ngòi bom cháy) ---------- */
+        AudioSource _loop;
+        float _loopVolume;
+
+        /// <summary>Tiếng ngòi cháy, gọi lại để đổi độ to và độ gấp.</summary>
+        public void BombFuse(float volume, float pitch)
+        {
+            var clip = _config?.BombFuse;
+            if (clip == null) return;
+            if (_loop == null) { _loop = gameObject.AddComponent<AudioSource>(); _loop.playOnAwake = false; _loop.loop = true; }
+            _loopVolume = volume; _loop.pitch = pitch;
+            if (_loop.isPlaying && _loop.clip == clip) return;
+            _loop.clip = clip; _loop.volume = 0;
+            _loop.Play();
+        }
+
+        public void StopLoop() { if (_loop != null) _loop.Stop(); }
 
         /// <summary>Tiếng bấm nút (bỏ qua nếu vừa phát cách đây chưa tới 50ms, tránh chồng tiếng).</summary>
         public void Click()
@@ -106,6 +127,7 @@ namespace Game.Foundation.Audio
             float step = Time.unscaledDeltaTime / Mathf.Max(.01f, _config.DuckFade);
             _duck = Mathf.MoveTowards(_duck, target, step);
             _music.volume = Muted || !_musicOn ? 0 : _config.MusicVolume * _duck;
+            if (_loop != null) _loop.volume = Muted || !_sfxOn || Time.timeScale == 0 ? 0 : _loopVolume * _config.Volume;   // tạm dừng thì im
         }
     }
 }

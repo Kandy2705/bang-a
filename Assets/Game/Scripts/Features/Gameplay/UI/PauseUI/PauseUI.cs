@@ -32,6 +32,13 @@ namespace Game.Features.Gameplay.UI
             "Càng về cuối, thời gian kêu Á càng ngắn.\n\n" +
             "<color=#FFE14D>Tạm dừng:</color> P / Esc (cả phòng cùng dừng).";
 
+        public const string BombHelpText =
+            "<color=#FFE14D>Cầm bom:</color> chạm một người để ném cho họ.\n" +
+            "<color=#FFE14D>Bom nổ bất ngờ:</color> đang ở tay ai thì người đó bị loại.\n\n" +
+            "Bom đỏ mặt là <color=#FF6B6B>sắp nổ</color>.\n" +
+            "Bị loại vẫn xem và nói chuyện được.\n" +
+            "Trụ lại cuối cùng là <color=#7CFC8A>thắng</color>.\n\n" +
+            "<color=#FFE14D>Tạm dừng:</color> P / Esc (cả phòng cùng dừng).";
 
         void Awake()
         {
@@ -40,14 +47,7 @@ namespace Game.Features.Gameplay.UI
             _exitButton.Clicked += () => ExitRequested?.Invoke();
             _closeButton.Click += () => ResumeRequested?.Invoke();
             if (_helpButton != null) _helpButton.Clicked += () => ShowHelp(true);
-            var body = _helpPanel != null ? _helpPanel.transform.Find("Body")?.GetComponent<TMP_Text>() : null;
-            if (body != null)
-            {
-                body.text = HelpText;
-                // chữ đã ngắn lại nên cho to hơn (vẫn tự co nếu không vừa khung)
-                body.fontSizeMax = Mathf.Max(body.fontSizeMax, 44f);
-                body.fontSize = body.fontSizeMax;
-            }
+            SetHelp(HelpText);
             if (_helpBackButton != null) _helpBackButton.Clicked += () => ShowHelp(false);
 
             // nút tròn bật/tắt âm thanh và nhạc nền: nằm sẵn trong prefab (Content/SoundToggles).
@@ -59,6 +59,17 @@ namespace Game.Features.Gameplay.UI
 
         /// <summary>Dòng cho biết ai đã dừng game.</summary>
         public void SetWho(string rich) { if (_who != null) _who.text = rich ?? ""; }
+
+        /// <summary>Đổi nội dung trang Hướng dẫn theo trò đang chơi.</summary>
+        public void SetHelp(string text)
+        {
+            var body = _helpPanel != null ? _helpPanel.transform.Find("Body")?.GetComponent<TMP_Text>() : null;
+            if (body == null) return;
+            body.text = text;
+            // chữ đã ngắn lại nên cho to hơn (vẫn tự co nếu không vừa khung)
+            body.fontSizeMax = Mathf.Max(body.fontSizeMax, 44f);
+            body.fontSize = body.fontSizeMax;
+        }
 
         public void ShowHelp(bool on) { if (_helpPanel != null) _helpPanel.SetActive(on); }
 

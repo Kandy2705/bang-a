@@ -20,6 +20,7 @@ namespace Game.Features.Online.Shared
         public const string Pause = "pause";     // on (true dừng / false chơi tiếp). Server gửi lại cho cả phòng kèm seat (ai bấm)
         public const string Voice = "voice";     // voice (mã của mình trong kênh nói), on (mic đang mở)
         public const string Ping = "ping";
+        public const string Throw = "throw";     // Bom chuyền tay: target. Server gửi lại cho cả phòng: shooter (người ném), target, ms (bay bao lâu)
 
         // server → client
         public const string Room = "room";       // code, you, host, state, players, settings
@@ -30,11 +31,21 @@ namespace Game.Features.Online.Shared
         public const string Press = "press";     // seat, ms
         public const string Result = "result";   // turn, scores, winner
         public const string Pong = "pong";
+        public const string BombRound = "bround"; // turn (vòng), seat (người cầm đầu tiên), ms (bao lâu nữa bom tới tay)
+        public const string BombStage = "bstage"; // stage: bom đổi mặt
+        public const string Boom = "boom";       // seat bị loại, winner (-1 nếu chưa hết ván)
     }
 
     public static class RoomState
     {
         public const string Lobby = "lobby", Playing = "playing", Over = "over";
+    }
+
+    /// <summary>Trò chơi chủ phòng chọn (NetSettings.game).</summary>
+    public static class NetGame
+    {
+        public const int BangA = 0, BombPass = 1;
+        public static readonly string[] Names = { "Bằng Á", "Bom chuyền tay" };
     }
 
     [Serializable]
@@ -51,6 +62,7 @@ namespace Game.Features.Online.Shared
     [Serializable]
     public class NetSettings
     {
+        public int game;           // NetGame
         public int winScore = 15;
         public bool speedUp;
         public bool noPenalty;
@@ -75,6 +87,7 @@ namespace Game.Features.Online.Shared
         public int ms;
         public int windowMs;
         public int turn;
+        public int stage;
         public int winner = -1;
         public bool on;
         public string voice = "";   // tin "room": tên kênh nói của phòng; tin "voice": mã người gửi
@@ -91,7 +104,7 @@ namespace Game.Features.Online.Shared
     {
         public const int DefaultPort = 5080;
         /// <summary>Tăng khi gói tin hoặc luật bắn đổi; máy khách thấy server cũ hơn thì bật lại server trên máy.</summary>
-        public const int Protocol = 10;
+        public const int Protocol = 11;
         public const int MaxPlayers = 8, MinPlayers = 4;
         /// <summary>Thời gian màn chọn người bắn đầu (súng nhảy qua các ghế), giống bản bot.</summary>
         public static int IntroMs(int players, int firstShooter) => (players + firstShooter + 1) * 110 + 1400;

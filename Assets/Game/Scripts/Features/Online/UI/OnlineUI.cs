@@ -60,9 +60,11 @@ namespace Game.Features.Online.UI
         [SerializeField] GameObject _hostPanel;
         [SerializeField] PressArea _hostOpenButton;
         [SerializeField] PressArea _hostClose;
+        [SerializeField] RectTransform _gameRow;
         [SerializeField] RectTransform _fillRow;
         [SerializeField] RectTransform _levelRow;
         [SerializeField] RectTransform _winRow;
+        [Tooltip("Chữ của hàng Chơi tới, ẩn cùng hàng đó khi trò không tính điểm")] [SerializeField] GameObject _winLabel;
         [SerializeField] ChunkyButton _chipPrefab;
         [SerializeField] Sprite _chipOn;
         [SerializeField] Sprite _chipOff;
@@ -86,7 +88,7 @@ namespace Game.Features.Online.UI
         NetMsg _room;
         bool _busy;
         readonly List<CharacterItemView> _characters = new List<CharacterItemView>();
-        readonly List<ChunkyButton> _fillChips = new List<ChunkyButton>(), _levelChips = new List<ChunkyButton>(), _winChips = new List<ChunkyButton>();
+        readonly List<ChunkyButton> _gameChips = new List<ChunkyButton>(), _fillChips = new List<ChunkyButton>(), _levelChips = new List<ChunkyButton>(), _winChips = new List<ChunkyButton>();
         readonly List<LobbyPlayerItemView> _rows = new List<LobbyPlayerItemView>();
 
         void Awake()
@@ -165,6 +167,7 @@ namespace Game.Features.Online.UI
 
         void BuildChips()
         {
+            for (int i = 0; i < NetGame.Names.Length && _gameRow != null; i++) { int v = i; _gameChips.Add(Chip(_gameRow, NetGame.Names[i], s => s.game = v)); FitLabel(_gameChips[i].Label); }
             for (int n = NetConst.MinPlayers; n <= NetConst.MaxPlayers; n++) { int v = n; _fillChips.Add(Chip(_fillRow, n.ToString(), s => s.fillTo = v)); }
             for (int i = 0; i < Bots.Levels.Count; i++) { int v = i; _levelChips.Add(Chip(_levelRow, Bots.Levels[i].Label, s => s.level = v)); }
             foreach (var w in _config.WinScoreOptions) { int v = w; _winChips.Add(Chip(_winRow, w.ToString(), s => s.winScore = v)); }
@@ -193,6 +196,14 @@ namespace Game.Features.Online.UI
                 SettingsRequested?.Invoke(s);
             };
             return c;
+        }
+
+        /// <summary>Tên trò dài thì chữ tự nhỏ lại cho vừa chip.</summary>
+        static void FitLabel(TMP_Text label)
+        {
+            label.margin = new Vector4(20, 0, 20, 0);
+            label.fontSizeMax = label.fontSize; label.fontSizeMin = 20;
+            label.enableAutoSizing = true;
         }
 
         void Style(ChunkyButton c, bool on, bool enabled)
@@ -277,13 +288,18 @@ namespace Game.Features.Online.UI
             }
 
             var s = room.settings;
+            for (int i = 0; i < _gameChips.Count; i++) Style(_gameChips[i], i == s.game, host);
+            bool scored = s.game == NetGame.BangA;   // chỉ Bằng Á chơi theo điểm
+            _winRow.gameObject.SetActive(scored);
+            if (_winLabel != null) _winLabel.SetActive(scored);
             for (int i = 0; i < _fillChips.Count; i++) Style(_fillChips[i], i + NetConst.MinPlayers == s.fillTo, host);
             for (int i = 0; i < _levelChips.Count; i++) Style(_levelChips[i], i == s.level, host);
             for (int i = 0; i < _winChips.Count; i++) Style(_winChips[i], _config.WinScoreOptions[i] == s.winScore, host);
 
             _startButton.gameObject.SetActive(host);
             int bots = Mathf.Max(0, Mathf.Max(s.fillTo, NetConst.MinPlayers) - n);
-            LobbyStatus(host ? (bots > 0 ? $"Sẽ thêm {bots} bot" : "Đủ người!") : "Chờ chủ phòng…");
+            string wait = host ? (bots > 0 ? $"Sẽ thêm {bots} bot" : "Đủ người!") : "Chờ chủ phòng…";
+            LobbyStatus($"<color=#FFE14D>{NetGame.Names[Mathf.Clamp(s.game, 0, NetGame.Names.Length - 1)]}</color> · {wait}");
         }
 
         public void LobbyStatus(string rich) => _lobbyStatus.text = rich ?? "";

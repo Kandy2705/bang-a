@@ -8,5 +8,6 @@ namespace Game.Foundation.UI
         PauseUI = 2,
         ResultUI = 3,
         OnlineUI = 4,
+        BombPassUI = 5,
     }
 }

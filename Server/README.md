@@ -47,6 +47,12 @@ hai bên cùng vào một phòng.
 - Người rớt mạng giữa ván: bot chơi thay ghế đó. Hết người thật thì phòng tự đóng.
 - Hết ván, chủ phòng bấm Chơi lại: cả phòng về phòng chờ, bot và ghế rớt mạng được dọn.
 
+## Bom chuyền tay
+
+Chủ phòng chọn trò ở nút bánh răng trong phòng chờ (`settings.game`: 0 Bằng Á, 1 Bom chuyền tay).
+Server giữ giờ nổ và không gửi cho máy khách, chỉ báo khi bom đổi mặt. Luật ở `Core/BombRules.cs`,
+trọng tài ở `Core/BombReferee.cs`, phần nối với phòng ở `BangA.Server/Room.Bomb.cs`.
+
 ## Gói tin (JSON, trường `t` là loại)
 
 | Từ máy khách | Ý nghĩa |
@@ -57,6 +63,7 @@ hai bên cùng vào một phòng.
 | `settings` settings | chủ phòng đổi luật |
 | `start` / `again` / `leave` | chủ phòng bắt đầu, về phòng chờ, rời phòng |
 | `shoot` target | người cầm súng bắn |
+| `throw` target | Bom chuyền tay: người cầm bom ném cho ghế này |
 | `voice` voice, on | mã của mình trong kênh nói (Vivox) và mic đang mở hay tắt |
 | `aa` ms | bấm Á, ms tính từ lúc nhận BANG |
 
@@ -68,4 +75,8 @@ hai bên cùng vào một phòng.
 | `bang` shooter, target, windowMs | đã bắn, mở cửa sổ Á |
 | `press` seat, ms | ai đó bấm Á được tính |
 | `result` turn, scores, winner | kết quả lượt |
+| `bround` turn, seat, ms | Bom chuyền tay: vòng mới, bom tới tay ghế này sau ms |
+| `throw` shooter, target, ms | Bom chuyền tay: ai ném cho ai, bay bao lâu |
+| `bstage` stage | Bom chuyền tay: bom đổi mặt (0 bình thường, 1 lo, 2 sắp nổ) |
+| `boom` seat, winner | Bom chuyền tay: bom nổ, ghế bị loại; winner khác -1 là hết ván |
 | `error` msg | lỗi (sai mã phòng, nhân vật đã có người...) |

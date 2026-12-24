@@ -63,6 +63,7 @@ namespace Game.Features.Gameplay
             _paused = false;
             Time.timeScale = 1;
             _tasks.Clear(); _turnId++; Phase = EPhase.None; State = null;
+            EndBomb();
             _sfx.PlayMusic(); _sfx.Duck(false);
             _board.Clear();
             _board.gameObject.SetActive(false);
@@ -73,6 +74,7 @@ namespace Game.Features.Gameplay
 
         NetSettings MySettings() => new NetSettings
         {
+            game = _settings.Game,
             winScore = _settings.WinScore,
             speedUp = _settings.SpeedUp,
             noPenalty = _settings.NoPenalty,
@@ -189,7 +191,7 @@ namespace Game.Features.Gameplay
 
         void OnSettings(NetSettings s)
         {
-            _settings.WinScore = s.winScore; _settings.LevelIndex = s.level; _settings.BotCount = Mathf.Clamp(s.fillTo - 1, 3, 7);
+            _settings.Game = s.game; _settings.WinScore = s.winScore; _settings.LevelIndex = s.level; _settings.BotCount = Mathf.Clamp(s.fillTo - 1, 3, 7);
             _settings.Save();
             _net?.Send(new NetMsg(NetType.Settings) { settings = s });
         }
@@ -223,7 +225,7 @@ namespace Game.Features.Gameplay
                 case NetType.Room: OnRoom(m); break;
                 case NetType.Error:
                     if (_onlineUI != null && _onlineUI.IsOpen) { _onlineUI.SetBusy(false); _onlineUI.Status($"<color=#e23b4c>{Esc(m.msg)}</color>"); _onlineUI.LobbyStatus($"<color=#e23b4c>{Esc(m.msg)}</color>"); }
-                    else _playUI?.Toast($"<color=#e23b4c>{Esc(m.msg)}</color>", 1600);
+                    else GameToast($"<color=#e23b4c>{Esc(m.msg)}</color>", 1600);
                     break;
                 case NetType.Begin: OnBegin(m); break;
                 case NetType.Turn: OnTurn(m); break;
@@ -231,6 +233,10 @@ namespace Game.Features.Gameplay
                 case NetType.Press: OnPress(m); break;
                 case NetType.Result: OnResult(m); break;
                 case NetType.Pause: OnPauseMsg(m); break;
+                case NetType.BombRound: if (_online) _bomb?.OnRound(m.turn, m.seat, m.ms); break;
+                case NetType.Throw: if (_online) _bomb?.OnThrow(m.shooter, m.target, m.ms); break;
+                case NetType.BombStage: if (_online) _bomb?.OnStage(m.stage); break;
+                case NetType.Boom: if (_online) _bomb?.OnBoom(m.seat, m.winner); break;
                 case NetType.Pong: _pongVersion = m.version; break;
             }
         }
@@ -261,10 +267,10 @@ namespace Game.Features.Gameplay
             }
             RefreshVoiceBadges();
             // đang chơi: báo ai rớt mạng (bot chơi thay)
-            if (_online && before != null && State != null && before.players.Length == m.players.Length)
+            if (_online && before != null && (State != null || _bomb != null) && before.players.Length == m.players.Length)
                 for (int s = 0; s < m.players.Length; s++)
                     if (before.players[s].connected && !m.players[s].connected)
-                        _playUI?.Toast($"<b>{Esc(m.players[s].name)}</b> rớt mạng, bot chơi thay", 1600);
+                        GameToast($"<b>{Esc(m.players[s].name)}</b> rớt mạng, bot chơi thay", 1600);
         }
 
         void OnBegin(NetMsg m)
@@ -288,6 +294,7 @@ namespace Game.Features.Gameplay
                 looks.Add((p.name, look, l == Me));
             }
             var st = m.settings ?? new NetSettings();
+            if (st.game == NetGame.BombPass) { BeginBomb(); return; }
             State = Rules.CreateGame(players, new GameConfig { WinScore = st.winScore, SpeedUp = st.speedUp, Penalty = !st.noPenalty }, () => 0);
             State.Shooter = m.shooter;
             int bots = m.players.Count(p => p.bot);
@@ -427,7 +434,7 @@ namespace Game.Features.Gameplay
         /// <summary>Server báo cả phòng dừng hoặc chơi tiếp: mọi máy cùng đứng hình và hiện hộp tạm dừng.</summary>
         void OnPauseMsg(NetMsg m)
         {
-            if (!_online || State == null) return;
+            if (!_online || (State == null && _bomb == null)) return;
             _paused = m.on;
             Time.timeScale = m.on ? 0 : 1;
             if (m.on)
@@ -436,6 +443,7 @@ namespace Game.Features.Gameplay
                 pause.ResumeRequested -= Resume; pause.ResumeRequested += Resume;
                 pause.MenuRequested -= LeaveToLobby; pause.MenuRequested += LeaveToLobby;
                 pause.ExitRequested -= ExitRoom; pause.ExitRequested += ExitRoom;
+                pause.SetHelp(_bomb != null ? PauseUI.BombHelpText : PauseUI.HelpText);
                 int by = m.seat;
                 pause.SetWho(by == Me ? "Bạn đã dừng game, cả phòng đang chờ" : $"<color=#FFE14D>{Esc(m.name)}</color> đã dừng game");
             }
@@ -443,7 +451,7 @@ namespace Game.Features.Gameplay
             {
                 _ui.Close(EAssetUI.PauseUI);
                 int by = m.seat;
-                if (by != Me) _playUI?.Toast($"<b>{Esc(m.name)}</b> cho chơi tiếp", 1200);
+                if (by != Me) GameToast($"<b>{Esc(m.name)}</b> cho chơi tiếp", 1200);
             }
         }
 
@@ -470,7 +478,7 @@ namespace Game.Features.Gameplay
         void OnVoiceNotice(string text)
         {
             if (_onlineUI != null && _onlineUI.IsOpen) _onlineUI.LobbyStatus(text);
-            else _playUI?.Toast(text, 2200);
+            else GameToast(text, 2200);
         }
 
         NetPlayer Seat(int seat) => _room != null && seat >= 0 && seat < _room.players.Length ? _room.players[seat] : null;
@@ -479,6 +487,7 @@ namespace Game.Features.Gameplay
         {
             if (!_online || _room == null || _room.players.Length != _n) return;
             (string, bool) Of(int seat) { var p = Seat(seat); return p == null ? ("", false) : (p.voice, p.mic); }
+            if (_bomb != null) { foreach (var v in _bomb.UI.Players) { var p = Of(v.Index); v.SetVoice(p.Item1, p.Item2); } return; }
             for (int i = 0; i < _board.Players.Count && i < _n; i++) { var v = Of(i); _board.Players[i].SetVoice(v.Item1, v.Item2); }
             _playUI?.SetVoices(Of);
         }

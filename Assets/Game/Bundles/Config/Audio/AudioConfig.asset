@@ -36,7 +36,12 @@ MonoBehaviour:
   Ding: {fileID: 8300000, guid: f804b275326d24ebe8d45dc7cfcfb0b1, type: 3}
   Win: {fileID: 8300000, guid: a09b4b0885c2c4b7f8f902120eba9a59, type: 3}
   Tick: {fileID: 8300000, guid: 465cf50376f8a4311b05c475d009141a, type: 3}
+  Click: {fileID: 0}
   Volume: 1
+  BombFuse: {fileID: 8300000, guid: a0f18ede5125e4e78a2b8e41f1710b95, type: 3}
+  BombThrow: {fileID: 8300000, guid: f806f4453392f410aad39ac3bf0706cc, type: 3}
+  BombCatch: {fileID: 8300000, guid: 14747f6d93a364d93a4d2dfa91841f5d, type: 3}
+  BombBoom: {fileID: 8300000, guid: 288741fb985e74e96b2cabca28bbebcc, type: 3}
   Music: {fileID: 8300000, guid: 36b084d090d654c7e8987b88d8b8cef1, type: 3}
   MusicVolume: 0.45
   DuckedVolume: 0.25

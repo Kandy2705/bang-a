@@ -82,15 +82,16 @@ namespace Game.Features.Gameplay.UI
             _laurelRight.anchoredPosition = new Vector2(x + reach, _laurelRight.anchoredPosition.y);
         }
 
-        public void Bind(string titleRich, CharacterData winner, IList<(string name, Sprite avatar, int score)> ranking, string subtitle)
+        public void Bind(string titleRich, CharacterData winner, IList<(string name, Sprite avatar, int score)> ranking, string subtitle, bool showScores = true, Sprite body = null)
         {
-            if (winner != null) _winnerBody.sprite = winner.Win != null ? winner.Win : winner.Gun != null ? winner.Gun : winner.Normal;
+            if (body != null) _winnerBody.sprite = body;
+            else if (winner != null) _winnerBody.sprite = winner.Win != null ? winner.Win : winner.Gun != null ? winner.Gun : winner.Normal;
             _title.text = titleRich;
             foreach (Transform ch in _rankList) Destroy(ch.gameObject);
             for (int i = 0; i < ranking.Count; i++)
             {
                 var row = Instantiate(_rankItemPrefab, _rankList);
-                row.Bind(i + 1, ranking[i].name, ranking[i].avatar, ranking[i].score, i == 0);
+                row.Bind(i + 1, ranking[i].name, ranking[i].avatar, ranking[i].score, i == 0, showScores);
             }
             AdaptiveRect.SetSize((RectTransform)_rankList.parent, -1, Mathf.Min(720, 100 + 84 * ranking.Count - 8));   // khung vừa số người
             _stats.text = subtitle;

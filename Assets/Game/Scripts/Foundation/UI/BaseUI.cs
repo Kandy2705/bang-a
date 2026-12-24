@@ -38,9 +38,10 @@ namespace Game.Foundation.UI
             Group.interactable = Group.blocksRaycasts = false;
             Tweener.Run(160, k =>
             {
+                if (IsOpen) return;   // vừa đóng đã mở lại: thôi, để hiệu ứng mở chạy
                 Group.alpha = 1 - k;
                 if (_popAnimation && _content != null) _content.localScale = Vector3.one * (1 - .08f * k);
-            }, () => { gameObject.SetActive(false); Closed?.Invoke(this); }, this, unscaled: true);
+            }, () => { if (IsOpen) return; gameObject.SetActive(false); Closed?.Invoke(this); }, this, unscaled: true);
         }
     }
 }

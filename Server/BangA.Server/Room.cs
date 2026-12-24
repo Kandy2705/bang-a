@@ -8,7 +8,7 @@ using Game.Features.Online.Shared;
 
 namespace BangA.Server
 {
-    public class Room
+    public partial class Room
     {
         class Seat
         {
@@ -81,6 +81,7 @@ namespace BangA.Server
             {
                 BroadcastRoom();
                 if (_paused) SetPaused(false, seatIndex);   // người rớt mạng không để cả phòng đứng chờ
+                _bomb?.TakeOver(seatIndex, _clock.ElapsedMilliseconds);   // đang cầm bom thì bot ném thay
                 // Nếu người vừa rớt đang cầm súng thì bot bắn thay.
                 if (_game != null && _game.Phase == Phase.Aiming && _game.Shooter == _seats.IndexOf(seat)) PlanBotShot();
             }
@@ -120,7 +121,7 @@ namespace BangA.Server
                     StartGame();
                     return;
                 case NetType.Pause:
-                    if (_state != RoomState.Playing || _game == null) return;
+                    if (_state != RoomState.Playing) return;
                     SetPaused(m.on, me);
                     return;
                 case NetType.Shoot:
@@ -131,6 +132,9 @@ namespace BangA.Server
                 case NetType.Aa:
                     if (_paused) return;
                     OnHumanPress(me, m.ms);
+                    return;
+                case NetType.Throw:
+                    if (!_paused) _bomb?.Throw(me, m.target, _clock.ElapsedMilliseconds);
                     return;
                 case NetType.Again:
                     if (seat != _host || _state != RoomState.Over) return;
@@ -153,6 +157,8 @@ namespace BangA.Server
             var order = _seats.OrderBy(_ => _rnd.Next()).ToList();
             _seats.Clear();
             _seats.AddRange(order);
+
+            if (_settings.game == NetGame.BombPass) { StartBomb(); return; }
 
             var cfg = new GameConfig { WinScore = _settings.winScore, SpeedUp = _settings.speedUp, Penalty = !_settings.noPenalty };
             _game = Rules.CreateGame(_seats.Select((s, i) => new PlayerInfo(i.ToString(), s.Name)).ToList(), cfg, Rng);
@@ -243,7 +249,9 @@ namespace BangA.Server
         /// <summary>Hub gọi đều đặn (dưới khoá Gate): chạy các hẹn giờ đã tới hạn. Tạm dừng thì đồng hồ đứng yên.</summary>
         public void Tick()
         {
-            if (_paused || _timers.Count == 0) return;
+            if (_paused) return;
+            TickBomb();
+            if (_timers.Count == 0) return;
             long now = _clock.ElapsedMilliseconds;
             for (int guard = 0; guard < 64; guard++)
             {
@@ -265,7 +273,7 @@ namespace BangA.Server
             _timers.Clear();
             _paused = false; _clock.Start();
             _seats.RemoveAll(s => !s.Connected);
-            _game = null;
+            _game = null; _bomb = null;
             _state = RoomState.Lobby;
             BroadcastRoom();
         }
@@ -321,6 +329,7 @@ namespace BangA.Server
             s ??= new NetSettings();
             return new NetSettings
             {
+                game = Math.Clamp(s.game, 0, NetGame.Names.Length - 1),
                 winScore = Math.Clamp(s.winScore, 5, 50),
                 speedUp = s.speedUp,
                 noPenalty = s.noPenalty,

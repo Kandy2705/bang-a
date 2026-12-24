@@ -13,12 +13,12 @@ namespace Game.Features.Gameplay.UI
         [SerializeField] TMP_Text _name;
         [SerializeField] TMP_Text _score;
 
-        public void Bind(int position, string playerName, Sprite avatar, int score, bool first)
+        public void Bind(int position, string playerName, Sprite avatar, int score, bool first, bool showScore = true)
         {
             _position.text = position.ToString();
             _avatar.sprite = avatar;
             _name.text = playerName;
-            _score.text = score.ToString();
+            _score.text = showScore ? score.ToString() : "";
             _background.color = first ? new Color(1f, .93f, .7f) : Color.white;
         }
     }

@@ -25,3 +25,6 @@ MonoBehaviour:
   - Id: 4
     Prefab: {fileID: 8813855551571252602, guid: 3186486cef7d74ed6bec398ec88f84a1, type: 3}
     Cached: 1
+  - Id: 5
+    Prefab: {fileID: 5514127105983533109, guid: 7934aac78fc5248fba537982d577f926, type: 3}
+    Cached: 1
