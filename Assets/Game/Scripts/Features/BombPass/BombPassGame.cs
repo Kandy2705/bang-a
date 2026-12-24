@@ -104,7 +104,7 @@ namespace Game.Features.BombPass
         void Landed(int seat)
         {
             _s.Holder = seat; _s.Phase = BombPhase.Holding;
-            _ui.Hold(seat);
+            _ui.Hold(seat, _s.Cfg.HoldMs);
             Ctx.Sfx.Play(_catchSound, .7f);
             Sizzle();
             Tell();

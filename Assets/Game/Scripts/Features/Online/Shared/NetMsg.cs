@@ -104,7 +104,7 @@ namespace Game.Features.Online.Shared
     {
         public const int DefaultPort = 5080;
         /// <summary>Tăng khi gói tin hoặc luật bắn đổi; máy khách thấy server cũ hơn thì bật lại server trên máy.</summary>
-        public const int Protocol = 14;
+        public const int Protocol = 15;
         /// <summary>Màn giới thiệu trò: đủ đọc luật và đếm 3, 2, 1.</summary>
         public const int RoundIntroMs = 4600;
         /// <summary>Xem kết quả màn rồi tự sang màn sau; màn cuối thì ngắn hơn, sang luôn màn người thắng.</summary>

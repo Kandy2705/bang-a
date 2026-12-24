@@ -1,5 +1,5 @@
 // Bom chuyền tay: luật chơi thuần C#, dùng chung cho Unity và server (giống Rules.cs của Bằng Á).
-// Chỉ ném được cho người ngồi cạnh, hai người không được ném qua ném lại mãi. Ai cầm bom lúc nổ thì bị loại.
+// Chỉ ném được cho người ngồi cạnh, hai người không được ném qua ném lại mãi, cầm quá HoldMs thì bom tự bay đi. Ai cầm bom lúc nổ thì bị loại.
 // Chơi theo màn thì mỗi màn nổ một quả (MaxOut = 1); chơi riêng thì tới khi còn một người.
 using System;
 using System.Collections.Generic;
@@ -21,6 +21,7 @@ namespace Game.Features.Gameplay.Core
         public int FirstReadyMs = 3200;   // vòng đầu lâu hơn, để mọi người tìm ra chỗ mình ngồi
         public int FlyMs = 480;           // bom bay từ người này sang người kia
         public int LateBoomMs = 300;      // hết giờ lúc bom đang bay: rơi tới nơi rồi mới nổ, sau chừng này
+        public int HoldMs = 3000;         // cầm bom lâu tới chừng này thì bom tự bay ngẫu nhiên sang một người kế bên (0 = cầm bao lâu cũng được)
         public int EarlyThrowMs = 200;    // ném sớm hơn lúc bom tới tay chừng này vẫn nhận
         public int BoomMs = 3600;         // xem nổ và ai bị loại, rồi sang vòng sau
         public int MaxOut = 0;            // loại đủ bấy nhiêu người thì dừng; 0 = chơi tới khi còn một người
@@ -109,6 +110,9 @@ namespace Game.Features.Gameplay.Core
             r.Remove(BlockedTarget(s));
             return r;
         }
+
+        /// <summary>Bom tự bay đi thì tới ai: ngẫu nhiên trong những người được phép ném cho.</summary>
+        public static int RandomTarget(BombState s, Func<double> rng) => Pick(Targets(s), rng);
 
         public static bool CanThrow(BombState s, int from, int to) =>
             s.Phase == BombPhase.Holding && from == s.Holder && Targets(s).Contains(to);

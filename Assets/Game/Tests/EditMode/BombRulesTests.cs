@@ -139,12 +139,38 @@ namespace Game.Tests
         [Test]
         public void HumanWhoNeverThrowsIsOut()
         {
-            var g = Referee(4, 3, _ => false);
+            var g = Referee(4, 3, _ => false, new BombConfig { HoldMs = 0 });
             g.Start(0);
             int first = g.State.Holder, seat = -1;
             g.Exploded += s => seat = s;
             for (long t = 0; seat < 0 && t < 60000; t += 15) g.Tick(t);
             Assert.AreEqual(first, seat);
+        }
+
+        [Test]
+        public void HoldingTooLong_BombFliesToARandomNeighbor()
+        {
+            int left = 0, right = 0;
+            for (int seed = 0; seed < 200; seed++)
+            {
+                // không ai ném cả: bom vẫn phải tự đi, đúng luật chỉ sang người kế bên và không qua lại mãi
+                var g = Referee(5, seed, _ => false, new BombConfig { MaxOut = 1 });
+                long now = 0, landed = g.State.Cfg.FirstReadyMs, blew = -1;
+                int throws = 0;
+                g.Thrown += (a, b, ms) =>
+                {
+                    Assert.AreEqual(landed + g.State.Cfg.HoldMs, now, "không phải đúng 3 giây");
+                    if (b == (a + 1) % 5) right++; else { Assert.AreEqual((a + 4) % 5, b); left++; }
+                    landed = now + ms; throws++;
+                    Assert.LessOrEqual(g.State.PairThrows, g.State.Cfg.MaxPairThrows);
+                };
+                g.Exploded += s => blew = now;
+                g.Start(0);
+                while (blew < 0 && now < 60000) g.Tick(++now);
+                Assert.Greater(blew, 0);
+                Assert.Greater(throws, 0);
+            }
+            Assert.Greater(left, 150); Assert.Greater(right, 150);
         }
 
         [Test]

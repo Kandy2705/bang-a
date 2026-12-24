@@ -129,11 +129,12 @@ namespace Game.Features.BombPass
             _bomb.Drop(_seatArea.localPosition + new Vector3(0, _s * .9f), () => _views[seat].BombPos, ms, _s * .5f);
         }
 
-        /// <summary>Bom đã nằm trên tay người này.</summary>
-        public void Hold(int seat)
+        /// <summary>Bom đã nằm trên tay người này, cầm được <paramref name="ms"/> rồi bom tự bay đi.</summary>
+        public void Hold(int seat, float ms)
         {
             Release();
             _holder = seat;
+            _bomb.StartHold(ms);
             _views[seat].Holding = true;
             _views[seat].Danger = _bomb.Stage == 2;
             _views[seat].Pop();

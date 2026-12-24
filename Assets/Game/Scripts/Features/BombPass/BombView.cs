@@ -21,6 +21,10 @@ namespace Game.Features.BombPass
         [Tooltip("Số giây còn lại, đi theo bom")] [SerializeField] TMP_Text _seconds;
         [Tooltip("Màu số giây của ba mức")] [SerializeField] Color[] _secondColors;
 
+        [Tooltip("Vòng cạn dần: còn được cầm bom bao lâu")] [SerializeField] Image _holdRing;
+        [SerializeField] GameObject _hold;
+        [SerializeField] Color _holdColor, _holdLateColor;
+
         // lắc (độ), nhịp lắc, phồng, rung (px) của ba mức
         static readonly float[] Sway = { 4, 7, 9 }, Speed = { 3, 7, 16 }, Puff = { .02f, .05f, .09f }, Jitter = { 0, 1.5f, 5 };
 
@@ -33,6 +37,7 @@ namespace Game.Features.BombPass
         float _pop = 1, _phase;
         float _left = -1, _most;   // ms còn lại; lúc bom chưa tới tay người đầu tiên thì số đứng yên ở _most
         int _shown = -1;
+        float _holdLeft, _holdMax;
         Vector2 _secondsAt;
         float _side;     // 0: số nằm bên trái bom, 1: sang bên phải vì bom sát mép trái màn hình
 
@@ -44,6 +49,17 @@ namespace Game.Features.BombPass
 
         /// <summary>Đặt lại đồng hồ theo trọng tài: còn <paramref name="left"/> ms nữa nổ, số hiện ra không quá <paramref name="most"/>.</summary>
         public void SetFuse(float left, float most = float.MaxValue) { _left = left; _most = most; ShowSeconds(); }
+
+        /// <summary>Bắt đầu đếm giờ cầm bom của người vừa nhận.</summary>
+        public void StartHold(float ms) { _holdLeft = _holdMax = ms; ShowHold(); }
+
+        void ShowHold()
+        {
+            _hold.SetActive(_holdLeft > 0 && !Flying);
+            if (_holdMax <= 0) return;
+            _holdRing.fillAmount = _holdLeft / _holdMax;
+            _holdRing.color = _holdLeft <= 1000 ? _holdLateColor : _holdColor;
+        }
 
         void ShowSeconds()
         {
@@ -67,7 +83,7 @@ namespace Game.Features.BombPass
 
         public void Hide() { Stop(); _left = -1; _shown = -1; gameObject.SetActive(false); }
 
-        void Stop() { Tweener.Stop(_move); _move = null; Flying = false; }
+        void Stop() { Tweener.Stop(_move); _move = null; Flying = false; _holdLeft = 0; _hold.SetActive(false); }
 
         /// <summary>Đứng yên ở một chỗ (đang bay thì thôi, để tới nơi đã).</summary>
         public void StayAt(Vector2 pos) { if (!Flying) Rect.anchoredPosition = pos; }
@@ -118,6 +134,7 @@ namespace Game.Features.BombPass
         void Update()
         {
             if (_left >= 0) { _left = Mathf.Max(0, _left - Time.deltaTime * 1000); ShowSeconds(); }
+            if (_holdLeft > 0) { _holdLeft = Mathf.Max(0, _holdLeft - Time.deltaTime * 1000); ShowHold(); }
             _phase += Time.deltaTime * Speed[Stage];
             float t = Time.time;
             _shake.localEulerAngles = new Vector3(0, 0, Flying ? 0 : Sway[Stage] * Mathf.Sin(_phase));

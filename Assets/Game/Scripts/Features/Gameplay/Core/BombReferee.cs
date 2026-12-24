@@ -13,7 +13,7 @@ namespace Game.Features.Gameplay.Core
         readonly Func<double> _rng;
         readonly Func<int, bool> _isBot;
         readonly int _level;
-        long _landAt = Never, _worryAt = Never, _dangerAt = Never, _boomAt = Never, _botAt = Never, _nextAt = Never;
+        long _landAt = Never, _worryAt = Never, _dangerAt = Never, _boomAt = Never, _botAt = Never, _holdAt = Never, _nextAt = Never;
         bool _fuseDone;   // hết giờ lúc bom đang bay
         long _now;        // giờ của việc đang xử lý
 
@@ -42,7 +42,7 @@ namespace Game.Features.Gameplay.Core
         {
             _now = now;
             if (!BombRules.StartRound(State, _rng)) return;
-            _botAt = Never;
+            _botAt = _holdAt = Never;
             _fuseDone = false;
             int ready = State.Round == 1 ? State.Cfg.FirstReadyMs : State.Cfg.ReadyMs;
             _landAt = now + ready;
@@ -66,7 +66,7 @@ namespace Game.Features.Gameplay.Core
         bool Toss(int from, int to, long now)
         {
             if (_fuseDone || !BombRules.Throw(State, from, to)) return false;
-            _botAt = Never;
+            _botAt = _holdAt = Never;
             _landAt = now + State.Cfg.FlyMs;
             Thrown?.Invoke(from, to, State.Cfg.FlyMs);
             return true;
@@ -88,7 +88,7 @@ namespace Game.Features.Gameplay.Core
         {
             while (true)
             {
-                long t = Math.Min(Math.Min(Math.Min(_landAt, _worryAt), Math.Min(_dangerAt, _boomAt)), Math.Min(_botAt, _nextAt));
+                long t = Math.Min(Math.Min(Math.Min(_landAt, _worryAt), Math.Min(_dangerAt, _boomAt)), Math.Min(_botAt, Math.Min(_holdAt, _nextAt)));
                 if (t == Never || t > now) return;
                 _now = t;
                 if (t == _landAt) Landed(t);
@@ -96,6 +96,7 @@ namespace Game.Features.Gameplay.Core
                 else if (t == _dangerAt) { _dangerAt = Never; Stage(BombStage.Danger, t); }
                 else if (t == _boomAt) Boom(t);
                 else if (t == _botAt) { _botAt = Never; Toss(State.Holder, BombBots.PlanTarget(State, _rng), t); }
+                else if (t == _holdAt) { _holdAt = Never; Toss(State.Holder, BombRules.RandomTarget(State, _rng), t); }
                 else { _nextAt = Never; NextRound(t); }
             }
         }
@@ -105,6 +106,7 @@ namespace Game.Features.Gameplay.Core
             _landAt = Never;
             BombRules.Land(State);
             if (_fuseDone) { _boomAt = t + State.Cfg.LateBoomMs; return; }
+            if (State.Cfg.HoldMs > 0) _holdAt = t + State.Cfg.HoldMs;
             PlanBot(t);
         }
 
@@ -119,7 +121,7 @@ namespace Game.Features.Gameplay.Core
         {
             _boomAt = Never;
             if (State.Phase == BombPhase.Flying) { _fuseDone = true; return; }   // chờ rơi tới tay người nhận
-            _botAt = Never;
+            _botAt = _holdAt = Never;
             int seat = BombRules.Explode(State);
             if (seat < 0) return;
             if (State.Phase == BombPhase.Boom) _nextAt = t + State.Cfg.BoomMs;

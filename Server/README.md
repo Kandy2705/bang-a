@@ -76,8 +76,9 @@ Phòng chọn các trò và số người (`settings.games` mỗi trò một bit
 ## Bom chuyền tay
 
 Chỉ ném được cho hai người ngồi kế bên. Hai người chuyền qua lại 2 lần liền thì lần sau phải ném sang bên kia
-(`MaxPairThrows`), còn 2 người thì không chặn.
-Server giữ giờ nổ và không gửi cho máy khách, chỉ báo khi bom đổi mặt. Luật ở `Core/BombRules.cs`,
+(`MaxPairThrows`), còn 2 người thì không chặn. Mỗi lần cầm tối đa 3 giây (`HoldMs`), quá giờ thì bom tự bay
+ngẫu nhiên sang một trong hai người kế bên (vẫn theo luật chặn ở trên).
+Server giữ giờ nổ, mỗi tin về bom có kèm `left` (còn bao nhiêu ms nữa nổ) để mọi máy đếm ngược giống nhau. Luật ở `Core/BombRules.cs`,
 trọng tài ở `Core/BombReferee.cs`, phần nối với phòng ở `BangA.Server/Room.Bomb.cs`.
 
 ## Gói tin (JSON, trường `t` là loại)
@@ -102,9 +103,9 @@ trọng tài ở `Core/BombReferee.cs`, phần nối với phòng ở `BangA.Ser
 | `bang` shooter, target, windowMs | đã bắn, mở cửa sổ Á |
 | `press` seat, ms | ai đó bấm Á được tính |
 | `result` turn, scores, seat, on | kết quả lượt; seat khác -1 là hết màn và chỗ đó bị loại, on là đang hoà thấp nhất |
-| `bround` turn, seat, ms | Bom chuyền tay: vòng mới, bom tới tay ghế này sau ms |
-| `throw` shooter, target, ms | Bom chuyền tay: ai ném cho ai, bay bao lâu |
-| `bstage` stage | Bom chuyền tay: bom đổi mặt (0 bình thường, 1 lo, 2 sắp nổ) |
+| `bround` turn, seat, ms, left | Bom chuyền tay: vòng mới, bom tới tay ghế này sau ms |
+| `throw` shooter, target, ms, left | Bom chuyền tay: ai ném cho ai, bay bao lâu |
+| `bstage` stage, left | Bom chuyền tay: bom đổi mặt (0 bình thường, 1 lo, 2 sắp nổ) |
 | `boom` seat, on | Bom chuyền tay: bom nổ, chỗ bị loại; on là hết màn |
 | `rend` round, rounds, game, next, seat, rank, table, scores, ms | hết màn: ghế bị loại, hạng, trò của màn sau (-1 là hết) |
 | `pend` table, players | hết ván: những người trụ lại cùng thắng |
