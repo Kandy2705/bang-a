@@ -372,18 +372,11 @@ MonoBehaviour:
     Under: {fileID: 0}
     On: []
     Off: []
-  - Title: "08 K\u1EBFt qu\u1EA3 m\xE0n: lo\u1EA1i 1"
+  - Title: "08 K\u1EBFt qu\u1EA3 m\xE0n"
     Prefab: {fileID: 490871717529524, guid: fd339d30e60c94b2f9c0f3c03b85ce32, type: 3}
     Under: {fileID: 0}
     On: []
     Off: []
-  - Title: "08 K\u1EBFt qu\u1EA3 m\xE0n: lo\u1EA1i 2"
-    Prefab: {fileID: 490871717529524, guid: fd339d30e60c94b2f9c0f3c03b85ce32, type: 3}
-    Under: {fileID: 0}
-    On:
-    - Panel/OutZone/Cells/Out2
-    Off:
-    - Panel/SafeZone/Cells/Player7
   - Title: "08 K\u1EBFt qu\u1EA3 m\xE0n: c\xF2n 2 ng\u01B0\u1EDDi"
     Prefab: {fileID: 490871717529524, guid: fd339d30e60c94b2f9c0f3c03b85ce32, type: 3}
     Under: {fileID: 0}
@@ -429,11 +422,70 @@ MonoBehaviour:
     Under: {fileID: 4619067106213901899, guid: 0222342cd0fb64ba4965e9e4dbaf18e3, type: 3}
     On: []
     Off: []
-  - Title: "16 Bom chuy\u1EC1n tay (s\xE2n)"
-    Prefab: {fileID: 3967501715144620894, guid: 7934aac78fc5248fba537982d577f926, type: 3}
+  - Title: "16 Lu\u1EADt ch\u01A1i"
+    Prefab: {fileID: 2637335620928220782, guid: 1bb836450442d46fea326f86440700fb, type: 3}
+    Under: {fileID: 1443870956410937303, guid: d70236f1923b1407d82ff67009430502, type: 3}
+    On: []
+    Off: []
+  - Title: "16 Lu\u1EADt ch\u01A1i: ch\u1EC9 c\xF3 3 ng\u01B0\u1EDDi"
+    Prefab: {fileID: 2637335620928220782, guid: 1bb836450442d46fea326f86440700fb, type: 3}
+    Under: {fileID: 1443870956410937303, guid: d70236f1923b1407d82ff67009430502, type: 3}
+    On:
+    - Panel/PeopleChips/Chip_3/On
+    - Panel/PeopleChips/Chip_8/Off
+    - Panel/RoundsChips/Chip_2/On
+    - Panel/Summary/TextSmall
+    - Panel/Game_BangA/Need
+    - Panel/Game_BangA/Lock
+    - Panel/RoundsChips/Chip_3/Locked
+    - Panel/RoundsChips/Chip_4/Locked
+    - Panel/RoundsChips/Chip_5/Locked
+    - Panel/RoundsChips/Chip_6/Locked
+    - Panel/RoundsChips/Chip_7/Locked
+    Off:
+    - Panel/PeopleChips/Chip_3/Off
+    - Panel/PeopleChips/Chip_8/On
+    - Panel/RoundsChips/Chip_2/Off
+    - Panel/RoundsChips/Chip_5/On
+    - Panel/Summary/Text
+    - Panel/Game_BangA/Rule
+    - Panel/Game_BangA/Tick
+    - Panel/RoundsChips/Chip_3/Off
+    - Panel/RoundsChips/Chip_4/Off
+    - Panel/RoundsChips/Chip_5/Off
+    - Panel/RoundsChips/Chip_6/Off
+    - Panel/RoundsChips/Chip_7/Off
+  - Title: "17 Nhi\u1EC1u ng\u01B0\u1EDDi tr\u1EE5 l\u1EA1i"
+    Prefab: {fileID: 6707498470746040781, guid: 978b8c220cea04e0fada3a69b0548729, type: 3}
     Under: {fileID: 0}
     On: []
     Off: []
+  - Title: "18 B\u1EB1ng \xC1: m\u1ED9t m\xE0n"
+    Prefab: {fileID: 6337827559527867923, guid: 3ad7b0c8f5f1e4f6985758e12dc5c5a2, type: 3}
+    Under: {fileID: 0}
+    On: []
+    Off: []
+  - Title: "18 B\u1EB1ng \xC1: ho\xE0 \u0111i\u1EC3m th\u1EA5p nh\u1EA5t"
+    Prefab: {fileID: 6586185566513864837, guid: 77b906cdbeeff408da55a63a783f54f2, type: 3}
+    Under: {fileID: 0}
+    On: []
+    Off: []
+  - Title: "19 Bom: n\xE9m cho ng\u01B0\u1EDDi k\u1EBF b\xEAn"
+    Prefab: {fileID: 7499642049401901681, guid: c09ea34904afc48c7840474af7d0cffa, type: 3}
+    Under: {fileID: 0}
+    On: []
+    Off: []
+  - Title: "19 Bom: ch\u1EB7n chuy\u1EC1n qua l\u1EA1i"
+    Prefab: {fileID: 7499642049401901681, guid: c09ea34904afc48c7840474af7d0cffa, type: 3}
+    Under: {fileID: 0}
+    On:
+    - HintBlocked
+    - SamplePlayers/Player7/Blocked
+    - SamplePlayers/Player7/BlockedBody
+    Off:
+    - Hint
+    - SamplePlayers/Player7/PickRing
+    - SamplePlayers/Player7/Arrow
   Index: 0
 --- !u!114 &1589360315
 MonoBehaviour:

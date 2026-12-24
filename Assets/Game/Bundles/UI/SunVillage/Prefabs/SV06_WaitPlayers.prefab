@@ -141,7 +141,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "S\u1EAFp v\xE0o m\xE0n 1"
+  m_text: "S\u1EAFp v\xE0o m\xE0n 1/5"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 9553203901c2448d6bb12702adb5e258, type: 2}
   m_sharedMaterial: {fileID: 2100000, guid: c27d13a9176f94a9e9c31db450248482, type: 2}
@@ -349,7 +349,7 @@ RectTransform:
   m_Children:
   - {fileID: 179930334737896620}
   - {fileID: 6109817525069527114}
-  - {fileID: 4522799944736825066}
+  - {fileID: 7395313566530233576}
   - {fileID: 8992765836024723315}
   - {fileID: 8270512287482692018}
   - {fileID: 8777731507085171075}
@@ -1399,7 +1399,7 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: b4c48efd90e3e4d9ea50ff00fe73e58e, type: 3}
---- !u!224 &4522799944736825066 stripped
+--- !u!224 &7395313566530233576 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 6369594107946908161, guid: b4c48efd90e3e4d9ea50ff00fe73e58e, type: 3}
   m_PrefabInstance: {fileID: 4522799944736825065}
