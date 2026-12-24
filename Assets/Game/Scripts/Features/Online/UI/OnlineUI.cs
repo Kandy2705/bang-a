@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Game.Features.Gameplay;
 using Game.Features.Gameplay.Core;
 using Game.Features.Gameplay.Data;
@@ -245,9 +246,7 @@ namespace Game.Features.Online.UI
 
             var s = room.settings;
             int people = Mathf.Max(s.fillTo, n);
-            var titles = new List<string>();
-            foreach (var g in _games.Games) if ((s.games & (1 << g.Id)) != 0 && people >= g.MinPlayers && people <= g.MaxPlayers) titles.Add(g.Title);
-            _rulesText.text = $"<color=#FFE14D>{s.rounds} màn</color>: {string.Join(", ", titles)}";
+            _rulesText.text = string.Join(", ", PartyRules.Playable(s.games, people).Select(g => _games.Find(g.Id)?.Title ?? g.Name));
 
             bool playing = room.state == RoomState.Playing;
             _startButton.gameObject.SetActive(host && !playing);

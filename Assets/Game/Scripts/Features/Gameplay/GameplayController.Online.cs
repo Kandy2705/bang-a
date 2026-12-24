@@ -57,10 +57,8 @@ namespace Game.Features.Gameplay
         NetSettings MySettings() => new NetSettings
         {
             games = _settings.Games,
-            rounds = _settings.Rounds,
             speedUp = _settings.SpeedUp,
             noPenalty = _settings.NoPenalty,
-            level = _settings.LevelIndex,
             fillTo = _settings.People,
         };
 
@@ -173,7 +171,7 @@ namespace Game.Features.Gameplay
 
         void OnSettings(NetSettings s)
         {
-            _settings.Games = s.games; _settings.Rounds = s.rounds; _settings.LevelIndex = s.level; _settings.People = s.fillTo;
+            _settings.Games = s.games; _settings.People = s.fillTo;
             _settings.Save();
             _net?.Send(new NetMsg(NetType.Settings) { settings = s });
         }

@@ -61,10 +61,8 @@ namespace Game.Features.Online.Shared
     public class NetSettings
     {
         public int games = -1;     // các trò được chọn, mỗi trò một bit (PartyGame.Bit); -1 là chọn hết
-        public int rounds = 3;     // số màn, mỗi màn loại một người
         public bool speedUp;
         public bool noPenalty;
-        public int level = 1;      // 0 Chậm, 1 Vừa, 2 Nhanh (cho bot)
         public int fillTo = 4;     // bot lấp chỗ cho đủ số người này khi bắt đầu (2–8)
     }
 
@@ -105,7 +103,7 @@ namespace Game.Features.Online.Shared
     {
         public const int DefaultPort = 5080;
         /// <summary>Tăng khi gói tin hoặc luật bắn đổi; máy khách thấy server cũ hơn thì bật lại server trên máy.</summary>
-        public const int Protocol = 12;
+        public const int Protocol = 13;
         /// <summary>Màn giới thiệu trò: đủ đọc luật và đếm 3, 2, 1.</summary>
         public const int RoundIntroMs = 4600;
         /// <summary>Xem kết quả màn rồi tự sang màn sau; màn cuối thì ngắn hơn, sang luôn màn người thắng.</summary>

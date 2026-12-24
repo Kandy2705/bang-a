@@ -1,4 +1,4 @@
-// Chơi theo màn: giới thiệu trò, chơi, loại một người, sang màn sau; hết màn thì những người trụ lại cùng thắng.
+// Chơi theo màn: giới thiệu trò, chơi, loại một người, sang màn sau, tới khi còn một người thắng.
 // Người bị loại vẫn ở trong phòng: nhận đủ mọi tin và nói chuyện được, chỉ không có chỗ trong bàn (_table).
 using Game.Features.Gameplay.Core;
 using Game.Features.Online.Shared;
@@ -33,7 +33,7 @@ namespace BangA.Server
             _seats.Clear();
             _seats.AddRange(order);
 
-            _party = PartyRules.Create(_seats.Count, _settings.games, _settings.rounds, Rng);
+            _party = PartyRules.Create(_seats.Count, _settings.games, Rng);
             _state = RoomState.Playing;
             Hub.Log($"Phòng {Code} bắt đầu: {_party.Rounds} màn, {_seats.Count} người, {_seats.Count(s => s.Bot)} bot");
             NextRound();

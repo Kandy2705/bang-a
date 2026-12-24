@@ -5,17 +5,25 @@ Luật và bot dùng **chính file Core của bản bot** (`Assets/Game/Scripts/
 gói tin dùng chung ở `Assets/Game/Scripts/Features/Online/Shared/NetMsg.cs`.
 Không dùng package hay dịch vụ ngoài nào.
 
-## Chạy trên Mac (không cần cài gì)
+## Chạy trên Mac (cần .NET 10)
 
 ```bash
 cd "Server/mac"
-codesign -s - --force BangA.Server   # lần đầu: ký ad-hoc để macOS cho chạy
-./BangA.Server                       # hoặc ./BangA.Server --port 6000
+./SunVillage.Server                  # hoặc ./SunVillage.Server --port 6000
 ```
 
 Cửa sổ Terminal sẽ in ra địa chỉ, ví dụ `Người cùng mạng nhập địa chỉ: 192.168.1.5:5080`.
 Nếu macOS hỏi cho phép kết nối mạng đến, bấm Cho phép.
-Bản `mac/BangA.Server` dành cho Mac chip Apple (M1 trở lên).
+Bản `mac/SunVillage.Server` dành cho Mac chip Apple (M1 trở lên). Bấm Chơi online với máy chủ `localhost` thì Unity tự bật file này.
+`mac/BangA.Server` là bản cũ của game Bằng Á, không chạy với Sun Village.
+
+Sửa code server hoặc `Core`, `NetMsg.cs` xong thì đóng gói lại:
+
+```bash
+dotnet publish Server/BangA.Server -c Release -r osx-arm64 --self-contained false -p:ServerTfm=net10.0 \
+  -p:PublishSingleFile=true -p:EnableSingleFileAnalyzer=false -p:DebugType=none -o /tmp/sv
+cp /tmp/sv/BangA.Server Server/mac/SunVillage.Server
+```
 
 ## Chạy từ mã nguồn (máy có .NET 8 SDK)
 
@@ -30,8 +38,8 @@ dotnet run -- --port 5080
 2. Mở Unity (scene `Assets/Game/Bundles/Scenes/Gameplay.unity`), bấm Play, bấm **Chơi online**.
 3. Ô **Máy chủ**: máy chạy server gõ `localhost`; máy khác cùng Wi-Fi gõ IP mà server in ra.
 4. Một người bấm **Tạo phòng mới**, đọc mã 4 ký tự cho bạn bè; mọi người gõ mã rồi **Vào phòng**.
-5. Phòng chờ: mỗi người chọn nhân vật (không trùng). Chủ phòng chọn "Đủ người bằng bot" (3–8),
-   độ nhạy bot, điểm thắng, rồi bấm **Bắt đầu!**. Thiếu người thì bot ngồi vào cho đủ.
+5. Phòng chờ: mỗi người chọn nhân vật (không trùng). Chủ phòng chọn trò và số người (2–8),
+   rồi bấm **Bắt đầu!**. Thiếu người thì bot ngồi vào cho đủ.
 
 Muốn thử một mình: build game ra một bản (File > Build And Run) và mở thêm cửa sổ Unity Play,
 hai bên cùng vào một phòng.
@@ -50,15 +58,16 @@ hai bên cùng vào một phòng.
 
 ## Chơi theo màn
 
-Một ván có nhiều màn, mỗi màn chơi một trò và loại đúng một người. Phòng chọn các trò, số người và số màn
-(`settings.games` mỗi trò một bit, `fillTo`, `rounds`). Luật ở `Core/Party.cs`, phần nối với phòng ở `BangA.Server/Room.Party.cs`.
+Một ván có nhiều màn, mỗi màn chơi một trò và loại đúng một người, tới khi còn một người thắng (số màn = số người trừ một).
+Phòng chọn các trò và số người (`settings.games` mỗi trò một bit, `fillTo`). Bot luôn ở mức nhanh. Luật ở `Core/Party.cs`, phần nối với phòng ở `BangA.Server/Room.Party.cs`.
 
 - Trò của mỗi màn bốc ngẫu nhiên trong các trò được chọn và hợp số người còn lại. Số người tối thiểu, tối đa của từng trò
-  ở bảng `PartyGames`. Lựa chọn không chơi được thì `PartyRules.Fix` sửa lại.
+  ở bảng `PartyGames`. Người vơi dần mà không trò đã chọn nào còn hợp
+  (chỉ chọn Bằng Á, còn 3 người) thì lấy trò khác cho hợp (`PartyRules.Playable`).
 - Bằng Á: có người đủ 5 điểm thì người thấp điểm nhất bị loại. Hoà thấp nhất thì chơi tiếp tới khi chỉ còn một người.
 - Bom chuyền tay: một màn là một lần nổ.
 - Người bị loại vẫn ở trong phòng, nhận mọi tin để xem và vẫn nói chuyện được.
-- Hết số màn: mọi người còn lại cùng thắng.
+- Server sắp thay bản mới thì chơi nốt màn đang chơi rồi dừng, mọi người còn lại cùng thắng.
 
 **Ghế và chỗ:** ghế là số thứ tự trong phòng (`room.players`), không đổi suốt ván. Chỗ là số thứ tự trong bàn của một màn.
 `begin.table[chỗ]` cho biết ghế. Các tin trong lúc chơi (`turn`, `bang`, `press`, `result`, `bround`, `throw`, `boom`) dùng chỗ;

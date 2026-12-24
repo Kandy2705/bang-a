@@ -267,7 +267,7 @@ namespace BangA.Server
 
         // ---------- Tiện ích ----------
 
-        BotLevel Level => Bots.Levels[Math.Clamp(_settings.level, 0, Bots.Levels.Count - 1)];
+        BotLevel Level => Bots.Fast;
 
         /// <summary>Hẹn giờ; bị huỷ nếu pha đã đổi (epoch khác) hoặc phòng đã đóng.</summary>
         void After(int ms, Action act)
@@ -313,17 +313,12 @@ namespace BangA.Server
         NetSettings Sanitize(NetSettings s)
         {
             s ??= new NetSettings();
-            // phòng có nhiều người thật hơn số đã chọn thì chơi đủ mọi người
-            int people = Math.Clamp(Math.Max(s.fillTo, _seats.Count), PartyRules.MinPeople, PartyRules.MaxPeople);
-            int games = s.games & PartyGames.All.Aggregate(0, (a, g) => a | g.Bit), rounds = s.rounds;
-            PartyRules.Fix(people, ref games, ref rounds);
+            int every = PartyGames.All.Aggregate(0, (a, g) => a | g.Bit), games = s.games & every;
             return new NetSettings
             {
-                games = games,
-                rounds = rounds,
+                games = games == 0 ? every : games,
                 speedUp = s.speedUp,
                 noPenalty = s.noPenalty,
-                level = Math.Clamp(s.level, 0, 2),
                 fillTo = Math.Clamp(s.fillTo, PartyRules.MinPeople, PartyRules.MaxPeople),
             };
         }

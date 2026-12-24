@@ -1,4 +1,4 @@
-// Chơi theo màn: mỗi màn một trò, mỗi màn loại một người. Thuần C#, dùng chung cho Unity và server.
+// Chơi theo màn: mỗi màn một trò bốc ngẫu nhiên, mỗi màn loại một người, chơi tới khi còn một người thắng. Thuần C#, dùng chung cho Unity và server.
 // Luật riêng của từng trò nằm ở Rules (Bằng Á) và BombRules (Bom chuyền tay); ở đây chỉ lo ai còn chơi và màn sau chơi trò gì.
 using System;
 using System.Collections.Generic;
@@ -32,7 +32,7 @@ namespace Game.Features.Gameplay.Core
     public class PartyState
     {
         public bool[] Alive;
-        public int Rounds;                // số màn sẽ chơi
+        public int Rounds;                // số màn sẽ chơi: số người trừ một
         public int Round;                 // màn đang chơi, từ 1
         public int Game = -1;             // trò của màn này
         public int NextGame = -1;         // trò của màn sau, bốc sẵn để báo trước; -1 là không còn màn nào
@@ -44,31 +44,23 @@ namespace Game.Features.Gameplay.Core
 
     public static class PartyRules
     {
-        public const int MinPeople = 2, MaxPeople = 8, MaxRoundsEver = MaxPeople - 1;
+        public const int MinPeople = 2, MaxPeople = 8;
 
-        /// <summary>Những trò đã chọn mà ngần này người chơi được.</summary>
-        public static List<PartyGame> Playable(int games, int people) => PartyGames.All.Where(g => (games & g.Bit) != 0 && g.Fits(people)).ToList();
-
-        /// <summary>Chơi được nhiều nhất mấy màn: mỗi màn bớt một người, tới khi còn một người hoặc không còn trò nào đủ người.</summary>
-        public static int MaxRounds(int games, int people)
+        /// <summary>
+        /// Những trò ngần này người chơi được, lấy trong các trò đã chọn. Người vơi dần mà không trò đã chọn nào còn hợp
+        /// (chỉ chọn Bằng Á, còn 3 người) thì lấy trò khác cho hợp, vì ván phải chơi tới người cuối cùng.
+        /// </summary>
+        public static List<PartyGame> Playable(int games, int people)
         {
-            int n = 0;
-            for (int p = people; p > 1 && Playable(games, p).Count > 0; p--) n++;
-            return n;
+            var fit = PartyGames.All.Where(g => g.Fits(people)).ToList();
+            var chosen = fit.Where(g => (games & g.Bit) != 0).ToList();
+            return chosen.Count > 0 ? chosen : fit;
         }
 
-        /// <summary>Sửa lựa chọn cho chơi được: chưa chọn trò nào hợp số người thì chọn hết những trò hợp, số màn không quá mức nhiều nhất.</summary>
-        public static void Fix(int people, ref int games, ref int rounds)
-        {
-            if (Playable(games, people).Count == 0) foreach (var g in PartyGames.All) if (g.Fits(people)) games |= g.Bit;
-            rounds = Math.Max(1, Math.Min(rounds, MaxRounds(games, people)));
-        }
-
-        public static PartyState Create(int people, int games, int rounds, Func<double> rng)
+        public static PartyState Create(int people, int games, Func<double> rng)
         {
             if (people < MinPeople || people > MaxPeople) throw new ArgumentException($"Cần từ {MinPeople} tới {MaxPeople} người chơi");
-            Fix(people, ref games, ref rounds);
-            var s = new PartyState { Alive = Enumerable.Repeat(true, people).ToArray(), Games = games, Rounds = rounds };
+            var s = new PartyState { Alive = Enumerable.Repeat(true, people).ToArray(), Games = games, Rounds = people - 1 };
             s.NextGame = Draw(s, rng);
             return s;
         }

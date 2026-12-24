@@ -11,7 +11,7 @@ using Debug = UnityEngine.Debug;
 namespace Game.Features.Online
 {
     /// <summary>
-    /// Tự bật server Bằng Á ngay trên máy này (file Server/mac/BangA.Server cạnh thư mục Assets),
+    /// Tự bật server Bằng Á ngay trên máy này (file Server/mac/SunVillage.Server cạnh thư mục Assets, cần máy có .NET 10),
     /// để chơi thử không cần mở Terminal. Chỉ dùng khi ô Máy chủ là localhost.
     /// </summary>
     public static class LocalServer
@@ -31,7 +31,16 @@ namespace Game.Features.Online
             get
             {
                 var root = Directory.GetParent(Application.dataPath).FullName;
-                return Path.Combine(root, "Server", "mac", "BangA.Server");
+                return Path.Combine(root, "Server", "mac", "SunVillage.Server");
+            }
+        }
+
+        static bool HasDotnet10
+        {
+            get
+            {
+                const string dir = "/usr/local/share/dotnet/shared/Microsoft.AspNetCore.App";
+                return Directory.Exists(dir) && Directory.GetDirectories(dir, "10.*").Length > 0;
             }
         }
 
@@ -45,12 +54,13 @@ namespace Game.Features.Online
                 return "Máy này không phải Mac: hãy chạy server bằng tay (xem Server/README.md)";
             var bin = BinaryPath;
             if (!File.Exists(bin)) return "Không thấy file server ở " + bin;
+            if (!HasDotnet10) return "Máy này cần cài .NET 10 để chạy server";
             try
             {
-                // file tải về chưa có chữ ký: ký ad-hoc và cho phép chạy (macOS chip Apple bắt buộc)
+                // file tải về có thể mất chữ ký hoặc bị chặn: cho phép chạy, và chỉ ký lại khi chữ ký hỏng để khỏi đổi file trong git
                 Run("/bin/chmod", $"+x \"{bin}\"");
                 Run("/usr/bin/xattr", $"-d com.apple.quarantine \"{bin}\"");
-                Run("/usr/bin/codesign", $"-s - --force \"{bin}\"");
+                if (Run("/usr/bin/codesign", $"-v \"{bin}\"") != 0) Run("/usr/bin/codesign", $"-s - --force \"{bin}\"");
                 var psi = new ProcessStartInfo(bin, "--port " + Shared.NetConst.DefaultPort)
                 {
                     UseShellExecute = false, CreateNoWindow = true,
@@ -75,21 +85,22 @@ namespace Game.Features.Online
             _proc = null;
         }
 
-        /// <summary>Tắt mọi server Bằng Á đang chạy từ file này (kể cả bản cũ bật từ lần Play trước).</summary>
+        /// <summary>Tắt mọi server Bằng Á đang chạy từ thư mục Server/mac (kể cả bản cũ bật từ lần Play trước).</summary>
         public static void KillAll()
         {
             Stop();
-            Run("/usr/bin/pkill", $"-f \"{BinaryPath}\"");
+            Run("/usr/bin/pkill", $"-f \"{Path.GetDirectoryName(BinaryPath)}/\"");
         }
 
-        static void Run(string file, string args)
+        static int Run(string file, string args)
         {
             try
             {
                 using (var p = Process.Start(new ProcessStartInfo(file, args) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardError = true, RedirectStandardOutput = true }))
-                    p?.WaitForExit(5000);
+                    if (p != null && p.WaitForExit(5000)) return p.ExitCode;
             }
             catch { }
+            return -1;
         }
 
         /// <summary>Địa chỉ IP trong mạng nội bộ của máy này, để người khác cùng Wi-Fi nhập vào ô Máy chủ.</summary>

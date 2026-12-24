@@ -11,8 +11,8 @@ using UnityEngine;
 namespace Game.Features.Party
 {
     /// <summary>
-    /// Màn Luật chơi (SV16): chọn trò, số người, số màn, độ khó bot. Chỉ chủ phòng đổi được, người khác mở ra xem.
-    /// Trò nào không hợp số người thì khoá; số màn nhiều nhất tính bằng PartyRules, cùng luật với server.
+    /// Màn Luật chơi (SV16): chọn trò và số người. Chỉ chủ phòng đổi được, người khác mở ra xem.
+    /// Trò nào không hợp số người thì khoá. Không chọn số màn: ván nào cũng chơi tới khi còn một người thắng.
     /// </summary>
     public class RulesUI : BaseUI
     {
@@ -20,8 +20,6 @@ namespace Game.Features.Party
         [SerializeField] RectTransform _games;
         [SerializeField] GameCardView _cardPrefab;
         [SerializeField] RuleChip[] _people;
-        [SerializeField] RuleChip[] _rounds;
-        [SerializeField] RuleChip[] _bots;
 
         /// <summary>Chủ phòng vừa đổi lựa chọn.</summary>
         public event Action<NetSettings> Changed;
@@ -38,14 +36,11 @@ namespace Game.Features.Party
 
         public IReadOnlyList<GameCardView> Cards => _cards;
         public RuleChip PeopleChip(int n) => _people.First(c => c.Value == n);
-        public RuleChip RoundsChip(int n) => _rounds.First(c => c.Value == n);
 
         void Awake()
         {
             _close.Click += () => CloseRequested?.Invoke();
             foreach (var c in _people) c.Clicked += v => Change(s => s.fillTo = v);
-            foreach (var c in _rounds) c.Clicked += v => Change(s => s.rounds = v);
-            foreach (var c in _bots) c.Clicked += v => Change(s => s.level = v);
         }
 
         /// <param name="inRoom">Số người đang có trong phòng: không chọn ít hơn được.</param>
@@ -76,8 +71,10 @@ namespace Game.Features.Party
         {
             int people = People;
             if (people < g.MinPlayers || people > g.MaxPlayers) return;
-            int games = _s.games ^ (1 << g.Id);
-            if (PartyRules.Playable(games, people).Count == 0) return;   // phải còn ít nhất một trò chơi được
+            var on = PartyRules.Playable(_s.games, people);
+            bool ticked = on.Any(x => x.Id == g.Id);
+            if (ticked && on.Count == 1) return;   // phải còn ít nhất một trò
+            int games = ticked ? _s.games & ~(1 << g.Id) : _s.games | 1 << g.Id;
             Change(s => s.games = games);
         }
 
@@ -87,22 +84,20 @@ namespace Game.Features.Party
             var s = Copy(_s);
             set(s);
             _s = s;
-            PartyRules.Fix(People, ref s.games, ref s.rounds);
             Refresh();   // hiện luôn cho nhanh tay, server gửi lại bản chính thức sau
             Changed?.Invoke(Copy(s));
         }
 
         void Refresh()
         {
-            int people = People, most = PartyRules.MaxRounds(_s.games, people);
+            int people = People;
+            var on = PartyRules.Playable(_s.games, people);
             for (int i = 0; i < _catalog.Games.Count; i++)
             {
                 var g = _catalog.Games[i];
-                _cards[i].SetState((_s.games & (1 << g.Id)) != 0, people < g.MinPlayers || people > g.MaxPlayers);
+                _cards[i].SetState(on.Any(x => x.Id == g.Id), people < g.MinPlayers || people > g.MaxPlayers);
             }
             foreach (var c in _people) c.SetState(c.Value == people, _locked || c.Value < _inRoom);
-            foreach (var c in _rounds) c.SetState(c.Value == _s.rounds, _locked || c.Value > most);
-            foreach (var c in _bots) c.SetState(c.Value == _s.level, _locked);
         }
     }
 }
