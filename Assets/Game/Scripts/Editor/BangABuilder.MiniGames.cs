@@ -100,6 +100,7 @@ namespace Game.Editor
 
         const string BombHelp =
             "<color=#FFE14D>Cầm bom:</color> chạm người ngồi cạnh để ném.\n" +
+            "<color=#FFE14D>Khiên:</color> bom bay tới thì bấm <b>Space</b> để dội về. Bấm hụt thì choáng 1 giây.\n" +
             "Hai người chuyền qua lại xong 1 vòng thì phải <color=#FFE14D>ném sang bên kia</color>.\n" +
             "<color=#FFE14D>Bom nổ bất ngờ:</color> đang ở tay ai thì người đó bị loại.\n\n" +
             "Bom đỏ mặt là <color=#FF6B6B>sắp nổ</color>.\n" +

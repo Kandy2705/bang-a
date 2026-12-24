@@ -60,7 +60,11 @@ namespace Game.Features.BombPass
             {
                 Info = _info, Sfx = _sfx, Me = Me, RoomText = "chơi thử với bot",
                 Players = cast.Select((c, i) => new MiniGamePlayer { Name = i == Me ? "Bạn" : c.Name, Look = c }).ToList(),
-                Send = m => { if (m.t == NetType.Throw) _referee?.Throw(Me, m.target, (long)_clock); },
+                Send = m =>
+                {
+                    if (m.t == NetType.Throw) _referee?.Throw(Me, m.target, (long)_clock);
+                    else if (m.t == NetType.Shield) _referee?.Shield(Me, m.on, (long)_clock);
+                },
             };
             _sfx.PlayMusic(); _sfx.Duck(false);
             _loader.Open(ctx, game => { if (game != null) Run(game, ctx, rnd); });
@@ -72,7 +76,9 @@ namespace Game.Features.BombPass
             game.Begin(ctx);
             var referee = _referee = new BombReferee(ctx.Players.Select((p, i) => new PlayerInfo(i.ToString(), p.Name)).ToList(), new BombConfig(), i => i != Me || Watch, BotLevel, rnd.NextDouble);
             referee.RoundStarted += (round, seat, ms) => game.OnMessage(new NetMsg(NetType.BombRound) { turn = round, seat = seat, ms = ms, left = referee.FuseLeftMs });
-            referee.Thrown += (from, to, ms) => game.OnMessage(new NetMsg(NetType.Throw) { shooter = from, target = to, ms = ms, left = referee.FuseLeftMs });
+            referee.Thrown += (from, to, ms) => game.OnMessage(new NetMsg(NetType.Throw) { shooter = from, target = to, ms = ms, left = referee.FuseLeftMs, on = referee.Bounced });
+            referee.ShieldOpened += (seat, ms) => game.OnMessage(new NetMsg(NetType.Shield) { seat = seat, ms = ms });
+            referee.Stunned += (seat, ms) => game.OnMessage(new NetMsg(NetType.Stun) { seat = seat, ms = ms });
             referee.StageChanged += stage => game.OnMessage(new NetMsg(NetType.BombStage) { stage = stage, left = referee.FuseLeftMs });
             referee.Exploded += seat => game.OnMessage(new NetMsg(NetType.Boom) { seat = seat, on = referee.State.Phase == BombPhase.Over });
             referee.Exploded += _ => { if (referee.State.Phase == BombPhase.Over) StartCoroutine(ShowWinner(ctx, referee.State.Winner)); };

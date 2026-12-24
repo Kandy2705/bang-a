@@ -19,7 +19,7 @@ namespace Game.Features.BombPass
     {
         [Header("Tiếng riêng của trò này")]
         [Tooltip("Ngòi cháy xì xì, phát lặp lại")] [SerializeField] AudioClip _fuseSound;
-        [SerializeField] AudioClip _throwSound, _catchSound, _boomSound;
+        [SerializeField] AudioClip _throwSound, _catchSound, _boomSound, _shieldSound, _bounceSound, _stunSound;
 
         BombPassUI _ui;
         BombState _s;
@@ -37,6 +37,7 @@ namespace Game.Features.BombPass
             _ui = GetComponent<BombPassUI>();
             _ui.Picked += OnPicked;
             _ui.SidePicked += PickSide;
+            _ui.ShieldPressed += OpenShield;
             _ui.PauseRequested += AskPause;
             _ui.Bomb.SecondPassed += s => { if (s > 0 && s <= 3) Ctx.Sfx.Tick(); };
             _ui.Show();
@@ -57,6 +58,48 @@ namespace Game.Features.BombPass
             if (_touch != Controls.Touch) Tell();
             if (Controls.LeftPressed) PickSide(-1);
             else if (Controls.RightPressed) PickSide(1);
+            if (Controls.SpacePressed) OpenShield();
+            bool incoming = _me >= 0 && _s.Holder == _me && _s.Phase == BombPhase.Flying;
+            _ui.ReadyShield(_me, CanShield, incoming, _touch);
+        }
+
+        /* ---------- khiên: phím Space trên máy tính, nút khiên trên điện thoại ---------- */
+        int _shieldTry;
+
+        bool CanShield => !Paused && BombRules.CanShield(_s, _me);
+
+        void OpenShield()
+        {
+            if (!CanShield) return;
+            bool incoming = _s.Holder == _me;
+            // hiện khiên ngay, không đợi trọng tài trả lời; trọng tài sẽ báo bom dội về hoặc choáng
+            RaiseShield(_me, _s.Cfg.ShieldMs);
+            int mine = ++_shieldTry;
+            Ctx.Send(new NetMsg(NetType.Shield) { on = incoming });
+            Tweener.Delay(_s.Cfg.ShieldMs + 1200, () =>
+            {
+                if (mine != _shieldTry || !_s.Shield[_me]) return;   // tin bị rơi: tự hạ khiên, đừng để kẹt
+                _s.Shield[_me] = false; _ui.Players[_me].CloseShield(); Tell();
+            }, _ui);
+        }
+
+        void RaiseShield(int seat, int ms)
+        {
+            if (_s.Shield[seat] || !_s.Alive[seat]) return;
+            _s.Shield[seat] = true;
+            _ui.Players[seat].OpenShield(ms);
+            Ctx.Sfx.Play(_shieldSound, seat == _me ? .8f : .45f);
+        }
+
+        void OnStun(int seat, int ms)
+        {
+            if (!_s.Alive[seat]) return;
+            _s.Shield[seat] = false; _s.Stun[seat] = true;
+            int round = _s.Round;
+            _ui.Players[seat].Stun(ms);
+            Ctx.Sfx.Play(_stunSound, seat == _me ? .8f : .45f);
+            if (seat == _me) Tell();
+            Tweener.Delay(ms, () => { if (round != _s.Round || !_s.Alive[seat]) return; _s.Stun[seat] = false; if (seat == _me) Tell(); }, _ui);
         }
 
         void PickSide(int side)
@@ -73,7 +116,7 @@ namespace Game.Features.BombPass
         {
             _touch = Controls.Touch;
             bool playing = _me >= 0 && _s.Alive[_me];
-            _ui.ShowSideButtons(_touch && playing);
+            _ui.ShowTouchButtons(_touch && playing);
             _ui.ReadySideButtons(to != null && to.Contains(_sides.left), to != null && to.Contains(_sides.right));
         }
 
@@ -93,7 +136,9 @@ namespace Game.Features.BombPass
             switch (m.t)
             {
                 case NetType.BombRound: OnRound(m.turn, m.seat, m.ms); _ui.Bomb.SetFuse(m.left, m.left - m.ms); break;
-                case NetType.Throw: OnThrow(m.shooter, m.target, m.ms); _ui.Bomb.SetFuse(m.left); break;
+                case NetType.Throw: OnThrow(m.shooter, m.target, m.ms, m.on); _ui.Bomb.SetFuse(m.left); break;
+                case NetType.Shield: RaiseShield(m.seat, m.ms); break;
+                case NetType.Stun: OnStun(m.seat, m.ms); break;
                 case NetType.BombStage: OnStage(m.stage); _ui.Bomb.SetFuse(m.left); break;
                 case NetType.Boom: OnBoom(m.seat, m.on); break;
             }
@@ -112,6 +157,7 @@ namespace Game.Features.BombPass
         {
             int step = ++_step;
             _s.Round = round; _s.Holder = holder; _s.From = -1; _s.PairThrows = 0; _s.Stage = BombStage.Calm; _s.Phase = BombPhase.Ready;
+            BombRules.DropShields(_s);
             SetPickable(null);
             _ui.DropBomb(holder, ms);
             _ui.Hint("");
@@ -129,13 +175,15 @@ namespace Game.Features.BombPass
             if (step == _step) Tweener.Delay(600, () => { if (step == _step) Tell(); }, _ui);
         }
 
-        void OnThrow(int from, int to, int ms)
+        /// <param name="bounced">Bom dội ra từ khiên của <paramref name="from"/>.</param>
+        void OnThrow(int from, int to, int ms, bool bounced)
         {
             int step = ++_step;
             _s.PairThrows = to == _s.From ? _s.PairThrows + 1 : 1;
             _s.From = from; _s.Holder = to; _s.Phase = BombPhase.Flying;
             SetPickable(null);
-            Ctx.Sfx.Play(_throwSound, .8f);
+            if (bounced) { _s.Shield[from] = false; _ui.Players[from].Deflect(); }
+            Ctx.Sfx.Play(bounced ? _bounceSound : _throwSound, .8f);
             _ui.ThrowBomb(from, to, ms, () => { if (step == _step) Landed(to); });
             _ui.Hint("");
         }
@@ -152,6 +200,8 @@ namespace Game.Features.BombPass
         void Tell()
         {
             if (_s.Phase != BombPhase.Holding) { ShowSides(null); return; }
+            // đang choáng, hoặc khiên đang mở và chờ trọng tài báo bom dội về: chưa ném được
+            if (_s.Holder == _me && (_s.Stun[_me] || _s.Shield[_me])) { SetPickable(null); _ui.Hint(""); return; }
             if (_s.Holder != _me) { _ui.Hint(""); ShowSides(null); return; }
             int blocked = BombRules.BlockedTarget(_s);
             var to = BombRules.Targets(_s);
@@ -175,6 +225,8 @@ namespace Game.Features.BombPass
         {
             int step = ++_step;
             _s.Alive[seat] = false; _s.OutOrder.Add(seat);
+            BombRules.DropShields(_s);
+            foreach (var v in _ui.Players) v.CloseShield();
             _s.Phase = over ? BombPhase.Over : BombPhase.Boom;
             SetPickable(null);
             Ctx.Sfx.StopLoop(); Ctx.Sfx.Play(_boomSound);

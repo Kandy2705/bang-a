@@ -1,5 +1,6 @@
 // Bom chuyền tay: luật chơi thuần C#, dùng chung cho Unity và server (giống Rules.cs của Bằng Á).
 // Chỉ ném được cho người ngồi cạnh, hai người không được ném qua ném lại mãi, cầm quá HoldMs thì bom tự bay đi. Ai cầm bom lúc nổ thì bị loại.
+// Khiên: mở đúng lúc bom bay tới thì bom dội về người vừa ném; mở mà không đỡ được gì thì choáng StunMs, không ném và không mở khiên được.
 // Chơi theo màn thì mỗi màn nổ một quả (MaxOut = 1); chơi riêng thì tới khi còn một người.
 using System;
 using System.Collections.Generic;
@@ -19,7 +20,10 @@ namespace Game.Features.Gameplay.Core
         public int DangerMs = 3000;       // còn bấy nhiêu thì bom sang mức cuối
         public int ReadyMs = 1700;        // bom bay từ giữa sân tới người cầm đầu tiên của vòng
         public int FirstReadyMs = 3200;   // vòng đầu lâu hơn, để mọi người tìm ra chỗ mình ngồi
-        public int FlyMs = 480;           // bom bay từ người này sang người kia
+        public int FlyMs = 600;           // bom bay từ người này sang người kia, đủ lâu để người nhận kịp mở khiên
+        public int ShieldMs = 450;        // khiên mở được chừng này; bom tới trong lúc đó thì dội về
+        public int StunMs = 1000;         // khiên tắt mà không đỡ được gì: choáng chừng này
+        public int ShieldLateMs = 400;    // máy người chơi mở khiên trước khi bom tới tay nhưng tin tới trễ chừng này vẫn nhận
         public int LateBoomMs = 300;      // hết giờ lúc bom đang bay: rơi tới nơi rồi mới nổ, sau chừng này
         public int HoldMs = 3000;         // cầm bom lâu tới chừng này thì bom tự bay ngẫu nhiên sang một người kế bên (0 = cầm bao lâu cũng được)
         public int EarlyThrowMs = 200;    // ném sớm hơn lúc bom tới tay chừng này vẫn nhận
@@ -40,6 +44,7 @@ namespace Game.Features.Gameplay.Core
         public int From = -1;             // người vừa ném cho Holder
         public int PairThrows;            // số lần ném liền nhau trong cùng một cặp, tính cả lần gần nhất
         public int Stage;
+        public bool[] Shield, Stun;       // ai đang mở khiên, ai đang choáng
         public List<int> OutOrder = new List<int>();   // ghế bị loại, ai trước đứng trước
         public int Winner = -1;
         public int Count => Players.Count;
@@ -56,7 +61,7 @@ namespace Game.Features.Gameplay.Core
             cfg = cfg ?? new BombConfig();
             if (players.Count < cfg.MinPlayers || players.Count > cfg.MaxPlayers)
                 throw new ArgumentException($"Cần từ {cfg.MinPlayers} tới {cfg.MaxPlayers} người chơi");
-            return new BombState { Cfg = cfg, Players = new List<PlayerInfo>(players), Alive = players.Select(_ => true).ToArray() };
+            return new BombState { Cfg = cfg, Players = new List<PlayerInfo>(players), Alive = players.Select(_ => true).ToArray(), Shield = new bool[players.Count], Stun = new bool[players.Count] };
         }
 
         static int Pick(IList<int> from, Func<double> rng) => from[Math.Min(from.Count - 1, (int)(rng() * from.Count))];
@@ -69,6 +74,7 @@ namespace Game.Features.Gameplay.Core
             s.Holder = Pick(Enumerable.Range(0, s.Count).Where(i => s.Alive[i]).ToList(), rng);
             s.From = -1; s.PairThrows = 0; s.Stage = BombStage.Calm;
             s.Phase = BombPhase.Ready;
+            DropShields(s);
             return true;
         }
 
@@ -115,16 +121,43 @@ namespace Game.Features.Gameplay.Core
         public static int RandomTarget(BombState s, Func<double> rng) => Pick(Targets(s), rng);
 
         public static bool CanThrow(BombState s, int from, int to) =>
-            s.Phase == BombPhase.Holding && from == s.Holder && Targets(s).Contains(to);
+            s.Phase == BombPhase.Holding && from == s.Holder && !s.Stun[from] && Targets(s).Contains(to);
 
         public static bool Throw(BombState s, int from, int to)
         {
             if (!CanThrow(s, from, to)) return false;
+            Pass(s, to);
+            return true;
+        }
+
+        static void Pass(BombState s, int to)
+        {
+            int from = s.Holder;
             s.PairThrows = to == s.From ? s.PairThrows + 1 : 1;
             s.From = from; s.Holder = to;
             s.Phase = BombPhase.Flying;
-            return true;
         }
+
+        /* ---------- khiên ---------- */
+        /// <summary>Đang cầm bom thì khiên không có tác dụng nên không cho mở (cũng không bị choáng oan).</summary>
+        public static bool CanShield(BombState s, int seat) =>
+            seat >= 0 && seat < s.Count && s.Alive[seat] && !s.Shield[seat] && !s.Stun[seat]
+            && (s.Phase == BombPhase.Ready || s.Phase == BombPhase.Flying || (s.Phase == BombPhase.Holding && s.Holder != seat));
+
+        /// <summary>
+        /// Bom vừa chạm khiên của người đang giữ: dội về người vừa ném, kể cả khi hai người đã chuyền qua lại đủ số lần.
+        /// Quả bom đầu vòng rơi từ giữa sân, không ai ném, thì văng sang một người kế bên. Trả về người sắp nhận.
+        /// </summary>
+        public static int Bounce(BombState s, Func<double> rng)
+        {
+            if (s.Phase != BombPhase.Holding) return -1;
+            s.Shield[s.Holder] = false;
+            int to = s.From >= 0 ? s.From : Pick(Neighbors(s, s.Holder), rng);
+            Pass(s, to);
+            return to;
+        }
+
+        public static void DropShields(BombState s) { Array.Clear(s.Shield, 0, s.Count); Array.Clear(s.Stun, 0, s.Count); }
 
         public static bool Land(BombState s)
         {
@@ -140,6 +173,7 @@ namespace Game.Features.Gameplay.Core
             int seat = s.Holder;
             s.Alive[seat] = false;
             s.OutOrder.Add(seat);
+            DropShields(s);
             bool enough = s.Cfg.MaxOut > 0 && s.OutOrder.Count >= s.Cfg.MaxOut;
             if (s.AliveCount <= 1) s.Winner = Array.IndexOf(s.Alive, true);
             s.Phase = enough || s.AliveCount <= 1 ? BombPhase.Over : BombPhase.Boom;
@@ -166,6 +200,19 @@ namespace Game.Features.Gameplay.Core
             var others = BombRules.Targets(s);
             if (others.Count > 1 && rng() < .5) others.Remove(s.From);   // ném trả thì dễ bị trả lại, nên hay ném tiếp sang bên kia
             return others[Math.Min(others.Count - 1, (int)(rng() * others.Count))];
+        }
+
+        // thỉnh thoảng mới mở khiên, để người chơi vẫn ném trúng được bot
+        static readonly double[] ShieldChance = { .12, .2, .28 };
+
+        /// <summary>Bom vừa bay về phía bot: bao lâu nữa thì mở khiên, -1 là không mở. Bot cũng có lúc mở sớm rồi bị choáng.</summary>
+        public static int PlanShield(BombState s, int level, Func<double> rng)
+        {
+            double chance = ShieldChance[Math.Max(0, Math.Min(ShieldChance.Length - 1, level))];
+            if (s.PairThrows > 1) chance /= 2;   // đừng dội qua dội lại mãi
+            if (rng() >= chance) return -1;
+            double early = Math.Max(0, s.Cfg.FlyMs - s.Cfg.ShieldMs);
+            return (int)(rng() < .25 ? early * .8 * rng() : early + 30 + (s.Cfg.FlyMs - early - 90) * rng());
         }
     }
 }

@@ -20,7 +20,8 @@ namespace Game.Features.Online.Shared
         public const string Pause = "pause";     // on (true dừng / false chơi tiếp). Server gửi lại cho cả phòng kèm seat (ai bấm)
         public const string Voice = "voice";     // voice (mã của mình trong kênh nói), on (mic đang mở)
         public const string Ping = "ping";
-        public const string Throw = "throw";     // Bom chuyền tay: target. Server gửi lại cho cả phòng: shooter (người ném), target, ms (bay bao lâu), left
+        public const string Throw = "throw";     // Bom chuyền tay: target. Server gửi lại cho cả phòng: shooter (người ném), target, ms (bay bao lâu), left, on (bom dội khiên chứ không phải ném)
+        public const string Shield = "shield";   // Bom chuyền tay, mở khiên: on (trên máy mình bom đang bay tới mình). Server gửi lại cho cả phòng: seat, ms (mở bao lâu)
 
         // server → client
         public const string Room = "room";       // code, you, host, state, players, settings
@@ -37,6 +38,7 @@ namespace Game.Features.Online.Shared
         public const string Pong = "pong";
         public const string BombRound = "bround"; // turn (vòng), seat (người cầm đầu tiên), ms (bao lâu nữa bom tới tay), left (bao lâu nữa bom nổ, tính từ lúc gửi)
         public const string BombStage = "bstage"; // stage: bom đổi mặt, left
+        public const string Stun = "stun";       // seat mở khiên hụt nên choáng, ms (bao lâu)
         public const string Boom = "boom";       // seat bị loại, on (hết màn)
     }
 
@@ -104,7 +106,7 @@ namespace Game.Features.Online.Shared
     {
         public const int DefaultPort = 5080;
         /// <summary>Tăng khi gói tin hoặc luật bắn đổi; máy khách thấy server cũ hơn thì bật lại server trên máy.</summary>
-        public const int Protocol = 15;
+        public const int Protocol = 16;
         /// <summary>Màn giới thiệu trò: đủ đọc luật và đếm 3, 2, 1.</summary>
         public const int RoundIntroMs = 4600;
         /// <summary>Xem kết quả màn rồi tự sang màn sau; màn cuối thì ngắn hơn, sang luôn màn người thắng.</summary>

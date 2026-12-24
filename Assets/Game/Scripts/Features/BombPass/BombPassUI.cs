@@ -43,6 +43,7 @@ namespace Game.Features.BombPass
         [Header("Nút chuyền bom trên điện thoại")]
         [SerializeField] ThrowButtonView _leftButton;
         [SerializeField] ThrowButtonView _rightButton;
+        [Tooltip("Nút mở khiên")] [SerializeField] ThrowButtonView _shieldButton;
 
         readonly List<BombPlayerView> _views = new List<BombPlayerView>();
         Vector2 _size;
@@ -56,6 +57,7 @@ namespace Game.Features.BombPass
         public event Action PauseRequested;
         /// <summary>Bấm nút chuyền sang trái (-1) hoặc phải (1).</summary>
         public event Action<int> SidePicked;
+        public event Action ShieldPressed;
         public IReadOnlyList<BombPlayerView> Players => _views;
         public BombView Bomb => _bomb;
 
@@ -64,6 +66,7 @@ namespace Game.Features.BombPass
             _pauseButton.Click += () => PauseRequested?.Invoke();
             _leftButton.Pressed += () => SidePicked?.Invoke(-1);
             _rightButton.Pressed += () => SidePicked?.Invoke(1);
+            _shieldButton.Pressed += () => ShieldPressed?.Invoke();
         }
 
         /* ---------- dựng, xếp chỗ ---------- */
@@ -153,14 +156,21 @@ namespace Game.Features.BombPass
             foreach (var v in _views) v.Holding = v.Danger = false;
         }
 
+        /// <summary>Chỗ cao nhất trên đường bay từ độ cao a sang b với vòng cung cao h.</summary>
+        static float Peak(float a, float b, float h)
+        {
+            float k = Mathf.Clamp01(.5f + (b - a) / (8 * h));
+            return Mathf.Lerp(a, b, k) + h * 4 * k * (1 - k);
+        }
+
         public void ThrowBomb(int from, int to, float ms, Action landed)
         {
             Release();
             _views[from].Pop();
             Vector2 a = _views[from].BombPos, b = _views[to].BombPos;
-            // ném gần thì vòng cung thấp, và không bay vọt khỏi mép trên màn hình
-            float room = _size.y / 2 - _s * .3f - (a.y + b.y) / 2;
-            float h = Mathf.Clamp((b - a).magnitude * .22f, _s * .2f, Mathf.Max(_s * .1f, room));
+            // ném gần thì vòng cung thấp, và không bay vọt khỏi mép trên màn hình: phải thấy bom để canh giờ mở khiên
+            float limit = _size.y / 2 - _s * .3f, h = Mathf.Max(_s * .2f, (b - a).magnitude * .22f), step = h / 12;
+            while (h > step && Peak(a.y, b.y, h) > limit) h -= step;
             _bomb.Fly(a, () => _views[to].BombPos, ms, h, landed);
         }
 
@@ -248,8 +258,16 @@ namespace Game.Features.BombPass
             foreach (var v in _views) v.SetSide(left == right ? 0 : v.Index == left ? -1 : v.Index == right ? 1 : 0, touch);
         }
 
-        public void ShowSideButtons(bool on) { _leftButton.gameObject.SetActive(on); _rightButton.gameObject.SetActive(on); }
+        public void ShowTouchButtons(bool on) { _leftButton.gameObject.SetActive(on); _rightButton.gameObject.SetActive(on); _shieldButton.gameObject.SetActive(on); }
         public void ReadySideButtons(bool left, bool right) { _leftButton.SetReady(left); _rightButton.SetReady(right); }
+
+        /// <summary>Bom đang bay tới bạn: nút khiên phập phồng, máy tính thì hiện phím Space cạnh nhân vật.</summary>
+        public void ReadyShield(int me, bool can, bool incoming, bool touch)
+        {
+            _shieldButton.SetReady(can);
+            _shieldButton.Urgent = can && incoming;
+            if (me >= 0) _views[me].ShowShieldKey(can && incoming && !touch, _views[me].Rect.localPosition.x > _area.center.x ? -1 : 1);
+        }
 
         /* ---------- chữ ---------- */
         public void Hint(string rich, bool urgent = false)

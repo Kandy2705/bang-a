@@ -144,13 +144,92 @@ namespace Game.Tests.PlayMode
                 var side = Beside(demo);
                 int me = demo.Me, to = -1;
                 demo.Referee.Thrown += (a, b, ms) => { if (a == me && to < 0) to = b; };
-                var buttons = Object.FindObjectsByType<ThrowButtonView>(FindObjectsSortMode.None).OrderBy(b => b.transform.position.x).ToList();
+                var buttons = Object.FindObjectsByType<ThrowButtonView>(FindObjectsSortMode.None).Where(b => b.name != "ShieldButton").OrderBy(b => b.transform.position.x).ToList();
                 Assert.AreEqual(2, buttons.Count);
                 Assert.IsTrue(buttons.All(b => b.Ready));
                 Press(buttons[left ? 0 : 1].GetComponent<PressArea>());
                 Assert.AreEqual(left ? side.left : side.right, to);
                 Assert.IsFalse(buttons.Any(b => b.Ready), "ném rồi mà nút vẫn sáng");
             }
+        }
+
+        /// <summary>Đợi tới lúc một người vừa ném bom về phía bạn được <paramref name="ms"/>.</summary>
+        static IEnumerator Incoming(BombPassDemo demo, float ms)
+        {
+            for (int f = 0; f < 8000; f++)
+            {
+                if (demo.Finished || demo.Game == null || !demo.Game.State.Alive[demo.Me]) { demo.Seed++; demo.Restart(); for (int k = 0; k < 600 && demo.Referee == null; k++) yield return null; yield return null; }
+                var s = demo.Referee.State;
+                if (s.Phase == BombPhase.Flying && s.Holder == demo.Me && !s.Stun[demo.Me] && demo.Game.State.Phase == BombPhase.Flying)
+                {
+                    for (float t = 0; t < ms; t += 1000 * Time.deltaTime) yield return null;
+                    yield break;
+                }
+                yield return null;
+            }
+            Assert.Fail("chờ mãi không ai ném cho mình");
+        }
+
+        static IEnumerator ShieldWorks(BombPassDemo demo, System.Func<IEnumerator> open)
+        {
+            // đúng lúc: bom dội về người ném
+            yield return Incoming(demo, 200);
+            int me = demo.Me, thrower = demo.Referee.State.From, back = -1, stuns = 0;
+            demo.Referee.Thrown += (a, b, ms) => { if (a == me && demo.Referee.Bounced && back < 0) back = b; };
+            demo.Referee.Stunned += (seat, ms) => { if (seat == me) stuns++; };
+            yield return open();
+            Assert.IsTrue(demo.Game.UI.Players[me].Shielded, "không thấy khiên");
+            for (int f = 0; f < 12 && back < 0; f++) yield return null;
+            Assert.AreEqual(thrower, back, "bom không dội về người ném");
+            yield return null;
+            Assert.AreEqual(0, stuns);
+            Assert.AreEqual(back, demo.Game.State.Holder);
+            Assert.IsFalse(demo.Game.UI.Players[me].Shielded);
+
+            // bấm bừa lúc bom ở tay người khác: hụt, choáng
+            for (int f = 0; f < 200 && !(demo.Referee.State.Phase == BombPhase.Holding && demo.Game.State.Phase == BombPhase.Holding && demo.Referee.State.Holder != me); f++) yield return null;
+            var state = demo.Referee.State;
+            state.Cfg.HoldMs = 100000;
+            yield return open();
+            for (int f = 0; f < 12 && stuns == 0 && state.Holder != me && state.Phase != BombPhase.Boom; f++) yield return null;
+            if (stuns == 0) yield break;   // bom vừa kịp bay tới khiên hoặc nổ mất
+            yield return null;
+            Assert.IsTrue(demo.Game.UI.Players[me].Stunned, "không thấy choáng");
+            yield return open();
+            Assert.IsFalse(state.Shield[me], "đang choáng mà mở được khiên");
+        }
+
+        [UnityTest, Timeout(180000)]
+        public IEnumerator SpaceOpensTheShield()
+        {
+            var old = (InputSystem.settings.editorInputBehaviorInPlayMode, InputSystem.settings.backgroundBehavior);
+            InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            var kb = InputSystem.AddDevice<Keyboard>();
+            InputSystem.EnableDevice(kb);
+            try
+            {
+                Controls.ForceTouch = false;
+                yield return Open(5, false);
+                IEnumerator Space()
+                {
+                    kb.MakeCurrent();
+                    InputSystem.QueueStateEvent(kb, new KeyboardState(Key.Space));
+                    yield return null; yield return null;
+                    InputSystem.QueueStateEvent(kb, new KeyboardState());
+                }
+                yield return ShieldWorks(Object.FindAnyObjectByType<BombPassDemo>(), Space);
+            }
+            finally { (InputSystem.settings.editorInputBehaviorInPlayMode, InputSystem.settings.backgroundBehavior) = old; InputSystem.RemoveDevice(kb); }
+        }
+
+        [UnityTest, Timeout(180000)]
+        public IEnumerator PhoneShieldButtonOpensTheShield()
+        {
+            Controls.ForceTouch = true;
+            yield return Open(5, false);
+            IEnumerator Tap() { Press(Object.FindObjectsByType<ThrowButtonView>(FindObjectsSortMode.None).Single(b => b.name == "ShieldButton").GetComponent<PressArea>()); yield return null; }
+            yield return ShieldWorks(Object.FindAnyObjectByType<BombPassDemo>(), Tap);
         }
 
         [UnityTest, Timeout(180000)]

@@ -35,6 +35,9 @@ namespace Game.Features.BombPass
         [SerializeField] RectTransform _keyArrow;
         [Tooltip("Ổ khoá: vừa chuyền qua lại với người này, lần này không ném trả được")] [SerializeField] GameObject _lock;
         [Tooltip("Tâm quả bom khi người này cầm")] [SerializeField] RectTransform _bombSpot;
+        [Header("Khiên")]
+        [Tooltip("Bong bóng khiên quanh người")] [SerializeField] Image _shield;
+        [Tooltip("Phím Space cạnh nhân vật của bạn lúc bom đang bay tới")] [SerializeField] RectTransform _shieldKey;
         [SerializeField] Color _meTagColor = new Color(.13f, .6f, .98f);
         [SerializeField] Color _outColor = new Color(.6f, .58f, .67f, 1);
 
@@ -58,7 +61,11 @@ namespace Game.Features.BombPass
         CharacterData _look;
         Vector2 _arrowAt;
         bool _hover;
-        float _pop = 1, _phase, _shakeX, _cheerUntil;
+        float _pop = 1, _phase, _shakeX, _cheerUntil, _stunUntil;
+        Coroutine _shieldAnim;
+        Vector2 _shieldKeyAt, _dizzyAt;
+        public bool Shielded { get; private set; }
+        public bool Stunned => !Out && Time.time < _stunUntil;
 
         public void Setup(int index, string playerName, CharacterData look, bool me)
         {
@@ -68,6 +75,8 @@ namespace Game.Features.BombPass
             _meRing.gameObject.SetActive(me);
             if (me) _tagBg.color = _meTagColor;
             _dizzy.SetActive(false); _outMark.SetActive(false);
+            _shield.gameObject.SetActive(false); _shieldKey.gameObject.SetActive(false); _shieldKeyAt = _shieldKey.anchoredPosition;
+            _dizzyAt = ((RectTransform)_dizzy.transform).anchoredPosition;
             _arrowAt = _arrow.anchoredPosition; _arrow.gameObject.SetActive(false); _lock.SetActive(false);
             _hit.Quiet = true;
             _hit.Down += () => { if (Pickable) { Pop(); Picked?.Invoke(Index); } };
@@ -92,9 +101,52 @@ namespace Game.Features.BombPass
 
         public void SetOut()
         {
+            CloseShield();
             Out = true; Holding = Danger = Pickable = Blocked = Dim = false;
             _dizzy.SetActive(true); _outMark.SetActive(true);
             Tweener.Run(500, k => _shakeX = Mathf.Sin(k * Mathf.PI * 6) * 16 * (1 - k), () => _shakeX = 0, this);
+        }
+
+        /* ---------- khiên ---------- */
+        /// <summary>Bong bóng phồng ra quanh người, sắp hết giờ thì mờ dần.</summary>
+        public void OpenShield(float ms)
+        {
+            Shielded = true;
+            _shield.gameObject.SetActive(true);
+            Tweener.Stop(_shieldAnim);
+            _shieldAnim = Tweener.Run(ms, k => Bubble(Tweener.Keys(k * ms, new[] { 0f, 90, 170 }, new[] { .4f, 1.12f, 1 }), k < .7f ? 1 : 1 - (k - .7f) / .3f * .5f), null, this);
+        }
+
+        /// <summary>Đỡ được bom: bong bóng loé to rồi tan.</summary>
+        public void Deflect()
+        {
+            Shielded = false;
+            _shield.gameObject.SetActive(true);
+            Tweener.Stop(_shieldAnim);
+            _shieldAnim = Tweener.Run(320, k => Bubble(1 + .4f * Tweener.EaseOut(k), 1 - k), () => _shield.gameObject.SetActive(false), this);
+        }
+
+        public void CloseShield()
+        {
+            _stunUntil = 0;
+            if (!Shielded) return;
+            Shielded = false;
+            Tweener.Stop(_shieldAnim);
+            _shieldAnim = Tweener.Run(140, k => Bubble(1 - .3f * k, .5f * (1 - k)), () => _shield.gameObject.SetActive(false), this);
+        }
+
+        void Bubble(float scale, float alpha) { _shield.rectTransform.localScale = Vector3.one * scale; _shield.color = new Color(1, 1, 1, alpha); }
+
+        /// <summary>Mở khiên hụt: sao quay trên đầu, lảo đảo.</summary>
+        public void Stun(float ms) { CloseShield(); _stunUntil = Time.time + ms / 1000; }
+
+        /// <param name="side">Hiện ở bên trái (-1) hay phải (1) nhân vật.</param>
+        public void ShowShieldKey(bool on, int side)
+        {
+            if (_shieldKey.gameObject.activeSelf != on) _shieldKey.gameObject.SetActive(on);
+            if (!on) return;
+            _shieldKey.anchoredPosition = new Vector2(_shieldKeyAt.x * side, _shieldKeyAt.y);
+            _shieldKey.localScale = Vector3.one * (1.04f + .07f * Mathf.Sin(Time.time * 18));
         }
 
         public void Cheer(float seconds) => _cheerUntil = Time.time + seconds;
@@ -105,9 +157,10 @@ namespace Game.Features.BombPass
         void Update()
         {
             float t = Time.time;
-            bool up = Holding || t < _cheerUntil;
+            bool stunned = Stunned, up = !stunned && (Holding || t < _cheerUntil);
+            if (_dizzy.activeSelf != (Out || stunned)) _dizzy.SetActive(Out || stunned);
             if (_look != null) _body.sprite = up && _look.Yell != null ? _look.Yell : _look.Normal;
-            _body.color = Out ? _outColor : Blocked ? BlockedColor : Dim ? DimColor : Color.white;
+            _body.color = Out ? _outColor : Blocked ? BlockedColor : stunned || Dim ? DimColor : Color.white;
             if (_lock.activeSelf != Blocked) _lock.SetActive(Blocked);
             if (_arrow.gameObject.activeSelf != Pickable) _arrow.gameObject.SetActive(Pickable);
             if (Pickable) _arrow.anchoredPosition = _arrowAt + new Vector2(0, 12 * Mathf.Abs(Mathf.Sin(t * 5)));
@@ -118,6 +171,7 @@ namespace Game.Features.BombPass
             float k2 = _pop * (mark ? 1.07f : 1);
             _bob.localScale = new Vector3(k2, k2 * (Out ? 1 : breathe), 1);
             _bob.anchoredPosition = new Vector2(_shakeX + shiver, 0);
+            _bob.localEulerAngles = new Vector3(0, 0, stunned ? 7 * Mathf.Sin(t * 11) : 0);
 
             _ring.sprite = Danger ? _ringDanger : Holding ? _ringHold : IsMe ? _ringMe : _ringSeat;
             _ring.color = new Color(1, 1, 1, Out ? .35f : Danger ? .75f + .25f * Mathf.Sin(t * 14) : 1);
@@ -131,7 +185,8 @@ namespace Game.Features.BombPass
                 _target.color = new Color(1, 1, 1, mark ? 1 : .55f + .35f * beat);
                 _target.rectTransform.localScale = Vector3.one * (mark ? 1.12f : 1 + .06f * beat);
             }
-            if (Out) _dizzy.transform.localScale = new Vector3(1 + .05f * Mathf.Sin(t * 5), 1 + .12f * Mathf.Sin(t * 5 + 1), 1);
+            ((RectTransform)_dizzy.transform).anchoredPosition = _dizzyAt - new Vector2(0, Holding ? 75 : 0);   // đang cầm bom thì sao hạ xuống ngang mặt cho khỏi khuất sau bom
+            if (Out || stunned) _dizzy.transform.localScale = new Vector3(1 + .05f * Mathf.Sin(t * 5), 1 + .12f * Mathf.Sin(t * 5 + 1), 1);
         }
     }
 }

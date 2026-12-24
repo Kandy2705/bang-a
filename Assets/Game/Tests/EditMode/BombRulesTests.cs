@@ -117,6 +117,7 @@ namespace Game.Tests
         [Test]
         public void BotsPlayWholeGames()
         {
+            int blocked = 0, missed = 0, all = 0;
             for (int seed = 0; seed < 300; seed++)
             {
                 int n = 2 + seed % 7;
@@ -124,6 +125,8 @@ namespace Game.Tests
                 var outs = new List<int>(); int rounds = 0, throws = 0;
                 g.RoundStarted += (r, h, ms) => { rounds++; Assert.IsTrue(g.State.Alive[h]); };
                 g.Thrown += (a, b, ms) => { throws++; Assert.IsTrue(g.State.Alive[a] && g.State.Alive[b] && a != b); CollectionAssert.Contains(BombRules.Neighbors(g.State, a), b, "bot ném cho người ngồi xa"); };
+                g.Thrown += (a, b, ms) => { all++; if (g.Bounced) blocked++; };
+                g.Stunned += (seat, ms) => { missed++; Assert.IsTrue(g.State.Alive[seat]); };
                 g.Exploded += seat => outs.Add(seat);
                 g.Start(0);
                 long now = 0;
@@ -134,6 +137,8 @@ namespace Game.Tests
                 Assert.Greater(throws, rounds);
                 Assert.IsTrue(g.State.Alive[g.State.Winner]);
             }
+            Assert.That(blocked / (float)all, Is.InRange(.04f, .25f), "bot đỡ khiên quá ít hoặc quá nhiều");
+            Assert.Greater(missed, 50, "bot không bao giờ mở khiên hụt");
         }
 
         [Test]
@@ -196,14 +201,16 @@ namespace Game.Tests
             {
                 var g = Referee(4, seed, _ => true, new BombConfig { MaxOut = 1 }, 2);
                 long now = 0, boom = -1, blew = -1;
+                int late = 0;   // hết giờ rồi mà bom còn dội khiên thì nổ trễ thêm mỗi lần một cú bay
+                g.Thrown += (a, b, ms) => { if (boom >= 0 && now >= boom - 1) late++; };
                 void Check() { if (boom < 0) boom = now + g.FuseLeftMs; Assert.AreEqual(boom, now + g.FuseLeftMs, 1.5, "đồng hồ nhảy giờ"); }
                 g.RoundStarted += (r, h, ms) => { Check(); Assert.GreaterOrEqual(g.FuseLeftMs - ms, 6000); };
-                g.Thrown += (a, b, ms) => Check();
+                g.Thrown += (a, b, ms) => { if (late == 0) Check(); };
                 g.StageChanged += stage => { Check(); if (stage == BombStage.Danger) Assert.AreEqual(g.State.Cfg.DangerMs, g.FuseLeftMs, 1.5); };
                 g.Exploded += s => blew = now;
                 g.Start(0);
                 while (blew < 0 && now < 60000) g.Tick(++now);
-                Assert.That(blew, Is.InRange(boom - 1, boom + g.State.Cfg.FlyMs + g.State.Cfg.LateBoomMs + 1));
+                Assert.That(blew, Is.InRange(boom - 1, boom + (g.State.Cfg.FlyMs + g.State.Cfg.LateBoomMs) * (1 + late) + 1));
             }
         }
 
@@ -233,6 +240,116 @@ namespace Game.Tests
             land = land - 50 + g.State.Cfg.FlyMs;
             Assert.IsTrue(g.Throw(a, h, land - 50));
             Assert.AreEqual(h, g.State.Holder);
+        }
+
+        /* ---------- khiên ---------- */
+        /// <summary>Không có bot, bom đã nằm trên tay một người và vừa được ném sang người kế bên lúc <paramref name="at"/>.</summary>
+        static BombReferee Thrown(int n, int seed, out int from, out int to, out long at, BombConfig cfg = null)
+        {
+            var g = Referee(n, seed, _ => false, cfg ?? new BombConfig { HoldMs = 0 });
+            g.Start(0);
+            at = g.State.Cfg.FirstReadyMs + 100;
+            g.Tick(at);
+            from = g.State.Holder; to = BombRules.Targets(g.State)[0];
+            Assert.IsTrue(g.Throw(from, to, at));
+            return g;
+        }
+
+        [Test]
+        public void ShieldInTime_BombGoesBackToTheThrower()
+        {
+            var g = Thrown(5, 1, out int from, out int to, out long at);
+            long land = at + g.State.Cfg.FlyMs, now = 0, back = -1;
+            int stunned = 0;
+            g.Thrown += (a, b, ms) => { Assert.AreEqual((to, from), (a, b)); Assert.IsTrue(g.Bounced); back = now; };
+            g.Stunned += (s, ms) => stunned++;
+            Assert.IsTrue(g.Shield(to, true, land - 250));
+            Assert.IsFalse(g.Shield(to, true, land - 200), "khiên đang mở mà mở thêm");
+            for (now = land - 200; now < land + g.State.Cfg.FlyMs + 2000; now++) g.Tick(now);
+            Assert.AreEqual(land, back, "bom dội ngay lúc chạm khiên");
+            Assert.AreEqual(from, g.State.Holder);
+            Assert.AreEqual(0, stunned, "đỡ được mà vẫn choáng");
+            Assert.AreEqual(to, BombRules.BlockedTarget(g.State), "bị dội rồi thì phải ném sang bên kia");
+        }
+
+        [Test]
+        public void ShieldTooEarly_StunsForOneSecond()
+        {
+            var g = Thrown(5, 2, out int from, out int to, out long at);
+            var c = g.State.Cfg;
+            long stunAt = -1, now = at;
+            g.Stunned += (s, ms) => { Assert.AreEqual((to, 1000), (s, ms)); stunAt = now; };
+            Assert.IsTrue(g.Shield(to, true, at));
+            for (; now <= at + c.FlyMs + 50; now++) g.Tick(now);
+            Assert.AreEqual(at + c.ShieldMs, stunAt);
+            Assert.AreEqual(to, g.State.Holder, "mở sớm thì bom vẫn trúng");
+            int next = BombRules.Targets(g.State).First(i => i != from);
+            Assert.IsFalse(g.Throw(to, next, stunAt + 900), "đang choáng mà ném được");
+            Assert.IsFalse(g.Shield(to, false, stunAt + 950), "đang choáng mà mở khiên được");
+            Assert.IsTrue(g.Throw(to, next, stunAt + 1001));
+        }
+
+        [Test]
+        public void ShieldWithNoBombComing_AlsoStuns_AndHolderCannotShield()
+        {
+            var g = Thrown(5, 3, out int from, out int to, out long at);
+            int hit = -1, far = Enumerable.Range(0, 5).First(i => i != from && i != to);
+            g.Stunned += (s, ms) => hit = s;
+            Assert.IsTrue(g.Shield(far, false, at + 10));
+            g.Tick(at + 10 + g.State.Cfg.ShieldMs);
+            Assert.AreEqual(far, hit);
+            g.Tick(at + 3000);
+            Assert.IsFalse(g.State.Stun[far]);
+            hit = -1;
+            Assert.IsFalse(g.Shield(to, false, at + 3000), "đang cầm bom mà mở khiên");
+            g.Tick(at + 5000);
+            Assert.AreEqual(-1, hit);
+        }
+
+        [Test]
+        public void ShieldPressedInTime_ButTheMessageIsLate_StillCounts()
+        {
+            foreach (var (late, incoming, ok) in new[] { (300, true, true), (300, false, false), (500, true, false) })
+            {
+                var g = Thrown(4, 4, out int from, out int to, out long at);
+                Assert.AreEqual(ok, g.Shield(to, incoming, at + g.State.Cfg.FlyMs + late), $"trễ {late}, đang bay tới: {incoming}");
+                Assert.AreEqual(ok ? from : to, g.State.Holder);
+            }
+        }
+
+        [Test]
+        public void OutOfTimeInTheAir_ShieldSendsTheBoomBack()
+        {
+            var g = Thrown(4, 5, out int a, out int b, out long now);
+            int seat = -1;
+            g.Exploded += s => seat = s;
+            g.Tick(now += g.State.Cfg.FlyMs);
+            while (seat < 0 && now < 60000)
+            {
+                int from = g.State.Holder, to = BombRules.Targets(g.State)[0];
+                Assert.IsTrue(g.Throw(from, to, now));
+                bool last = g.FuseLeftMs < g.State.Cfg.FlyMs;
+                long land = now + g.State.Cfg.FlyMs;
+                if (last) Assert.IsTrue(g.Shield(to, true, land - 100));
+                now = land; g.Tick(now);
+                if (!last) continue;
+                Assert.AreEqual(from, g.State.Holder);
+                g.Tick(now += 2000);
+                Assert.AreEqual(from, seat, "bom hết giờ dội về thì người ném bị loại");
+            }
+            Assert.GreaterOrEqual(seat, 0);
+        }
+
+        [Test]
+        public void FirstBombOfTheRound_BouncesToANeighbor()
+        {
+            var g = Referee(5, 6, _ => false);
+            g.Start(0);
+            int me = g.State.Holder, to = -1;
+            g.Thrown += (a, b, ms) => to = b;
+            Assert.IsTrue(g.Shield(me, true, g.State.Cfg.FirstReadyMs - 200));
+            g.Tick(g.State.Cfg.FirstReadyMs);
+            CollectionAssert.Contains(BombRules.Neighbors(g.State, me), to);
         }
 
         [Test]

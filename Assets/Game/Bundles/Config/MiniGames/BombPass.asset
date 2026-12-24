@@ -19,10 +19,12 @@ MonoBehaviour:
   Help: "<color=#FFE14D>C\u1EA7m bom:</color> ch\u1EA1m ng\u01B0\u1EDDi ng\u1ED3i
     c\u1EA1nh \u0111\u1EC3 n\xE9m, ho\u1EB7c b\u1EA5m <b>A</b> sang tr\xE1i, <b>D</b>
     sang ph\u1EA3i.\nC\u1EA7m qu\xE1 <color=#FFE14D>3 gi\xE2y</color> th\xEC bom
-    t\u1EF1 bay sang m\u1ED9t ng\u01B0\u1EDDi k\u1EBF b\xEAn.\nHai ng\u01B0\u1EDDi
-    chuy\u1EC1n qua l\u1EA1i xong 1 v\xF2ng th\xEC ph\u1EA3i <color=#FFE14D>n\xE9m
-    sang b\xEAn kia</color>.\n<color=#FFE14D>H\u1EBFt gi\u1EDD tr\xEAn bom:</color>
-    \u0111ang \u1EDF tay ai th\xEC ng\u01B0\u1EDDi \u0111\xF3 b\u1ECB lo\u1EA1i.\n\nB\u1ECB
+    t\u1EF1 bay sang m\u1ED9t ng\u01B0\u1EDDi k\u1EBF b\xEAn.\n<color=#FFE14D>Khi\xEAn:</color>
+    bom bay t\u1EDBi th\xEC b\u1EA5m <b>Space</b> \u0111\u1EC3 d\u1ED9i v\u1EC1.
+    B\u1EA5m h\u1EE5t th\xEC cho\xE1ng 1 gi\xE2y.\nHai ng\u01B0\u1EDDi chuy\u1EC1n
+    qua l\u1EA1i xong 1 v\xF2ng th\xEC ph\u1EA3i <color=#FFE14D>n\xE9m sang b\xEAn
+    kia</color>.\n<color=#FFE14D>H\u1EBFt gi\u1EDD tr\xEAn bom:</color> \u0111ang
+    \u1EDF tay ai th\xEC ng\u01B0\u1EDDi \u0111\xF3 b\u1ECB lo\u1EA1i.\n\nB\u1ECB
     lo\u1EA1i v\u1EABn xem v\xE0 n\xF3i chuy\u1EC7n \u0111\u01B0\u1EE3c.\n\n<color=#FFE14D>T\u1EA1m
     d\u1EEBng:</color> P / Esc (c\u1EA3 ph\xF2ng c\xF9ng d\u1EEBng)."
   _screen: MiniGames/BombPassUI

@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Game.Features.BombPass
 {
-    /// <summary>Nút to ở một bên màn hình điện thoại: chuyền bom sang bên đó. Chưa tới lượt hoặc bên đó bị chặn thì mờ.</summary>
+    /// <summary>Nút to trên màn hình điện thoại: chuyền bom sang một bên, hoặc mở khiên. Chưa bấm được thì mờ.</summary>
     public class ThrowButtonView : MonoBehaviour
     {
         [SerializeField] PressArea _press;
@@ -15,6 +15,9 @@ namespace Game.Features.BombPass
 
         public event Action Pressed;
         public bool Ready { get; private set; }
+        /// <summary>Cần bấm ngay: nút phập phồng.</summary>
+        public bool Urgent { get; set; }
+        float _pop = 1;
 
         void Awake()
         {
@@ -22,10 +25,13 @@ namespace Game.Features.BombPass
             _press.Down += () =>
             {
                 if (!Ready) return;
-                Tweener.Run(200, k => _face.localScale = Vector3.one * (1 - .12f * Mathf.Sin(k * Mathf.PI)), () => _face.localScale = Vector3.one, _face);
+                Tweener.Run(200, k => _pop = 1 - .12f * Mathf.Sin(k * Mathf.PI), () => _pop = 1, this);
                 Pressed?.Invoke();
             };
         }
+
+        void OnEnable() => _pop = 1;
+        void Update() => _face.localScale = Vector3.one * (_pop * (Urgent ? 1.08f + .06f * Mathf.Sin(Time.time * 18) : 1));
 
         public void SetReady(bool on) { Ready = on; _group.alpha = on ? 1 : _idleAlpha; }
     }

@@ -139,6 +139,9 @@ namespace BangA.Server
                 case NetType.Throw:
                     if (!_paused && at >= 0) _bomb?.Throw(at, m.target, _clock.ElapsedMilliseconds);
                     return;
+                case NetType.Shield:
+                    if (!_paused && at >= 0) _bomb?.Shield(at, m.on, _clock.ElapsedMilliseconds);
+                    return;
                 case NetType.Again:
                     if (seat != _host || _state != RoomState.Over) return;
                     BackToLobby();
