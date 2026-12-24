@@ -1318,7 +1318,7 @@ RectTransform:
   m_GameObject: {fileID: 4294692345816327298}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.84, y: 0.84, z: 0.84}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 6844188891890453227}
@@ -1385,7 +1385,7 @@ MonoBehaviour:
     Pivot: {x: 0.5, y: 0.5}
     Position: {x: -230, y: 115}
     Size: {x: 760, y: 110}
-    Scale: 1
+    Scale: 0.84
   Portrait:
     AnchorMin: {x: 0.5, y: 0}
     AnchorMax: {x: 0.5, y: 0}
@@ -3907,6 +3907,18 @@ PrefabInstance:
       value: 150
       objectReference: {fileID: 0}
     - target: {fileID: 1461594224393776606, guid: a78682199aae842be99fc31604d8667f, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.84
+      objectReference: {fileID: 0}
+    - target: {fileID: 1461594224393776606, guid: a78682199aae842be99fc31604d8667f, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.84
+      objectReference: {fileID: 0}
+    - target: {fileID: 1461594224393776606, guid: a78682199aae842be99fc31604d8667f, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.84
+      objectReference: {fileID: 0}
+    - target: {fileID: 1461594224393776606, guid: a78682199aae842be99fc31604d8667f, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
       objectReference: {fileID: 0}
@@ -4042,7 +4054,7 @@ MonoBehaviour:
     Pivot: {x: 0.5, y: 0.5}
     Position: {x: -230, y: 115}
     Size: {x: 440, y: 150}
-    Scale: 1
+    Scale: 0.84
   Portrait:
     AnchorMin: {x: 0.5, y: 0}
     AnchorMax: {x: 0.5, y: 0}

@@ -36,7 +36,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
   m_AnchoredPosition: {x: 0, y: -4}
-  m_SizeDelta: {x: 760, y: 171.71548}
+  m_SizeDelta: {x: 580, y: 131.04947}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &5203944312150028336
 CanvasRenderer:
@@ -110,8 +110,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 17.100002}
-  m_SizeDelta: {x: -258.4, y: -49.4}
+  m_AnchoredPosition: {x: 0, y: 13.05}
+  m_SizeDelta: {x: -174, y: -37.699997}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2858203961915764254
 CanvasRenderer:
@@ -168,12 +168,12 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 60
+  m_fontSize: 43.5
   m_fontSizeBase: 60
   m_fontWeight: 400
   m_enableAutoSizing: 1
-  m_fontSizeMin: 30
-  m_fontSizeMax: 60
+  m_fontSizeMin: 26.1
+  m_fontSizeMax: 43.5
   m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
@@ -248,8 +248,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: 0, y: -85}
-  m_SizeDelta: {x: 280, y: 243}
+  m_AnchoredPosition: {x: 0, y: -65}
+  m_SizeDelta: {x: 215, y: 186}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &6677956743804874184
 CanvasRenderer:
@@ -305,15 +305,15 @@ MonoBehaviour:
     AnchorMin: {x: 0.5, y: 1}
     AnchorMax: {x: 0.5, y: 1}
     Pivot: {x: 0.5, y: 0.5}
-    Position: {x: 0, y: -85}
-    Size: {x: 280, y: 243}
+    Position: {x: 0, y: -65}
+    Size: {x: 215, y: 186}
     Scale: 1
   Portrait:
     AnchorMin: {x: 0.5, y: 0.5}
     AnchorMax: {x: 0.5, y: 0.5}
     Pivot: {x: 0.5, y: 0.5}
-    Position: {x: -194, y: 0}
-    Size: {x: 280, y: 243}
+    Position: {x: -180, y: 0}
+    Size: {x: 215, y: 186}
     Scale: 1
 --- !u!1 &449692820749650138
 GameObject:
@@ -350,8 +350,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0}
   m_AnchorMax: {x: 0.5, y: 0}
-  m_AnchoredPosition: {x: 0, y: 30}
-  m_SizeDelta: {x: 300, y: 60}
+  m_AnchoredPosition: {x: 0, y: 24}
+  m_SizeDelta: {x: 240, y: 48}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &6696433356797727927
 CanvasRenderer:
@@ -408,12 +408,12 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 46
+  m_fontSize: 38
   m_fontSizeBase: 46
   m_fontWeight: 400
   m_enableAutoSizing: 1
-  m_fontSizeMin: 23
-  m_fontSizeMax: 46
+  m_fontSizeMin: 22.800001
+  m_fontSizeMax: 38
   m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
@@ -469,15 +469,15 @@ MonoBehaviour:
     AnchorMin: {x: 0.5, y: 0}
     AnchorMax: {x: 0.5, y: 0}
     Pivot: {x: 0.5, y: 0.5}
-    Position: {x: 0, y: 30}
-    Size: {x: 300, y: 60}
+    Position: {x: 0, y: 24}
+    Size: {x: 240, y: 48}
     Scale: 1
   Portrait:
     AnchorMin: {x: 0.5, y: 0.5}
     AnchorMax: {x: 0.5, y: 0.5}
     Pivot: {x: 0.5, y: 0.5}
-    Position: {x: 134, y: 0}
-    Size: {x: 340, y: 120}
+    Position: {x: 110, y: 0}
+    Size: {x: 320, y: 100}
     Scale: 1
 --- !u!1 &999020206466928715
 GameObject:
@@ -514,8 +514,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: 88, y: -18}
-  m_SizeDelta: {x: 80, y: 80}
+  m_AnchoredPosition: {x: 68, y: -14}
+  m_SizeDelta: {x: 62, y: 62}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1169518877741140285
 CanvasRenderer:
@@ -571,15 +571,15 @@ MonoBehaviour:
     AnchorMin: {x: 0.5, y: 1}
     AnchorMax: {x: 0.5, y: 1}
     Pivot: {x: 0.5, y: 0.5}
-    Position: {x: 88, y: -18}
-    Size: {x: 80, y: 80}
+    Position: {x: 68, y: -14}
+    Size: {x: 62, y: 62}
     Scale: 1
   Portrait:
     AnchorMin: {x: 0.5, y: 0.5}
     AnchorMax: {x: 0.5, y: 0.5}
     Pivot: {x: 0.5, y: 0.5}
-    Position: {x: -106, y: 75}
-    Size: {x: 80, y: 80}
+    Position: {x: -112, y: 52}
+    Size: {x: 62, y: 62}
     Scale: 1
 --- !u!1 &1040288761314249231
 GameObject:
@@ -674,7 +674,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: -20}
-  m_SizeDelta: {x: 1196, y: 421}
+  m_SizeDelta: {x: 992, y: 340.8684}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &3049038523573888274
 CanvasRenderer:
@@ -731,14 +731,14 @@ MonoBehaviour:
     AnchorMax: {x: 0.5, y: 0.5}
     Pivot: {x: 0.5, y: 0.5}
     Position: {x: 0, y: -20}
-    Size: {x: 1196, y: 421}
+    Size: {x: 992, y: 340.8684}
     Scale: 1
   Portrait:
     AnchorMin: {x: 0.5, y: 0.5}
     AnchorMax: {x: 0.5, y: 0.5}
     Pivot: {x: 0.5, y: 0.5}
     Position: {x: 0, y: -20}
-    Size: {x: 744, y: 981}
+    Size: {x: 628, y: 786.8684}
     Scale: 1
 --- !u!1 &1839508752862759110
 GameObject:
@@ -776,7 +776,7 @@ RectTransform:
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: -8, y: -8}
-  m_SizeDelta: {x: 104, y: 104}
+  m_SizeDelta: {x: 84, y: 84}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7256721363230897289
 CanvasRenderer:
@@ -864,8 +864,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0}
   m_AnchorMax: {x: 0.5, y: 0}
-  m_AnchoredPosition: {x: 0, y: 30}
-  m_SizeDelta: {x: 300, y: 60}
+  m_AnchoredPosition: {x: 0, y: 24}
+  m_SizeDelta: {x: 240, y: 48}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1592100252230970048
 CanvasRenderer:
@@ -922,12 +922,12 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 46
+  m_fontSize: 38
   m_fontSizeBase: 46
   m_fontWeight: 400
   m_enableAutoSizing: 1
-  m_fontSizeMin: 23
-  m_fontSizeMax: 46
+  m_fontSizeMin: 22.800001
+  m_fontSizeMax: 38
   m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
@@ -983,15 +983,15 @@ MonoBehaviour:
     AnchorMin: {x: 0.5, y: 0}
     AnchorMax: {x: 0.5, y: 0}
     Pivot: {x: 0.5, y: 0.5}
-    Position: {x: 0, y: 30}
-    Size: {x: 300, y: 60}
+    Position: {x: 0, y: 24}
+    Size: {x: 240, y: 48}
     Scale: 1
   Portrait:
     AnchorMin: {x: 0.5, y: 0.5}
     AnchorMax: {x: 0.5, y: 0.5}
     Pivot: {x: 0.5, y: 0.5}
-    Position: {x: 134, y: 0}
-    Size: {x: 340, y: 120}
+    Position: {x: 110, y: 0}
+    Size: {x: 320, y: 100}
     Scale: 1
 --- !u!1 &3896199058763080904
 GameObject:
@@ -1028,8 +1028,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: -200, y: -260}
-  m_SizeDelta: {x: 4, y: 254}
+  m_AnchoredPosition: {x: -166, y: -207.86842}
+  m_SizeDelta: {x: 4, y: 198}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &3151245812327331397
 CanvasRenderer:
@@ -1085,15 +1085,15 @@ MonoBehaviour:
     AnchorMin: {x: 0.5, y: 1}
     AnchorMax: {x: 0.5, y: 1}
     Pivot: {x: 0.5, y: 0.5}
-    Position: {x: -200, y: -260}
-    Size: {x: 4, y: 254}
+    Position: {x: -166, y: -207.86842}
+    Size: {x: 4, y: 198}
     Scale: 1
   Portrait:
     AnchorMin: {x: 0.5, y: 1}
     AnchorMax: {x: 0.5, y: 1}
     Pivot: {x: 0.5, y: 0.5}
-    Position: {x: 0, y: -383}
-    Size: {x: 608, y: 4}
+    Position: {x: 0, y: -304.8684}
+    Size: {x: 540, y: 4}
     Scale: 1
 --- !u!1 &3974246209474114169
 GameObject:
@@ -1130,8 +1130,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: 0, y: -85}
-  m_SizeDelta: {x: 200, y: 200}
+  m_AnchoredPosition: {x: 0, y: -65}
+  m_SizeDelta: {x: 154, y: 154}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &22600527287555846
 CanvasRenderer:
@@ -1187,15 +1187,15 @@ MonoBehaviour:
     AnchorMin: {x: 0.5, y: 1}
     AnchorMax: {x: 0.5, y: 1}
     Pivot: {x: 0.5, y: 0.5}
-    Position: {x: 0, y: -85}
-    Size: {x: 200, y: 200}
+    Position: {x: 0, y: -65}
+    Size: {x: 154, y: 154}
     Scale: 1
   Portrait:
     AnchorMin: {x: 0.5, y: 0.5}
     AnchorMax: {x: 0.5, y: 0.5}
     Pivot: {x: 0.5, y: 0.5}
-    Position: {x: -194, y: 0}
-    Size: {x: 200, y: 200}
+    Position: {x: -180, y: 0}
+    Size: {x: 154, y: 154}
     Scale: 1
 --- !u!1 &4731372687473567424
 GameObject:
@@ -1232,8 +1232,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: 200, y: -260}
-  m_SizeDelta: {x: 4, y: 254}
+  m_AnchoredPosition: {x: 166, y: -207.86842}
+  m_SizeDelta: {x: 4, y: 198}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &4985879429263156844
 CanvasRenderer:
@@ -1289,15 +1289,15 @@ MonoBehaviour:
     AnchorMin: {x: 0.5, y: 1}
     AnchorMax: {x: 0.5, y: 1}
     Pivot: {x: 0.5, y: 0.5}
-    Position: {x: 200, y: -260}
-    Size: {x: 4, y: 254}
+    Position: {x: 166, y: -207.86842}
+    Size: {x: 4, y: 198}
     Scale: 1
   Portrait:
     AnchorMin: {x: 0.5, y: 1}
     AnchorMax: {x: 0.5, y: 1}
     Pivot: {x: 0.5, y: 0.5}
-    Position: {x: 0, y: -683}
-    Size: {x: 608, y: 4}
+    Position: {x: 0, y: -546.8684}
+    Size: {x: 540, y: 4}
     Scale: 1
 --- !u!1 &5629512599439834752
 GameObject:
@@ -1409,8 +1409,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: -400, y: -260}
-  m_SizeDelta: {x: 300, y: 254}
+  m_AnchoredPosition: {x: -332, y: -207.86842}
+  m_SizeDelta: {x: 240, y: 198}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &6987206246628031847
 MonoBehaviour:
@@ -1428,15 +1428,15 @@ MonoBehaviour:
     AnchorMin: {x: 0.5, y: 1}
     AnchorMax: {x: 0.5, y: 1}
     Pivot: {x: 0.5, y: 0.5}
-    Position: {x: -400, y: -260}
-    Size: {x: 300, y: 254}
+    Position: {x: -332, y: -207.86842}
+    Size: {x: 240, y: 198}
     Scale: 1
   Portrait:
     AnchorMin: {x: 0.5, y: 1}
     AnchorMax: {x: 0.5, y: 1}
     Pivot: {x: 0.5, y: 0.5}
-    Position: {x: 0, y: -233}
-    Size: {x: 608, y: 200}
+    Position: {x: 0, y: -183.86842}
+    Size: {x: 540, y: 150}
     Scale: 1
 --- !u!1 &5960104734110349884
 GameObject:
@@ -1474,8 +1474,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: 0, y: -260}
-  m_SizeDelta: {x: 300, y: 254}
+  m_AnchoredPosition: {x: 0, y: -207.86842}
+  m_SizeDelta: {x: 240, y: 198}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &5802350198965764725
 MonoBehaviour:
@@ -1493,15 +1493,15 @@ MonoBehaviour:
     AnchorMin: {x: 0.5, y: 1}
     AnchorMax: {x: 0.5, y: 1}
     Pivot: {x: 0.5, y: 0.5}
-    Position: {x: 0, y: -260}
-    Size: {x: 300, y: 254}
+    Position: {x: 0, y: -207.86842}
+    Size: {x: 240, y: 198}
     Scale: 1
   Portrait:
     AnchorMin: {x: 0.5, y: 1}
     AnchorMax: {x: 0.5, y: 1}
     Pivot: {x: 0.5, y: 0.5}
-    Position: {x: 0, y: -533}
-    Size: {x: 608, y: 200}
+    Position: {x: 0, y: -425.8684}
+    Size: {x: 540, y: 150}
     Scale: 1
 --- !u!1 &6831211327771697057
 GameObject:
@@ -1538,8 +1538,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0}
   m_AnchorMax: {x: 0.5, y: 0}
-  m_AnchoredPosition: {x: 0, y: 30}
-  m_SizeDelta: {x: 300, y: 60}
+  m_AnchoredPosition: {x: 0, y: 24}
+  m_SizeDelta: {x: 240, y: 48}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &5279015501422171135
 CanvasRenderer:
@@ -1596,12 +1596,12 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 46
+  m_fontSize: 38
   m_fontSizeBase: 46
   m_fontWeight: 400
   m_enableAutoSizing: 1
-  m_fontSizeMin: 23
-  m_fontSizeMax: 46
+  m_fontSizeMin: 22.800001
+  m_fontSizeMax: 38
   m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
@@ -1657,15 +1657,15 @@ MonoBehaviour:
     AnchorMin: {x: 0.5, y: 0}
     AnchorMax: {x: 0.5, y: 0}
     Pivot: {x: 0.5, y: 0.5}
-    Position: {x: 0, y: 30}
-    Size: {x: 300, y: 60}
+    Position: {x: 0, y: 24}
+    Size: {x: 240, y: 48}
     Scale: 1
   Portrait:
     AnchorMin: {x: 0.5, y: 0.5}
     AnchorMax: {x: 0.5, y: 0.5}
     Pivot: {x: 0.5, y: 0.5}
-    Position: {x: 134, y: 0}
-    Size: {x: 340, y: 120}
+    Position: {x: 110, y: 0}
+    Size: {x: 320, y: 100}
     Scale: 1
 --- !u!1 &7831095151990007362
 GameObject:
@@ -1702,8 +1702,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: 0, y: -85}
-  m_SizeDelta: {x: 220, y: 182}
+  m_AnchoredPosition: {x: 0, y: -65}
+  m_SizeDelta: {x: 170, y: 140}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &9177643561127371886
 CanvasRenderer:
@@ -1759,15 +1759,15 @@ MonoBehaviour:
     AnchorMin: {x: 0.5, y: 1}
     AnchorMax: {x: 0.5, y: 1}
     Pivot: {x: 0.5, y: 0.5}
-    Position: {x: 0, y: -85}
-    Size: {x: 220, y: 182}
+    Position: {x: 0, y: -65}
+    Size: {x: 170, y: 140}
     Scale: 1
   Portrait:
     AnchorMin: {x: 0.5, y: 0.5}
     AnchorMax: {x: 0.5, y: 0.5}
     Pivot: {x: 0.5, y: 0.5}
-    Position: {x: -194, y: 0}
-    Size: {x: 220, y: 182}
+    Position: {x: -180, y: 0}
+    Size: {x: 170, y: 140}
     Scale: 1
 --- !u!1 &9214285333895318620
 GameObject:
@@ -1804,8 +1804,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: 400, y: -260}
-  m_SizeDelta: {x: 300, y: 254}
+  m_AnchoredPosition: {x: 332, y: -207.86842}
+  m_SizeDelta: {x: 240, y: 198}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &4248749233508836100
 MonoBehaviour:
@@ -1823,13 +1823,13 @@ MonoBehaviour:
     AnchorMin: {x: 0.5, y: 1}
     AnchorMax: {x: 0.5, y: 1}
     Pivot: {x: 0.5, y: 0.5}
-    Position: {x: 400, y: -260}
-    Size: {x: 300, y: 254}
+    Position: {x: 332, y: -207.86842}
+    Size: {x: 240, y: 198}
     Scale: 1
   Portrait:
     AnchorMin: {x: 0.5, y: 1}
     AnchorMax: {x: 0.5, y: 1}
     Pivot: {x: 0.5, y: 0.5}
-    Position: {x: 0, y: -833}
-    Size: {x: 608, y: 200}
+    Position: {x: 0, y: -667.8684}
+    Size: {x: 540, y: 150}
     Scale: 1
