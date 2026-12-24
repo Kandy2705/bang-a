@@ -6,7 +6,6 @@ using Game.Features.MiniGames;
 using Game.Features.Online.Shared;
 using Game.Foundation.UI;
 using Game.Foundation.UI.Common;
-using TMPro;
 using UnityEngine;
 
 namespace Game.Features.Party
@@ -23,7 +22,6 @@ namespace Game.Features.Party
         [SerializeField] RuleChip[] _people;
         [SerializeField] RuleChip[] _rounds;
         [SerializeField] RuleChip[] _bots;
-        [SerializeField] TMP_Text _summary;
 
         /// <summary>Chủ phòng vừa đổi lựa chọn.</summary>
         public event Action<NetSettings> Changed;
@@ -33,9 +31,8 @@ namespace Game.Features.Party
         MiniGameCatalogSO _catalog;
         NetSettings _s;
         int _inRoom;
-        string _locked = "";   // vì sao không đổi được, rỗng là đổi được
+        bool _locked;
 
-        bool Locked => _locked.Length > 0;
         /// <summary>Số người sẽ chơi: phòng đông hơn số đã chọn thì mọi người đều được chơi.</summary>
         int People => Mathf.Max(_s.fillTo, _inRoom);
 
@@ -52,8 +49,8 @@ namespace Game.Features.Party
         }
 
         /// <param name="inRoom">Số người đang có trong phòng: không chọn ít hơn được.</param>
-        /// <param name="locked">Vì sao người này không đổi được luật, rỗng nếu đổi được.</param>
-        public void Bind(MiniGameCatalogSO catalog, NetSettings settings, int inRoom, string locked)
+        /// <param name="locked">Chỉ xem, không đổi được: không phải chủ phòng, hoặc đang chơi.</param>
+        public void Bind(MiniGameCatalogSO catalog, NetSettings settings, int inRoom, bool locked)
         {
             if (_catalog != catalog)
             {
@@ -69,7 +66,7 @@ namespace Game.Features.Party
                     _cards[i].Clicked += () => Toggle(g);
                 }
             }
-            _s = Copy(settings); _inRoom = inRoom; _locked = locked ?? "";
+            _s = Copy(settings); _inRoom = inRoom; _locked = locked;
             Refresh();
         }
 
@@ -86,7 +83,7 @@ namespace Game.Features.Party
 
         void Change(Action<NetSettings> set)
         {
-            if (Locked) return;
+            if (_locked) return;
             var s = Copy(_s);
             set(s);
             _s = s;
@@ -101,20 +98,11 @@ namespace Game.Features.Party
             for (int i = 0; i < _catalog.Games.Count; i++)
             {
                 var g = _catalog.Games[i];
-                _cards[i].SetState((_s.games & (1 << g.Id)) != 0, people < g.MinPlayers ? $"Cần ít nhất {g.MinPlayers} người" : people > g.MaxPlayers ? $"Nhiều nhất {g.MaxPlayers} người" : "");
+                _cards[i].SetState((_s.games & (1 << g.Id)) != 0, people < g.MinPlayers || people > g.MaxPlayers);
             }
-            foreach (var c in _people) c.SetState(c.Value == people, Locked || c.Value < _inRoom);
-            foreach (var c in _rounds) c.SetState(c.Value == _s.rounds, Locked || c.Value > most);
-            foreach (var c in _bots) c.SetState(c.Value == _s.level, Locked);
-
-            int left = people - _s.rounds;
-            string win = left == 1 ? "người cuối cùng thắng" : $"{left} người trụ lại cùng thắng";
-            var fit = _catalog.Games.Where(g => (_s.games & (1 << g.Id)) != 0 && people >= g.MinPlayers && people <= g.MaxPlayers).ToList();
-            string note = Locked ? _locked
-                : most < people - 1 ? $"{fit[0].Title} cần ít nhất {fit[0].MinPlayers} người, nên chơi nhiều nhất {most} màn."
-                : fit.Count == 1 ? $"Màn nào cũng chơi {fit[0].Title}."
-                : "Trò của mỗi màn được bốc ngẫu nhiên.";
-            _summary.text = $"Mỗi màn loại 1 người. Sau {_s.rounds} màn, <color=#2E9E4B>{win}</color>.\n{note}";
+            foreach (var c in _people) c.SetState(c.Value == people, _locked || c.Value < _inRoom);
+            foreach (var c in _rounds) c.SetState(c.Value == _s.rounds, _locked || c.Value > most);
+            foreach (var c in _bots) c.SetState(c.Value == _s.level, _locked);
         }
     }
 }

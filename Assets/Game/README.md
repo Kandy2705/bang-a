@@ -50,11 +50,11 @@ Tên hình theo quy ước Solitaire: `btn_`, `ico_`, `cont_`, `bg_`, `fx_`, `ch
 ## Thêm một trò mới
 1. Prefab màn chơi để ở `Bundles/MiniGames/<Trò>/Resources/MiniGames/`, gốc prefab gắn một lớp con của `MiniGame` (xem `BombPassGame`).
    Hình, tiếng riêng của trò chỉ gán trong prefab này. Gán ở scene, `AudioConfig` hay `GameplayConfig` là chúng sẽ nằm trong RAM suốt.
-2. Chuột phải > Create > Game > Mini Game > Trò chơi, để ở `Bundles/Config/MiniGames`: điền số, tên, số người, các dòng luật, kéo prefab vào ô Màn chơi, hình vào ô Icon.
+2. Chuột phải > Create > Game > Mini Game > Trò chơi, để ở `Bundles/Config/MiniGames`: điền số, tên, số người, trang Cách chơi, kéo prefab vào ô Màn chơi, hình vào ô Icon.
 3. Kéo file đó vào `MiniGameCatalog`. Màn Luật chơi tự có thêm thẻ trò này.
 4. Server: thêm số, tên, số người ít nhất và nhiều nhất vào `PartyGames` (`Gameplay/Core/Party.cs`), luật và trọng tài ở `Gameplay/Core`,
    nhánh vào màn trong `Server/BangA.Server/Room.Party.cs`. Số người trong `MiniGameSO` phải khớp (có test kiểm tra).
-5. Trò phải biết loại đúng một người mỗi màn. Màn giới thiệu, kết quả, bị loại và người thắng dùng chung, lấy chữ từ `MiniGameSO`.
+5. Trò phải biết loại đúng một người mỗi màn. Màn giới thiệu, kết quả, bị loại và người thắng dùng chung, lấy tên và hình từ `MiniGameSO`.
 6. `Ctx.Me` là -1 khi người chơi đã bị loại và đang xem: đừng cho bấm.
 
 Màn chơi được tạo khi vào màn và bị huỷ khi hết màn hoặc rời phòng, nên không giữ gì trong đó cho màn sau.

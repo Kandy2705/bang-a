@@ -31,8 +31,7 @@ namespace Game.Features.Gameplay.UI
         [SerializeField] RectTransform _scoreboard;
         [SerializeField] RectTransform _scoreRows;
         [SerializeField] ScoreRowView _scoreRowPrefab;
-        [Tooltip("Màn dừng khi nào, đổi chữ khi hoà điểm thấp nhất")] [SerializeField] TMP_Text _goalText;
-        [Tooltip("Phần đầu bảng điểm và lề dưới")] [SerializeField] float _scoreboardPad = 114;
+        [Tooltip("Lề trên và dưới của bảng điểm")] [SerializeField] float _scoreboardPad = 28;
         [Header("Chơi theo màn")]
         [SerializeField] TMP_Text _roundText;
         [Tooltip("Hiện thay nút Á khi bạn đã bị loại và đang ngồi xem")] [SerializeField] GameObject _watching;
@@ -71,10 +70,6 @@ namespace Game.Features.Gameplay.UI
 
         /// <summary>Đang ngồi xem: không có nút Á.</summary>
         public void SetWatching(bool on) { _watching.SetActive(on); _aaButton.gameObject.SetActive(!on); }
-
-        public void SetGoal(int points, bool tie) => _goalText.text = tie
-            ? "<color=#FFD23F>Hoà thấp nhất!</color>\nChơi tiếp cho rõ ai thua"
-            : $"Màn dừng khi có\nngười đủ <color=#FFD23F>{points} điểm</color>";
 
         /// <summary>Nút Á luôn hiện; máy tính thêm gợi ý phím Space nhỏ bên dưới.</summary>
         public void SetLayout(bool touch, float s, Vector2 toastAnchor)

@@ -74,7 +74,7 @@ namespace Game.Features.BombPass
             _s.Round = round; _s.Holder = holder; _s.From = -1; _s.PairThrows = 0; _s.Stage = BombStage.Calm; _s.Phase = BombPhase.Ready;
             _ui.SetPickable(null);
             _ui.DropBomb(holder, ms);
-            _ui.Hint(round == 1 ? "Bom rơi trúng ai đây…" : "Bom mới tới!");
+            _ui.Hint("");
             Ctx.Sfx.Tick();
             Tweener.Delay(ms, () => { if (step == _step) Landed(holder); }, _ui);
         }
@@ -97,7 +97,7 @@ namespace Game.Features.BombPass
             _ui.SetPickable(null);
             Ctx.Sfx.Play(_throwSound, .8f);
             _ui.ThrowBomb(from, to, ms, () => { if (step == _step) Landed(to); });
-            _ui.Hint($"{NameOf(from)} ném cho {NameOf(to)}!");
+            _ui.Hint("");
         }
 
         void Landed(int seat)
@@ -112,12 +112,12 @@ namespace Game.Features.BombPass
         void Tell()
         {
             if (_s.Phase != BombPhase.Holding) return;
-            if (_s.Holder != _me) { _ui.Hint($"{NameOf(_s.Holder)} đang cầm bom"); return; }
+            if (_s.Holder != _me) { _ui.Hint(""); return; }
             int blocked = BombRules.BlockedTarget(_s);
             var to = BombRules.Targets(_s);
             _ui.SetPickable(to, blocked);
-            string first = _s.Stage == BombStage.Danger ? "<color=#FF8A7A>Sắp nổ rồi, ném mau!</color>" : blocked >= 0 ? "<color=#FFE14D>Hai bạn vừa chuyền qua lại rồi!</color>" : "<color=#FFE14D>Bom đang ở tay bạn!</color>";
-            _ui.Hint(first + "\n" + (blocked >= 0 ? $"Lần này phải ném cho {NameOf(to[0])}" : to.Count == 1 ? $"Ném cho {NameOf(to[0])}" : "Ném cho người ngồi cạnh"), true);
+            _ui.Hint(blocked >= 0 ? $"<color=#FFE14D>Phải ném cho {NameOf(to[0])}!</color>"
+                : _s.Stage == BombStage.Danger ? "<color=#FF8A7A>Ném mau!</color>" : "<color=#FFE14D>Ném cho người kế bên!</color>", true);
         }
 
         /// <summary>Tiếng ngòi cháy: càng gần nổ càng to và gấp.</summary>
@@ -144,7 +144,7 @@ namespace Game.Features.BombPass
             Tweener.Delay(700, () =>
             {
                 if (step != _step) return;
-                _ui.Hint(seat == _me ? "Bạn bị loại rồi!\n<size=75%>Vẫn xem và nói chuyện được</size>" : $"{NameOf(seat)} bị loại!");
+                _ui.Hint(seat == _me ? "Bạn bị loại!" : $"{NameOf(seat)} bị loại!");
                 if (seat == _me) { _ui.SetWatching(true); Ctx.Sfx.Fail(); }
                 foreach (var v in _ui.Players) if (_s.Alive[v.Index]) v.Cheer(1.6f);
             }, _ui);

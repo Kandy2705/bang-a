@@ -6,21 +6,20 @@ using UnityEngine.UI;
 
 namespace Game.Features.Party
 {
-    /// <summary>Giới thiệu màn sắp chơi (SV07): màn mấy, trò gì, luật một dòng, đếm 3 2 1. Trò được nạp phía sau trong lúc này.</summary>
+    /// <summary>Giới thiệu màn sắp chơi (SV07): màn mấy, trò gì, đếm 3 2 1. Trò được nạp phía sau trong lúc này.</summary>
     public class RoundIntroUI : BaseUI
     {
         [SerializeField] TMP_Text _round;
         [SerializeField] TMP_Text _title;
-        [SerializeField] TMP_Text _rule;
         [SerializeField] Image _icon;
         [SerializeField] TMP_Text _count;
         [Tooltip("Chỉ hiện cùng số đếm")] [SerializeField] GameObject[] _countMarks;
 
         int _shown = -1;
 
-        public void Bind(string round, string title, string rule, Sprite icon)
+        public void Bind(string round, string title, Sprite icon)
         {
-            _round.text = round; _title.text = title; _rule.text = rule;
+            _round.text = round; _title.text = title;
             _icon.sprite = icon; _icon.enabled = icon != null;
             _shown = -1;
             SetCount(0);

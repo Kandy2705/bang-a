@@ -12,10 +12,9 @@ namespace Game.Features.Party
         [SerializeField] TMP_Text _title;
         [SerializeField] PlayerCellView[] _safe;
         [SerializeField] PlayerCellView _out;
-        [SerializeField] TMP_Text _reason;
         [SerializeField] TMP_Text _next;
 
-        public void Bind(string title, IList<(string name, Sprite avatar, int? score)> safe, (string name, Sprite avatar, int? score) lost, string reason)
+        public void Bind(string title, IList<(string name, Sprite avatar, int? score)> safe, (string name, Sprite avatar, int? score) lost)
         {
             _title.text = title;
             for (int i = 0; i < _safe.Length; i++)
@@ -24,11 +23,15 @@ namespace Game.Features.Party
                 if (i < safe.Count) _safe[i].Bind(safe[i].name, safe[i].avatar, safe[i].score);
             }
             _out.Bind(lost.name, lost.avatar, lost.score);
-            _reason.text = reason;
             var cell = _out.transform;
             Tweener.Run(700, k => cell.localEulerAngles = new Vector3(0, 0, 14 * Mathf.Sin(k * Mathf.PI * 5) * (1 - k)), () => cell.localEulerAngles = Vector3.zero, this, unscaled: true);
         }
 
-        public void SetNext(string text) { if (_next.text != text) _next.text = text; }
+        /// <summary>Dòng báo màn sau, rỗng thì ẩn cả khung.</summary>
+        public void SetNext(string text)
+        {
+            _next.transform.parent.gameObject.SetActive(text.Length > 0);
+            if (_next.text != text) _next.text = text;
+        }
     }
 }

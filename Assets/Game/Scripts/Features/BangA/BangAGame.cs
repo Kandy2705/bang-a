@@ -76,7 +76,6 @@ namespace Game.Features.BangA
             _playUI.SetMode(Ctx.RoomText);
             _playUI.SetRound(Ctx.RoundText);
             _playUI.SetWatching(Ctx.Watching);
-            _playUI.SetGoal(State.Cfg.WinScore, false);
             _playUI.Hint("");
             _playUI.SetPauseVisible(true);
             UpdateHudLayout();
@@ -225,13 +224,12 @@ namespace Game.Features.BangA
             {
                 _board.Aura(res.Loser, true);
                 Ctx.Sfx.Fail();
-                _playUI.Hint(res.Loser == Me ? "<color=#FF8A7A>Bạn thấp điểm nhất, bị loại!</color>" : $"<color=#FFE14D>{Ctx.NameOf(res.Loser)}</color> thấp điểm nhất, bị loại!");
+                _playUI.Hint(res.Loser == Me ? "<color=#FF8A7A>Bạn bị loại!</color>" : $"<color=#FFE14D>{Ctx.NameOf(res.Loser)}</color> bị loại!");
                 return;
             }
-            _playUI.SetGoal(State.Cfg.WinScore, res.Tie);
             if (!res.Tie || _tieTold) return;
             _tieTold = true;
-            _playUI.Toast("<color=#FFD23F>Hoà điểm thấp nhất!</color>\nChơi tiếp tới khi chỉ còn 1 người thấp nhất", 2600);
+            _playUI.Toast("<color=#FFD23F>Hoà!</color> Chơi tiếp", 1800);
         }
 
         /* ---------- dùng chung với khung mini game ---------- */

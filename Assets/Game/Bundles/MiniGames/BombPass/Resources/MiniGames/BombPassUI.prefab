@@ -2380,7 +2380,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 30}
-  m_SizeDelta: {x: 640, y: 130}
+  m_SizeDelta: {x: 620, y: 96}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7106819349141233861
 CanvasRenderer:
@@ -2437,14 +2437,14 @@ MonoBehaviour:
     AnchorMax: {x: 0.5, y: 0.5}
     Pivot: {x: 0.5, y: 0.5}
     Position: {x: 0, y: 30}
-    Size: {x: 580, y: 126}
+    Size: {x: 620, y: 96}
     Scale: 1
   Portrait:
     AnchorMin: {x: 0.5, y: 0.5}
     AnchorMax: {x: 0.5, y: 0.5}
     Pivot: {x: 0.5, y: 0.5}
     Position: {x: 0, y: -40}
-    Size: {x: 500, y: 170}
+    Size: {x: 500, y: 92}
     Scale: 1
 --- !u!225 &8486977980705271627
 CanvasGroup:

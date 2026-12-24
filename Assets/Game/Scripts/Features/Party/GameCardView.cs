@@ -7,21 +7,22 @@ using UnityEngine.UI;
 
 namespace Game.Features.Party
 {
-    /// <summary>Thẻ một trò ở màn Luật chơi (prefab SvGameCard): hình, tên, số người chơi được, luật ngắn. Chạm để chọn hoặc bỏ.</summary>
+    /// <summary>Thẻ một trò ở màn Luật chơi (prefab SvGameCard): hình, tên, số người chơi được. Chạm để chọn hoặc bỏ.</summary>
     public class GameCardView : MonoBehaviour
     {
         [SerializeField] Image _back;
         [SerializeField] Image _icon;
         [SerializeField] TMP_Text _name;
         [SerializeField] TMP_Text _people;
-        [SerializeField] TMP_Text _rule;
-        [Tooltip("Thay cho luật ngắn khi không đủ người")] [SerializeField] TMP_Text _need;
         [SerializeField] GameObject _tick;
         [SerializeField] GameObject _lock;
         [SerializeField] PressArea _press;
+        [Tooltip("Màu số người khi không đủ người")] [SerializeField] Color _needColor = new Color(.9f, .3f, .3f);
         [SerializeField] Color _offColor = new Color(.86f, .83f, .8f);
 
         public event Action Clicked;
+
+        Color _peopleColor;
 
         void Awake() => _press.Click += () => Clicked?.Invoke();
 
@@ -29,17 +30,15 @@ namespace Game.Features.Party
         {
             _icon.sprite = icon; _icon.enabled = icon != null;
             _name.text = game.Title;
-            _people.text = $"{game.MinPlayers} - {game.MaxPlayers} người";
-            _rule.text = game.ShortRule;
+            if (_peopleColor.a == 0) _peopleColor = _people.color;
+            _people.text = $"{game.MinPlayers} - {game.MaxPlayers}";
         }
 
-        /// <param name="need">Lý do không chọn được, rỗng nếu chọn được.</param>
-        public void SetState(bool on, string need)
+        /// <param name="locked">Số người đang chọn không hợp với trò này: hiện ổ khoá, số người tô đỏ.</param>
+        public void SetState(bool on, bool locked)
         {
-            bool locked = !string.IsNullOrEmpty(need);
             _tick.SetActive(on && !locked); _lock.SetActive(locked);
-            _rule.gameObject.SetActive(!locked); _need.gameObject.SetActive(locked);
-            _need.text = need ?? "";
+            _people.color = locked ? _needColor : _peopleColor;
             _back.color = on && !locked ? Color.white : _offColor;
             _icon.color = locked ? new Color(.55f, .53f, .6f) : on ? Color.white : new Color(1, 1, 1, .6f);
         }

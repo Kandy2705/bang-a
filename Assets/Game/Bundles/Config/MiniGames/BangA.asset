@@ -16,11 +16,6 @@ MonoBehaviour:
   Title: "B\u1EB1ng \xC1"
   MinPlayers: 4
   MaxPlayers: 8
-  ShortRule: "T\u1EDBi 5 \u0111i\u1EC3m, ai th\u1EA5p nh\u1EA5t b\u1ECB lo\u1EA1i"
-  IntroRule: "C\xF3 ng\u01B0\u1EDDi \u0111\u1EE7 5 \u0111i\u1EC3m l\xE0 d\u1EEBng.
-    Ai th\u1EA5p \u0111i\u1EC3m nh\u1EA5t b\u1ECB lo\u1EA1i!"
-  OutReason: "B\u1ECB lo\u1EA1i v\xEC th\u1EA5p \u0111i\u1EC3m nh\u1EA5t"
-  OutReasonMe: "B\u1EA1n th\u1EA5p \u0111i\u1EC3m nh\u1EA5t"
   Help: "<color=#FFE14D>C\u1EA7m s\xFAng:</color> ch\u1EA1m m\u1ED9t ng\u01B0\u1EDDi
     \u0111\u1EC3 b\u1EAFn.\n<color=#FFE14D>Ng\u1ED3i c\u1EA1nh ng\u01B0\u1EDDi b\u1ECB
     b\u1EAFn:</color> b\u1EA5m <b>\xC1</b> (Space) th\u1EADt nhanh.\n<color=#FFE14D>B\u1ECB

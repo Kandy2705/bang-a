@@ -16,11 +16,6 @@ MonoBehaviour:
   Title: "Bom chuy\u1EC1n tay"
   MinPlayers: 2
   MaxPlayers: 8
-  ShortRule: "Bom n\u1ED5 tr\xFAng ai, ng\u01B0\u1EDDi \u0111\xF3 b\u1ECB lo\u1EA1i"
-  IntroRule: "N\xE9m cho ng\u01B0\u1EDDi ng\u1ED3i c\u1EA1nh. N\u1ED5 tr\xFAng ai,
-    ng\u01B0\u1EDDi \u0111\xF3 b\u1ECB lo\u1EA1i!"
-  OutReason: "B\u1ECB lo\u1EA1i v\xEC bom n\u1ED5 tr\xFAng"
-  OutReasonMe: "Bom n\u1ED5 tr\xFAng b\u1EA1n"
   Help: "<color=#FFE14D>C\u1EA7m bom:</color> ch\u1EA1m ng\u01B0\u1EDDi ng\u1ED3i
     c\u1EA1nh \u0111\u1EC3 n\xE9m.\nHai ng\u01B0\u1EDDi chuy\u1EC1n qua l\u1EA1i
     xong 1 v\xF2ng th\xEC ph\u1EA3i <color=#FFE14D>n\xE9m sang b\xEAn kia</color>.\n<color=#FFE14D>Bom

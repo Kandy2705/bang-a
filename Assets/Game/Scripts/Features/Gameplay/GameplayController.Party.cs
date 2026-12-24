@@ -53,7 +53,7 @@ namespace Game.Features.Gameplay
             float until = Now + m.ms / 1000f;
             yield return _ui.Prepare(EAssetUI.RoundIntroUI);
             var intro = _ui.ShowView<RoundIntroUI>(EAssetUI.RoundIntroUI);
-            intro.Bind(RoundText(m), info.Title, info.IntroRule, info.LoadIcon());
+            intro.Bind(RoundText(m), info.Title, info.LoadIcon());
             _sfx.PlayMusic(); _sfx.Duck(false);
             yield return new WaitForSecondsRealtime(.3f);   // đợi màn này che kín rồi mới dọn thứ phía sau
             _ui.CloseAll(EAssetUI.RoundIntroUI);
@@ -103,35 +103,33 @@ namespace Game.Features.Gameplay
         IEnumerator ShowRoundEnd(NetMsg m)
         {
             float start = Now, until = start + m.ms / 1000f;
-            var info = _games.Find(m.game);
             bool mine = m.seat == _you, told = false;
             yield return _ui.Prepare(EAssetUI.RoundResultUI);
             var view = _ui.ShowView<RoundResultUI>(EAssetUI.RoundResultUI);
             var safe = m.table.Where(s => s != m.seat).Select(s => Row(s, m.scores)).OrderByDescending(r => r.score ?? 0).ToList();
-            view.Bind($"Kết quả màn {m.round}/{m.rounds}", safe, Row(m.seat, m.scores), info != null ? info.OutReason : "Bị loại");
+            view.Bind($"Kết quả màn {m.round}/{m.rounds}", safe, Row(m.seat, m.scores));
             _sfx.Duck(false);
             if (!mine) _sfx.Ding();
-            var next = m.next >= 0 ? _games.Find(m.next) : null;
             bool cleared = false;
             while (Now < until)
             {
                 int left = Mathf.Max(1, Mathf.CeilToInt(until - Now));
-                view.SetNext(next != null ? $"Màn {m.round + 1}/{m.rounds}: {next.Title} sau {left} giây" : m.next >= 0 ? $"Màn {m.round + 1}/{m.rounds} sau {left} giây" : "Hết màn rồi, xem ai thắng nào!");
+                view.SetNext(m.next >= 0 ? $"Màn {m.round + 1}/{m.rounds} sau {left} giây" : "");
                 if (!cleared && Now - start > .5f) { cleared = true; _loader.Close(); }   // đã che kín: bỏ trò vừa chơi, trả RAM
                 if (mine && !told && Now - start > 1.6f)
                 {
                     told = true;
                     yield return _ui.Prepare(EAssetUI.EliminatedUI);
-                    ShowEliminated(info, m.rank);
+                    ShowEliminated(m.rank);
                 }
                 yield return null;
             }
         }
 
-        void ShowEliminated(MiniGameSO info, int rank)
+        void ShowEliminated(int rank)
         {
             var view = _ui.ShowView<EliminatedUI>(EAssetUI.EliminatedUI);
-            view.Bind(Row(_you, null).avatar, info != null ? info.OutReasonMe : "", rank, _room.players.Length);
+            view.Bind(Row(_you, null).avatar, rank, _room.players.Length);
             view.WatchRequested += () => _ui.Close(EAssetUI.EliminatedUI);
             view.LeaveRequested += ShowOnline;
             _sfx.Fail();
@@ -190,7 +188,6 @@ namespace Game.Features.Gameplay
         }
 
         void CloseRules() => _ui.Close(EAssetUI.RulesUI);
-        void BindRules() { if (_ui.Find(EAssetUI.RulesUI) is RulesUI r && r.IsOpen) r.Bind(_games, _room.settings, _room.players.Length,
-            !IsHost ? "Chỉ chủ phòng đổi được luật chơi." : _room.state != RoomState.Lobby ? "Đang chơi, hết ván mới đổi được luật." : ""); }
+        void BindRules() { if (_ui.Find(EAssetUI.RulesUI) is RulesUI r && r.IsOpen) r.Bind(_games, _room.settings, _room.players.Length, !IsHost || _room.state != RoomState.Lobby); }
     }
 }

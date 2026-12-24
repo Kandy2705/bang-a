@@ -251,7 +251,7 @@ namespace Game.Features.Online.UI
 
             bool playing = room.state == RoomState.Playing;
             _startButton.gameObject.SetActive(host && !playing);
-            LobbyStatus(playing ? "Phòng đang chơi, đợi ván sau nhé" : !host ? "Chờ chủ phòng…" : people > n ? $"Sẽ thêm {people - n} bot" : "Đủ người!");
+            LobbyStatus(playing ? "Phòng đang chơi…" : !host ? "Chờ chủ phòng…" : "");
         }
 
         public void LobbyStatus(string rich) => _lobbyStatus.text = rich ?? "";

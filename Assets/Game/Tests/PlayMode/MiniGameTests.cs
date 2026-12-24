@@ -27,7 +27,7 @@ namespace Game.Tests.PlayMode
             CollectionAssert.AreEquivalent(PartyGames.All.Select(g => g.Id), catalog.Games.Select(g => g.Id));
             foreach (var g in catalog.Games)
             {
-                foreach (var text in new[] { g.Title, g.Help, g.ShortRule, g.IntroRule, g.OutReason, g.OutReasonMe }) Assert.IsFalse(string.IsNullOrEmpty(text), g.name + " thiếu chữ");
+                foreach (var text in new[] { g.Title, g.Help }) Assert.IsFalse(string.IsNullOrEmpty(text), g.name + " thiếu chữ");
                 Assert.IsNotNull(g.LoadIcon(), g.name + " thiếu hình");
                 var rule = PartyGames.Find(g.Id);
                 Assert.AreEqual((rule.Min, rule.Max), (g.MinPlayers, g.MaxPlayers), g.name + ": số người khác với luật");
