@@ -9,9 +9,6 @@ using Game.Features.Gameplay.Views;
 using Game.Features.MiniGames;
 using Game.Features.Online.Shared;
 using UnityEngine;
-#if ENABLE_INPUT_SYSTEM
-using UnityEngine.InputSystem;
-#endif
 
 namespace Game.Features.BangA
 {
@@ -107,11 +104,14 @@ namespace Game.Features.BangA
             });
         }
 
+        bool _touch;   // có nút Á trên màn hình; máy tính thì không, bấm Space
+        string PressName => _touch ? "Á" : "Space";
+
         void UpdateHudLayout()
         {
             if (!_playUI.IsOpen) return;
-            bool touch = Application.isMobilePlatform || _board.Portrait;
-            _playUI.SetLayout(touch, _board.S, _board.ToastAnchor);
+            _touch = Controls.Touch;
+            _playUI.SetLayout(_touch, _board.S, _board.ToastAnchor);
         }
 
         /// <summary>Phần hình ảnh đầu lượt: đồng hồ 5 giây, gợi ý, cho phép chọn người nếu bạn cầm súng.</summary>
@@ -124,7 +124,7 @@ namespace Game.Features.BangA
             {
                 int blocked = Rules.BlockedTarget(State);
                 _board.SetPickable(true, Me, blocked);
-                string how = Application.isMobilePlatform ? "Chạm" : "Click";
+                string how = _touch ? "Chạm" : "Click";
                 _playUI.Hint(blocked >= 0
                     ? $"<size=80%>Bạn và <b>{Ctx.NameOf(blocked)}</b> đã bắn qua lại {State.PairShots} lần liền\n<color=#FFE14D>{how}</color> vào người khác để bắn</size>"
                     : $"Bạn cầm súng! <color=#FFE14D>{how}</color> vào một người để bắn");
@@ -144,8 +144,8 @@ namespace Game.Features.BangA
             Ctx.Sfx.Duck(true); // vặn nhỏ nhạc để nghe rõ tiếng Á
             Ctx.Sfx.PlayAny(_bang);
             _board.Bang(State.Shooter, target);
-            _board.Timer.Show(ETimerKind.Aa, "Bấm Á!");
-            _playUI.Hint($"Ai ngồi cạnh <color=#FFE14D>{Ctx.NameOf(target)}</color> thì bấm Á!");
+            _board.Timer.Show(ETimerKind.Aa, $"Bấm {PressName}!");
+            _playUI.Hint($"Ai ngồi cạnh <color=#FFE14D>{Ctx.NameOf(target)}</color> thì bấm {PressName}!");
         }
 
         static readonly Color Red = new Color(1f, .353f, .416f), Green = new Color(.357f, .878f, .541f);
@@ -245,19 +245,11 @@ namespace Game.Features.BangA
         }
 
         /* ---------- phím, đồng hồ ---------- */
-        static bool SpacePressed()
-        {
-#if ENABLE_INPUT_SYSTEM
-            return Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame;
-#else
-            return Input.GetKeyDown(KeyCode.Space);
-#endif
-        }
-
         void Update()
         {
             if (State == null || Paused) return;
-            if (Playing && SpacePressed()) { _playUI.PressFeedback(); Press(); }
+            if (_touch != Controls.Touch) UpdateHudLayout();
+            if (Playing && Controls.SpacePressed) { _playUI.PressFeedback(); Press(); }
 
             _clock += Time.deltaTime * 1000f;
             for (int guard = 0; guard < 100; guard++)

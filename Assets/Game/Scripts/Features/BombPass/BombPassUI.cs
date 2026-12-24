@@ -40,6 +40,9 @@ namespace Game.Features.BombPass
         [SerializeField] TMP_Text _roomText;
         [SerializeField] GameObject _watching;
         [SerializeField] PressArea _pauseButton;
+        [Header("Nút chuyền bom trên điện thoại")]
+        [SerializeField] ThrowButtonView _leftButton;
+        [SerializeField] ThrowButtonView _rightButton;
 
         readonly List<BombPlayerView> _views = new List<BombPlayerView>();
         Vector2 _size;
@@ -51,12 +54,16 @@ namespace Game.Features.BombPass
 
         public event Action<int> Picked;
         public event Action PauseRequested;
+        /// <summary>Bấm nút chuyền sang trái (-1) hoặc phải (1).</summary>
+        public event Action<int> SidePicked;
         public IReadOnlyList<BombPlayerView> Players => _views;
         public BombView Bomb => _bomb;
 
         void Awake()
         {
             _pauseButton.Click += () => PauseRequested?.Invoke();
+            _leftButton.Pressed += () => SidePicked?.Invoke(-1);
+            _rightButton.Pressed += () => SidePicked?.Invoke(1);
         }
 
         /* ---------- dựng, xếp chỗ ---------- */
@@ -218,6 +225,31 @@ namespace Game.Features.BombPass
                 v.Dim = seats != null && !v.Pickable && !v.Blocked && !v.IsMe;
             }
         }
+
+        /* ---------- trái, phải ---------- */
+        /// <summary>
+        /// Trong hai người ngồi cạnh <paramref name="me"/>, ai ở bên trái trên màn hình. Hai người nằm trên dưới nhau
+        /// (bạn ngồi ở mép bàn) thì lấy theo tay trái của bạn khi quay mặt vào giữa bàn.
+        /// </summary>
+        public (int left, int right) Sides(int me, IList<int> beside)
+        {
+            if (beside.Count == 0) return (-1, -1);
+            if (beside.Count == 1) return (beside[0], beside[0]);
+            Layout();
+            Vector2 a = _views[beside[0]].Rect.localPosition, b = _views[beside[1]].Rect.localPosition;
+            bool first = Mathf.Abs(a.x - b.x) > _s * .3f ? a.x < b.x
+                : _views[me].Rect.localPosition.x < _area.center.x ? a.y > b.y : a.y < b.y;
+            return first ? (beside[0], beside[1]) : (beside[1], beside[0]);
+        }
+
+        /// <summary>Ghi A / D (hoặc mũi tên) lên hai người ngồi cạnh. Chỉ còn một người thì không cần ghi.</summary>
+        public void MarkSides(int left, int right, bool touch)
+        {
+            foreach (var v in _views) v.SetSide(left == right ? 0 : v.Index == left ? -1 : v.Index == right ? 1 : 0, touch);
+        }
+
+        public void ShowSideButtons(bool on) { _leftButton.gameObject.SetActive(on); _rightButton.gameObject.SetActive(on); }
+        public void ReadySideButtons(bool left, bool right) { _leftButton.SetReady(left); _rightButton.SetReady(right); }
 
         /* ---------- chữ ---------- */
         public void Hint(string rich, bool urgent = false)

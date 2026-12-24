@@ -30,6 +30,9 @@ namespace Game.Features.BombPass
         [SerializeField] GameObject _outMark;
         [SerializeField] PressArea _hit;
         [Tooltip("Mũi tên trên đầu người ném tới được")] [SerializeField] RectTransform _arrow;
+        [Tooltip("Thẻ tròn trên mũi tên: phím A / D, hoặc mũi tên trái phải trên điện thoại")] [SerializeField] GameObject _key;
+        [SerializeField] TMP_Text _keyText;
+        [SerializeField] RectTransform _keyArrow;
         [Tooltip("Ổ khoá: vừa chuyền qua lại với người này, lần này không ném trả được")] [SerializeField] GameObject _lock;
         [Tooltip("Tâm quả bom khi người này cầm")] [SerializeField] RectTransform _bombSpot;
         [SerializeField] Color _meTagColor = new Color(.13f, .6f, .98f);
@@ -70,6 +73,16 @@ namespace Game.Features.BombPass
             _hit.Down += () => { if (Pickable) { Pop(); Picked?.Invoke(Index); } };
             _hit.Enter += () => _hover = true;
             _hit.Exit += () => _hover = false;
+        }
+
+        /// <summary>Người này nằm ở phía nào của bạn: -1 trái, 1 phải, 0 không ghi. Máy tính ghi chữ của phím, điện thoại vẽ mũi tên như nút bấm.</summary>
+        public void SetSide(int side, bool touch)
+        {
+            _key.SetActive(side != 0);
+            _keyText.gameObject.SetActive(!touch);
+            _keyText.text = side < 0 ? "A" : "D";
+            _keyArrow.gameObject.SetActive(touch);
+            _keyArrow.localScale = new Vector3(side < 0 ? -1 : 1, 1, 1);
         }
 
         /// <summary>Tâm quả bom khi người này cầm, tính trong lớp chứa các nhân vật. Theo chỗ ngồi, không theo nhịp nhún.</summary>

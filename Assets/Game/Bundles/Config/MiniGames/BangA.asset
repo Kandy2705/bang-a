@@ -18,12 +18,12 @@ MonoBehaviour:
   MaxPlayers: 8
   Help: "<color=#FFE14D>C\u1EA7m s\xFAng:</color> ch\u1EA1m m\u1ED9t ng\u01B0\u1EDDi
     \u0111\u1EC3 b\u1EAFn.\n<color=#FFE14D>Ng\u1ED3i c\u1EA1nh ng\u01B0\u1EDDi b\u1ECB
-    b\u1EAFn:</color> b\u1EA5m <b>\xC1</b> (Space) th\u1EADt nhanh.\n<color=#FFE14D>B\u1ECB
-    b\u1EAFn ho\u1EB7c ng\u1ED3i xa:</color> im l\u1EB7ng.\n\n\u0110\xFAng <color=#7CFC8A>+1</color>,
-    sai ho\u1EB7c ch\u1EADm <color=#FF6B6B>\u22121</color>.\nNg\u01B0\u1EDDi b\u1EAFn
-    <color=#7CFC8A>+1</color> cho m\u1ED7i ng\u01B0\u1EDDi sai.\nC\xF3 ng\u01B0\u1EDDi
-    \u0111\u1EE7 <color=#FFE14D>5 \u0111i\u1EC3m</color> th\xEC ai <color=#FF6B6B>th\u1EA5p
-    nh\u1EA5t b\u1ECB lo\u1EA1i</color>.\n\n<color=#FFE14D>T\u1EA1m d\u1EEBng:</color>
-    P / Esc (c\u1EA3 ph\xF2ng c\xF9ng d\u1EEBng)."
+    b\u1EAFn:</color> b\u1EA5m <b>Space</b> (\u0111i\u1EC7n tho\u1EA1i: n\xFAt <b>\xC1</b>)
+    th\u1EADt nhanh.\n<color=#FFE14D>B\u1ECB b\u1EAFn ho\u1EB7c ng\u1ED3i xa:</color>
+    im l\u1EB7ng.\n\n\u0110\xFAng <color=#7CFC8A>+1</color>, sai ho\u1EB7c ch\u1EADm
+    <color=#FF6B6B>\u22121</color>.\nNg\u01B0\u1EDDi b\u1EAFn <color=#7CFC8A>+1</color>
+    cho m\u1ED7i ng\u01B0\u1EDDi sai.\nC\xF3 ng\u01B0\u1EDDi \u0111\u1EE7 <color=#FFE14D>5
+    \u0111i\u1EC3m</color> th\xEC ai <color=#FF6B6B>th\u1EA5p nh\u1EA5t b\u1ECB lo\u1EA1i</color>.\n\n<color=#FFE14D>T\u1EA1m
+    d\u1EEBng:</color> P / Esc (c\u1EA3 ph\xF2ng c\xF9ng d\u1EEBng)."
   _screen: MiniGames/BangAScreen
   _icon: MiniGames/Icons/ico_game_banga

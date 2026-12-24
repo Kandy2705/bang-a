@@ -19,6 +19,10 @@ namespace Game.Features.Online
         [DllImport("__Internal")] static extern void BangA_CheckUpdate();
         [DllImport("__Internal")] static extern int BangA_ReloadForUpdate();
 
+        [DllImport("__Internal")] static extern int BangA_IsTouch();
+        /// <summary>Trang web đang mở trên máy dùng ngón tay.</summary>
+        public static readonly bool IsTouch = BangA_IsTouch() == 1;
+
         [DllImport("__Internal")] static extern void BangA_FixVivox();
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void Init() => BangA_FixVivox();
 
@@ -44,6 +48,7 @@ namespace Game.Features.Online
         public static bool ReloadForUpdate() => BangA_ReloadForUpdate() == 1;
 #else
         public const bool IsWeb = false;
+        public const bool IsTouch = false;
         public static string ServerUrl => "";
         public static void Copy(string s) => GUIUtility.systemCopyBuffer = s;
         public static void CheckUpdate() { }

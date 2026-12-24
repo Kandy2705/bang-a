@@ -5,6 +5,7 @@
         "Game",
         "Game.Core",
         "Game.Online.Shared",
+        "Unity.InputSystem",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

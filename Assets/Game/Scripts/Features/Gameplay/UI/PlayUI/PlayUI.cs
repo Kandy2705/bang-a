@@ -68,13 +68,19 @@ namespace Game.Features.Gameplay.UI
         /// <summary>"Màn 2/5".</summary>
         public void SetRound(string s) => _roundText.text = s;
 
-        /// <summary>Đang ngồi xem: không có nút Á.</summary>
-        public void SetWatching(bool on) { _watching.SetActive(on); _aaButton.gameObject.SetActive(!on); }
+        bool _touch, _watch;
 
-        /// <summary>Nút Á luôn hiện; máy tính thêm gợi ý phím Space nhỏ bên dưới.</summary>
+        /// <summary>Đang ngồi xem: không có nút Á.</summary>
+        public void SetWatching(bool on) { _watch = on; _watching.SetActive(on); ShowAa(); }
+
+        void ShowAa() => _aaButton.gameObject.SetActive(_touch && !_watch);
+
+        /// <summary>Nút Á chỉ hiện trên điện thoại; máy tính bấm phím Space.</summary>
         public void SetLayout(bool touch, float s, Vector2 toastAnchor)
         {
-            _keyHint.gameObject.SetActive(!touch);
+            _touch = touch;
+            _keyHint.gameObject.SetActive(false);
+            ShowAa();
             _toast.anchoredPosition = toastAnchor;
         }
 

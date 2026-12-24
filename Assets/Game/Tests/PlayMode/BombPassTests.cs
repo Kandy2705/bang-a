@@ -6,10 +6,13 @@ using System.Collections.Generic;
 using System.Linq;
 using Game.Features.BombPass;
 using Game.Features.Gameplay.Core;
+using Game.Features.MiniGames;
 using Game.Foundation.UI.Common;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 
@@ -19,7 +22,7 @@ namespace Game.Tests.PlayMode
     {
         const string ScenePath = "Assets/Game/Bundles/Scenes/BombPass_Demo.unity";
 
-        [TearDown] public void Restore() { Time.captureFramerate = 0; }
+        [TearDown] public void Restore() { Time.captureFramerate = 0; Controls.ForceTouch = null; }
 
         static IEnumerator Open(int players, bool watch)
         {
@@ -38,7 +41,11 @@ namespace Game.Tests.PlayMode
         /// <summary>Bấm đúng chỗ người này trên màn hình, đi qua hệ thống chạm thật (bị thứ khác che thì test hỏng).</summary>
         static void Tap(BombPlayerView v)
         {
-            var hit = v.GetComponentInChildren<PressArea>();
+            Press(v.GetComponentInChildren<PressArea>());
+        }
+
+        static void Press(PressArea hit)
+        {
             var rt = (RectTransform)hit.transform;
             var e = new PointerEventData(EventSystem.current) { position = RectTransformUtility.WorldToScreenPoint(null, rt.TransformPoint(rt.rect.center)) };
             var hits = new List<RaycastResult>();
@@ -72,6 +79,78 @@ namespace Game.Tests.PlayMode
             Assert.AreEqual((me, to), thrown.Last());
             yield return null;
             Assert.IsFalse(demo.Game.UI.Players.Any(p => p.Pickable), "ném rồi vẫn chọn được người");
+        }
+
+        /// <summary>Đợi tới lúc bạn cầm bom và cả hai người kế bên còn chơi, không ai bị chặn, bom chưa nổ ngay.</summary>
+        static IEnumerator MyTurn(BombPassDemo demo)
+        {
+            for (int f = 0; f < 6000; f++)
+            {
+                if (demo.Finished || demo.Game == null || !demo.Game.State.Alive[demo.Me]) { demo.Seed++; demo.Restart(); for (int k = 0; k < 600 && demo.Referee == null; k++) yield return null; yield return null; }
+                var s = demo.Referee.State;
+                if (demo.Game != null && s.Phase == BombPhase.Holding && s.Holder == demo.Me && demo.Game.State.Phase == BombPhase.Holding && demo.Game.State.Holder == demo.Me && BombRules.Targets(s).Count == 2 && demo.Game.UI.Bomb.SecondsShown > 1) yield break;
+                yield return null;
+            }
+            Assert.Fail("chờ mãi không tới lượt mình");
+        }
+
+        static (int left, int right) Beside(BombPassDemo demo)
+        {
+            var n = BombRules.Neighbors(demo.Referee.State, demo.Me).OrderBy(i => demo.Game.UI.Players[i].Rect.position.x).ToList();
+            float gap = Mathf.Abs(demo.Game.UI.Players[n[0]].Rect.position.x - demo.Game.UI.Players[n[1]].Rect.position.x);
+            return gap > 1 ? (n[0], n[1]) : demo.Game.UI.Sides(demo.Me, n);   // ngồi mép bàn: hai người nằm trên dưới nhau
+        }
+
+        [UnityTest, Timeout(180000)]
+        public IEnumerator KeysPassLeftAndRight()
+        {
+            var old = (InputSystem.settings.editorInputBehaviorInPlayMode, InputSystem.settings.backgroundBehavior);
+            InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;   // chạy được cả khi Unity không ở trước mặt
+            var kb = InputSystem.AddDevice<Keyboard>();
+            InputSystem.EnableDevice(kb);
+            try
+            {
+                Controls.ForceTouch = false;
+                yield return Open(5, false);
+                var demo = Object.FindAnyObjectByType<BombPassDemo>();
+                foreach (var (key, left) in new[] { (Key.A, true), (Key.D, false), (Key.LeftArrow, true), (Key.RightArrow, false), (Key.Comma, true), (Key.Period, false) })
+                {
+                    yield return MyTurn(demo);
+                    var side = Beside(demo);
+                    int me = demo.Me, to = -1;
+                    demo.Referee.Thrown += (a, b, ms) => { if (a == me && to < 0) to = b; };
+                    kb.MakeCurrent();
+                    InputSystem.QueueStateEvent(kb, new KeyboardState(key));
+                    yield return null; yield return null;
+                    InputSystem.QueueStateEvent(kb, new KeyboardState());
+                    Assert.AreEqual(left ? side.left : side.right, to, $"phím {key}");
+                    yield return null;
+                }
+                Assert.IsFalse(Object.FindObjectsByType<ThrowButtonView>(FindObjectsSortMode.None).Any(), "máy tính mà vẫn hiện nút chuyền");
+            }
+            finally { (InputSystem.settings.editorInputBehaviorInPlayMode, InputSystem.settings.backgroundBehavior) = old; InputSystem.RemoveDevice(kb); }
+        }
+
+        [UnityTest, Timeout(180000)]
+        public IEnumerator PhoneButtonsPassLeftAndRight()
+        {
+            Controls.ForceTouch = true;
+            yield return Open(5, false);
+            var demo = Object.FindAnyObjectByType<BombPassDemo>();
+            foreach (bool left in new[] { true, false })
+            {
+                yield return MyTurn(demo);
+                var side = Beside(demo);
+                int me = demo.Me, to = -1;
+                demo.Referee.Thrown += (a, b, ms) => { if (a == me && to < 0) to = b; };
+                var buttons = Object.FindObjectsByType<ThrowButtonView>(FindObjectsSortMode.None).OrderBy(b => b.transform.position.x).ToList();
+                Assert.AreEqual(2, buttons.Count);
+                Assert.IsTrue(buttons.All(b => b.Ready));
+                Press(buttons[left ? 0 : 1].GetComponent<PressArea>());
+                Assert.AreEqual(left ? side.left : side.right, to);
+                Assert.IsFalse(buttons.Any(b => b.Ready), "ném rồi mà nút vẫn sáng");
+            }
         }
 
         [UnityTest, Timeout(180000)]

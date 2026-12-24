@@ -36,6 +36,7 @@ namespace Game.Features.BombPass
             _s = BombRules.Create(Ctx.Players.Select((p, i) => new PlayerInfo(i.ToString(), p.Name)).ToList());
             _ui = GetComponent<BombPassUI>();
             _ui.Picked += OnPicked;
+            _ui.SidePicked += PickSide;
             _ui.PauseRequested += AskPause;
             _ui.Bomb.SecondPassed += s => { if (s > 0 && s <= 3) Ctx.Sfx.Tick(); };
             _ui.Show();
@@ -43,6 +44,44 @@ namespace Game.Features.BombPass
             _ui.SetRoom(Ctx.RoomText);
             ShowRound();
             _ui.SetWatching(Ctx.Watching);
+            ShowSides(null);
+        }
+
+        /* ---------- chuyền trái phải: phím A D trên máy tính, hai nút trên điện thoại ---------- */
+        bool _touch;
+        (int left, int right) _sides = (-1, -1);
+
+        void Update()
+        {
+            if (_s == null || Paused) return;
+            if (_touch != Controls.Touch) Tell();
+            if (Controls.LeftPressed) PickSide(-1);
+            else if (Controls.RightPressed) PickSide(1);
+        }
+
+        void PickSide(int side)
+        {
+            if (Paused || _me < 0 || _s.Phase != BombPhase.Holding || _s.Holder != _me) return;
+            int seat = side < 0 ? _sides.left : _sides.right;
+            if (!BombRules.CanThrow(_s, _me, seat)) return;
+            _ui.Players[seat].Pop();
+            OnPicked(seat);
+        }
+
+        /// <summary><paramref name="to"/>: những người đang ném tới được, null khi chưa tới lượt bạn.</summary>
+        void ShowSides(List<int> to)
+        {
+            _touch = Controls.Touch;
+            bool playing = _me >= 0 && _s.Alive[_me];
+            _ui.ShowSideButtons(_touch && playing);
+            _ui.ReadySideButtons(to != null && to.Contains(_sides.left), to != null && to.Contains(_sides.right));
+        }
+
+        void SetPickable(List<int> to, int blocked = -1)
+        {
+            if (to != null) { _sides = _ui.Sides(_me, BombRules.Neighbors(_s, _me)); _ui.MarkSides(_sides.left, _sides.right, Controls.Touch); }
+            _ui.SetPickable(to, blocked);
+            ShowSides(to);
         }
 
         void ShowRound() => _ui.SetRound(Ctx.RoundText.Length > 0 ? Ctx.RoundText : $"Còn {_s.AliveCount} người");
@@ -73,7 +112,7 @@ namespace Game.Features.BombPass
         {
             int step = ++_step;
             _s.Round = round; _s.Holder = holder; _s.From = -1; _s.PairThrows = 0; _s.Stage = BombStage.Calm; _s.Phase = BombPhase.Ready;
-            _ui.SetPickable(null);
+            SetPickable(null);
             _ui.DropBomb(holder, ms);
             _ui.Hint("");
             Ctx.Sfx.Tick();
@@ -83,7 +122,7 @@ namespace Game.Features.BombPass
         void OnPicked(int seat)
         {
             if (!BombRules.CanThrow(_s, _me, seat)) return;
-            _ui.SetPickable(null);
+            SetPickable(null);
             int step = _step;
             Ctx.Send(new NetMsg(NetType.Throw) { target = seat });
             // trọng tài không nhận (hoặc tin bị trễ) thì cho chọn lại, đừng để người chơi kẹt với quả bom
@@ -95,7 +134,7 @@ namespace Game.Features.BombPass
             int step = ++_step;
             _s.PairThrows = to == _s.From ? _s.PairThrows + 1 : 1;
             _s.From = from; _s.Holder = to; _s.Phase = BombPhase.Flying;
-            _ui.SetPickable(null);
+            SetPickable(null);
             Ctx.Sfx.Play(_throwSound, .8f);
             _ui.ThrowBomb(from, to, ms, () => { if (step == _step) Landed(to); });
             _ui.Hint("");
@@ -112,11 +151,11 @@ namespace Game.Features.BombPass
 
         void Tell()
         {
-            if (_s.Phase != BombPhase.Holding) return;
-            if (_s.Holder != _me) { _ui.Hint(""); return; }
+            if (_s.Phase != BombPhase.Holding) { ShowSides(null); return; }
+            if (_s.Holder != _me) { _ui.Hint(""); ShowSides(null); return; }
             int blocked = BombRules.BlockedTarget(_s);
             var to = BombRules.Targets(_s);
-            _ui.SetPickable(to, blocked);
+            SetPickable(to, blocked);
             _ui.Hint(blocked >= 0 ? $"<color=#FFE14D>Phải ném cho {NameOf(to[0])}!</color>"
                 : _s.Stage == BombStage.Danger ? "<color=#FF8A7A>Ném mau!</color>" : "<color=#FFE14D>Ném cho người kế bên!</color>", true);
         }
@@ -137,7 +176,7 @@ namespace Game.Features.BombPass
             int step = ++_step;
             _s.Alive[seat] = false; _s.OutOrder.Add(seat);
             _s.Phase = over ? BombPhase.Over : BombPhase.Boom;
-            _ui.SetPickable(null);
+            SetPickable(null);
             Ctx.Sfx.StopLoop(); Ctx.Sfx.Play(_boomSound);
             _ui.Hint("");
             _ui.Explode(seat);

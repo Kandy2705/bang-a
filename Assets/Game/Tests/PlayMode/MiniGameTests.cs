@@ -64,6 +64,14 @@ namespace Game.Tests.PlayMode
                 game.Begin(ctx);
                 yield return null;
                 Assert.IsTrue(game.Playing);
+                if (info.Id == PartyGames.BangA)
+                    foreach (bool phone in new[] { false, true })
+                    {
+                        Controls.ForceTouch = phone;
+                        yield return null; yield return null;
+                        Assert.AreEqual(phone, game.GetComponentsInChildren<RectTransform>().Any(r => r.name == "AaButton"), "nút Á chỉ có trên điện thoại");
+                    }
+                Controls.ForceTouch = null;
 
                 loader.Close();
                 yield return null;

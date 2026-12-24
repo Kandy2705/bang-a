@@ -141,6 +141,9 @@ var BangALib = {
     return BA.str(v);
   },
 
+  // Ngón tay là cách điều khiển chính (điện thoại, máy tính bảng, kể cả iPad tự nhận là máy Mac)
+  BangA_IsTouch: function () { return window.matchMedia && matchMedia("(pointer: coarse)").matches ? 1 : 0; },
+
   BangA_Copy: function (s) {
     var t = UTF8ToString(s);
     var old = function () {
