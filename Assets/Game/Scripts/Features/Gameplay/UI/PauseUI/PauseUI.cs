@@ -17,6 +17,7 @@ namespace Game.Features.Gameplay.UI
         [Header("Hướng dẫn")]
         [SerializeField] TMP_Text _who;
         [SerializeField] ChunkyButton _helpButton;
+        [Tooltip("Các nút của hộp, ẩn đi lúc xem hướng dẫn")] [SerializeField] GameObject _menu;
         [SerializeField] GameObject _helpPanel;
         [SerializeField] ChunkyButton _helpBackButton;
 
@@ -28,14 +29,8 @@ namespace Game.Features.Gameplay.UI
             _menuButton.Clicked += () => MenuRequested?.Invoke();
             _exitButton.Clicked += () => ExitRequested?.Invoke();
             _closeButton.Click += () => ResumeRequested?.Invoke();
-            if (_helpButton != null) _helpButton.Clicked += () => ShowHelp(true);
-            if (_helpBackButton != null) _helpBackButton.Clicked += () => ShowHelp(false);
-
-            // nút tròn bật/tắt âm thanh và nhạc nền: nằm sẵn trong prefab (Content/SoundToggles).
-            // Prefab cũ chưa có thì tạo tạm lúc chạy, ở khoảng trống dưới nút Thoát phòng.
-            if (_content != null && _content.Find("SoundToggles") == null && _exitButton != null
-                && SoundToggles.FitBelow(_content, (RectTransform)_exitButton.transform, out var pos, out var size))
-                SoundToggles.BuildRow(_content, pos, size);
+            _helpButton.Clicked += () => ShowHelp(true);
+            _helpBackButton.Clicked += () => ShowHelp(false);
         }
 
         /// <summary>Dòng cho biết ai đã dừng game.</summary>
@@ -44,15 +39,14 @@ namespace Game.Features.Gameplay.UI
         /// <summary>Nội dung trang Hướng dẫn của trò đang chơi (MiniGameSO.Help).</summary>
         public void SetHelp(string text)
         {
-            var body = _helpPanel != null ? _helpPanel.transform.Find("Body")?.GetComponent<TMP_Text>() : null;
-            if (body == null) return;
+            var body = _helpPanel.transform.Find("Body").GetComponent<TMP_Text>();
             body.text = text;
             // chữ đã ngắn lại nên cho to hơn (vẫn tự co nếu không vừa khung)
             body.fontSizeMax = Mathf.Max(body.fontSizeMax, 44f);
             body.fontSize = body.fontSizeMax;
         }
 
-        public void ShowHelp(bool on) { if (_helpPanel != null) _helpPanel.SetActive(on); }
+        public void ShowHelp(bool on) { _helpPanel.SetActive(on); _menu.SetActive(!on); }
 
         public override void Show()
         {

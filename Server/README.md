@@ -35,9 +35,9 @@ dotnet run -- --port 5080
 ## Chơi
 
 1. Một máy chạy server.
-2. Mở Unity (scene `Assets/Game/Bundles/Scenes/Gameplay.unity`), bấm Play, bấm **Chơi online**.
-3. Ô **Máy chủ**: máy chạy server gõ `localhost`; máy khác cùng Wi-Fi gõ IP mà server in ra.
-4. Một người bấm **Tạo phòng mới**, đọc mã 4 ký tự cho bạn bè; mọi người gõ mã rồi **Vào phòng**.
+2. Mở Unity (scene `Assets/Game/Bundles/Scenes/Gameplay.unity`), bấm Play.
+3. Nút bánh răng > ô **Máy chủ**: máy chạy server gõ `localhost`; máy khác cùng Wi-Fi gõ IP của máy chạy server (ghi ngay trên ô đó).
+4. Một người bấm **Tạo phòng**, đọc mã 4 ký tự cho bạn bè; mọi người bấm **Vào phòng** rồi gõ mã.
 5. Phòng chờ: mỗi người chọn nhân vật (không trùng). Chủ phòng chọn trò và số người (2–8),
    rồi bấm **Bắt đầu!**. Thiếu người thì bot ngồi vào cho đủ.
 

@@ -61,7 +61,7 @@ Màn chơi được tạo khi vào màn và bị huỷ khi hết màn hoặc r�
 
 ## Sửa giao diện
 - Prefab là file thật: mở và chỉnh trực tiếp trong Unity.
-- Lưu ý: **Bằng Á > Dựng lại toàn bộ** sẽ ghi đè prefab theo code của builder (trừ `PlayUI` và `OnlineUI`, hai file này chỉ sửa tay). Khi đã chỉnh tay thì đừng chạy lại menu đó (hoặc sửa luôn trong builder).
+- Lưu ý: **Bằng Á > Dựng lại toàn bộ** sẽ ghi đè prefab theo code của builder (trừ `PlayUI` và các màn trong `UI/SunVillage`, chỉ sửa tay; `OnlineUI` ghép từ `SV01` tới `SV05`, muốn chỉnh thì mở đúng prefab SV đó). Khi đã chỉnh tay thì đừng chạy lại menu đó (hoặc sửa luôn trong builder).
 - Thay hình tạm bằng hình thật: ghi đè file PNG cùng tên, prefab tự nhận.
 
 ## Nhân vật

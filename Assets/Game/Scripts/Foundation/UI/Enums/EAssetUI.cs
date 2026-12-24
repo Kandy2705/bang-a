@@ -12,5 +12,8 @@ namespace Game.Foundation.UI
         EliminatedUI = 8,
         WinnerUI = 9,
         SurvivorsUI = 10,
+        ConnectionLostUI = 11,
+        LeaveRoomUI = 12,
+        NoticeUI = 13,
     }
 }

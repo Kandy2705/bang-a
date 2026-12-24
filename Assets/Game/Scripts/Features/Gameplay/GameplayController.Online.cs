@@ -25,17 +25,20 @@ namespace Game.Features.Gameplay
         bool IsHost => _room != null && _room.you == _room.host;
 
         /* ---------- màn hình online ---------- */
-        public void ShowOnline() => ShowOnline("");
-
-        void ShowOnline(string statusRich)
+        public void ShowOnline()
         {
             LeaveOnline();
             ResetTable();
-            _onlineUI = _ui.ShowView<OnlineUI>(EAssetUI.OnlineUI);
-            if (_onlineUI == null) return;
-            _onlineUI.Bind(_settings, _config);
-            _onlineUI.ShowConnect(statusRich);
+            OpenOnlineUI();
+            _onlineUI.ShowConnect();
             WebHost.CheckUpdate();
+        }
+
+        /// <summary>Mở màn chính / phòng chờ. Vào ván là màn này bị huỷ để trả RAM, nên lần nào mở cũng phải nối lại sự kiện.</summary>
+        void OpenOnlineUI()
+        {
+            _onlineUI = _ui.ShowView<OnlineUI>(EAssetUI.OnlineUI);
+            _onlineUI.Bind(_settings, _config);
             _onlineUI.CreateRequested -= OnCreate; _onlineUI.CreateRequested += OnCreate;
             _onlineUI.JoinRequested -= OnJoin; _onlineUI.JoinRequested += OnJoin;
             _onlineUI.PickRequested -= OnPick; _onlineUI.PickRequested += OnPick;
@@ -67,9 +70,10 @@ namespace Game.Features.Gameplay
 
         async void ConnectThen(NetMsg first)
         {
+            int id = ++_attempt;
             _settings.Save();
             _onlineUI.SetBusy(true);
-            _onlineUI.Status("Đang kết nối…");
+            Progress("Đang kết nối…");
             if (_net == null)
             {
                 _net = new NetClient();
@@ -79,35 +83,35 @@ namespace Game.Features.Gameplay
             if (!_net.Connected)
             {
                 var err = await _net.Connect(ServerAddress, WebHost.IsWeb ? 5000 : 1500);
-                if (this == null) return;
+                if (Gone(id)) return;
                 // server miễn phí ngủ khi vắng người, gọi dậy mất tới khoảng một phút
                 for (float until = Time.realtimeSinceStartup + 90; WebHost.IsWeb && err != null && Time.realtimeSinceStartup < until;)
                 {
-                    _onlineUI.Status("Đang gọi máy chủ dậy, chờ chút nhé…");
+                    Progress("Đang gọi máy chủ dậy…");
                     await WebHost.Wait(2000);
-                    if (this == null) return;
+                    if (Gone(id)) return;
                     err = await _net.Connect(ServerAddress, 15000);
-                    if (this == null) return;
+                    if (Gone(id)) return;
                 }
                 // máy chủ là localhost mà chưa có server: tự bật server trên máy này rồi thử lại
                 if (err != null && LocalServer.IsLocal(_settings.ServerAddress))
                 {
-                    _onlineUI.Status("Chưa có server");
+                    Progress("Đang bật server…");
                     var startErr = LocalServer.Start();
                     if (startErr != null) err = startErr;
                     else
                         for (int k = 0; k < 8 && err != null; k++)
                         {
                             await WebHost.Wait(700);
-                            if (this == null) return;
+                            if (Gone(id)) return;
                             err = await _net.Connect(_settings.ServerAddress, 1500);
+                            if (Gone(id)) return;
                         }
                 }
-                if (this == null) return;
+                if (Gone(id)) return;
                 if (err != null)
                 {
-                    _onlineUI.SetBusy(false);
-                    _onlineUI.Status($"<color=#e23b4c>{Esc(err)}</color>\n<size=80%>{(WebHost.IsWeb ? "Thử lại sau ít phút nhé" : "Máy chủ đã chạy chưa? Xem Server/README.md")}</size>");
+                    Failed(WebHost.IsWeb ? "Chưa vào được máy chủ, thử lại sau ít phút nhé" : Esc(err));
                     return;
                 }
             }
@@ -116,48 +120,86 @@ namespace Game.Features.Gameplay
             {
                 _pongVersion = -1;
                 _net.Send(new NetMsg(NetType.Ping));
-                for (int k = 0; k < 30 && _pongVersion < 0; k++) { await WebHost.Wait(50); if (this == null) return; }
+                for (int k = 0; k < 30 && _pongVersion < 0; k++) { await WebHost.Wait(50); if (Gone(id)) return; }
                 if (_pongVersion < NetConst.Protocol)
                 {
-                    _onlineUI.Status("Server đang là bản cũ");
+                    Progress("Đang bật server…");
                     _net.Close();
                     LocalServer.KillAll();
                     await WebHost.Wait(600);
+                    if (Gone(id)) return;
                     var startErr = LocalServer.Start();
                     string err = startErr ?? "x";
                     for (int k = 0; k < 8 && startErr == null && err != null; k++)
                     {
                         await WebHost.Wait(700);
-                        if (this == null) return;
+                        if (Gone(id)) return;
                         err = await _net.Connect(_settings.ServerAddress, 1500);
+                        if (Gone(id)) return;
                     }
                     if (err != null)
                     {
-                        _onlineUI.SetBusy(false);
-                        _onlineUI.Status($"<color=#e23b4c>{Esc(startErr ?? err)}</color>");
+                        Failed(Esc(startErr ?? err));
                         return;
                     }
                 }
                 _checkedLocal = true;
             }
-            if (WebHost.IsWeb && !await SameVersion()) return;
+            if (WebHost.IsWeb && !await SameVersion(id)) return;
             _net.Send(first);
+        }
+
+        int _attempt;
+
+        /// <summary>Lần kết nối này đã bị bỏ (người chơi bấm về màn chính, hoặc đã thoát game).</summary>
+        bool Gone(int id) => this == null || id != _attempt;
+
+        /// <summary>Đang nối dở thì bỏ luôn, nếu không lát nữa nối được lại tự vào phòng.</summary>
+        void StopConnecting()
+        {
+            _attempt++;
+            _net?.Dispose();
+            _net = null;
+            _onlineUI.SetBusy(false);
+            _onlineUI.Status("");
         }
 
         string ServerAddress => WebHost.IsWeb ? WebHost.ServerUrl : _settings.ServerAddress;
 
         /// <summary>Bản web: trang đang mở mà khác phiên bản với server thì nạp lại trang để lấy bản mới.</summary>
-        async System.Threading.Tasks.Task<bool> SameVersion()
+        async System.Threading.Tasks.Task<bool> SameVersion(int id)
         {
             _pongVersion = -1;
             _net.Send(new NetMsg(NetType.Ping));
-            for (int k = 0; k < 100 && _pongVersion < 0; k++) { await WebHost.Wait(50); if (this == null) return false; }
+            for (int k = 0; k < 100 && _pongVersion < 0; k++) { await WebHost.Wait(50); if (Gone(id)) return false; }
             if (_pongVersion == NetConst.Protocol) return true;
             _net.Close();
-            _onlineUI.SetBusy(false);
-            bool reloading = _pongVersion >= 0 && WebHost.ReloadForUpdate();
-            _onlineUI.Status(reloading ? "Có bản mới, đang tải…" : "Game đang cập nhật, thử lại sau ít phút nhé");
+            if (_pongVersion >= 0 && WebHost.ReloadForUpdate()) Progress("Có bản mới, đang tải…");
+            else Failed("Game đang cập nhật, thử lại sau ít phút nhé");
             return false;
+        }
+
+        /* ---------- báo đang làm gì, báo lỗi ---------- */
+        MessageUI Lost => _ui.Find(EAssetUI.ConnectionLostUI) is MessageUI m && m.IsOpen ? m : null;
+
+        /// <summary>Đang làm gì đó: ghi vào hộp mất kết nối nếu nó đang mở, không thì ghi ở màn chính.</summary>
+        void Progress(string text) { if (Lost != null) Lost.Text = text; else _onlineUI.Status(text); }
+
+        /// <summary>Không vào được: ghi ngay trong hộp đang mở (mất kết nối, nhập mã), không có hộp nào thì hiện hộp thông báo.</summary>
+        void Failed(string text)
+        {
+            _onlineUI.SetBusy(false);
+            if (Lost != null) { Lost.Text = text; Lost.SetBusy(false); return; }
+            if (_onlineUI.JoinOpen) { _onlineUI.Status(text, true); return; }
+            _onlineUI.Status("");
+            _ui.ShowView<MessageUI>(EAssetUI.NoticeUI).Bind(text, () => _ui.Close(EAssetUI.NoticeUI));
+        }
+
+        /// <summary>Rớt khỏi phòng: hỏi thử vào lại phòng đó hay về màn chính.</summary>
+        void ShowLost(string code)
+        {
+            var view = _ui.ShowView<MessageUI>(EAssetUI.ConnectionLostUI);
+            view.Bind($"Rớt khỏi phòng {code}", () => { Lost.SetBusy(true); OnJoin(code); }, () => { StopConnecting(); _ui.Close(EAssetUI.ConnectionLostUI); });
         }
 
         int _pongVersion = -1;
@@ -184,7 +226,7 @@ namespace Game.Features.Gameplay
             _room = null; _online = false;
             CloseGame();   // bấm rời đúng lúc ván đang được nạp
             CloseRules();
-            VoiceChat.Exit(); _onlineUI?.ShowConnect("");
+            VoiceChat.Exit(); _onlineUI.ShowConnect();
         }
 
         /// <summary>Rời phòng và ngắt kết nối (về màn kết nối, hoặc trước khi vào phòng khác).</summary>
@@ -200,8 +242,9 @@ namespace Game.Features.Gameplay
 
         void OnDisconnected(string why)
         {
-            bool inGame = _online;
-            ShowOnline($"<color=#e23b4c>{Esc(why)}</color>" + (inGame ? "\n<size=80%>Ván online đã dừng.</size>" : ""));
+            var code = _room?.code;
+            ShowOnline();
+            if (string.IsNullOrEmpty(code)) Failed(Esc(why)); else ShowLost(code);
         }
 
         /* ---------- tin từ server ---------- */
@@ -211,7 +254,7 @@ namespace Game.Features.Gameplay
             {
                 case NetType.Room: OnRoom(m); break;
                 case NetType.Error:
-                    if (_onlineUI != null && _onlineUI.IsOpen) { _onlineUI.SetBusy(false); _onlineUI.Status($"<color=#e23b4c>{Esc(m.msg)}</color>"); _onlineUI.LobbyStatus($"<color=#e23b4c>{Esc(m.msg)}</color>"); }
+                    if (_onlineUI != null && _onlineUI.IsOpen) { if (_room != null) _onlineUI.Toast(Esc(m.msg)); else Failed(Esc(m.msg)); }
                     else GameToast($"<color=#e23b4c>{Esc(m.msg)}</color>", 1600);
                     break;
                 case NetType.Begin: OnBegin(m); break;
@@ -246,16 +289,11 @@ namespace Game.Features.Gameplay
                     // vừa xong ván, chủ phòng bấm Chơi lại: về phòng chờ
                     _online = false;
                     ResetTable();
-                    _onlineUI = _ui.ShowView<OnlineUI>(EAssetUI.OnlineUI);
-                    _onlineUI.Bind(_settings, _config);
+                    OpenOnlineUI();
                 }
+                _ui.Close(EAssetUI.ConnectionLostUI);
                 _onlineUI.ShowRoom(m);
                 BindRules();
-                if (LocalServer.IsLocal(_settings.ServerAddress))
-                {
-                    var ips = LocalServer.LanAddresses();
-                    if (ips.Count > 0) _onlineUI.ServerHint($"Máy khác nhập server <color=#e23b4c>{ips[0]}</color>");
-                }
                 return;
             }
             if (!_online && _onlineUI != null && _onlineUI.IsOpen) { _onlineUI.ShowRoom(m); return; }   // đã về phòng chờ, những người khác chơi tiếp
@@ -274,10 +312,9 @@ namespace Game.Features.Gameplay
         {
             _online = false;
             ResetTable();
-            _onlineUI = _ui.ShowView<OnlineUI>(EAssetUI.OnlineUI);
-            _onlineUI.Bind(_settings, _config);
+            OpenOnlineUI();
             if (_room != null) _onlineUI.ShowRoom(_room);
-            else _onlineUI.ShowConnect("");
+            else _onlineUI.ShowConnect();
         }
 
         /// <summary>Bấm tạm dừng / chơi tiếp: báo server, server dừng đồng hồ ván và báo cả phòng.</summary>
@@ -305,7 +342,13 @@ namespace Game.Features.Gameplay
         }
 
         void LeaveToLobby() { if (!_ctx.Watching) RequestPause(false); _away = true; BackToLobby(); }
-        void ExitRoom() { if (!_ctx.Watching) RequestPause(false); ShowOnline(); }
+
+        /// <summary>Đang chơi mà thoát thì hỏi lại; đang ngồi xem thì thoát luôn.</summary>
+        void ExitRoom()
+        {
+            if (_ctx.Watching) { ShowOnline(); return; }
+            _ui.ShowView<MessageUI>(EAssetUI.LeaveRoomUI).Bind(null, () => { RequestPause(false); ShowOnline(); }, () => _ui.Close(EAssetUI.LeaveRoomUI));
+        }
 
         /* ---------- nói chuyện trong phòng ---------- */
         void BindVoice()
@@ -326,7 +369,7 @@ namespace Game.Features.Gameplay
 
         void OnVoiceNotice(string text)
         {
-            if (_onlineUI != null && _onlineUI.IsOpen) _onlineUI.LobbyStatus(text);
+            if (_onlineUI != null && _onlineUI.IsOpen) _onlineUI.Toast(text);
             else GameToast(text, 2200);
         }
 

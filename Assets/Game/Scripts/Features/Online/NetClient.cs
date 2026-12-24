@@ -55,10 +55,10 @@ namespace Game.Features.Online
             try
             {
                 var connect = ws.ConnectAsync(new Uri(Url), ct);
-                if (await Task.WhenAny(connect, Task.Delay(timeoutMs)) != connect) { Close(); return $"Không kết nối được tới {Url} (quá {timeoutMs / 1000} giây)"; }
+                if (await Task.WhenAny(connect, Task.Delay(timeoutMs)) != connect) { Close(); return $"Không kết nối được tới {Url}"; }
                 await connect;
             }
-            catch (Exception e) { Close(); return $"Không kết nối được tới {Url}: {e.Message}"; }
+            catch (Exception e) { Close(); Debug.Log($"[Net] {Url}: {e.Message}"); return $"Không kết nối được tới {Url}"; }
             _ = Task.Run(() => ReceiveLoop(ws, ct));
             return null;
         }

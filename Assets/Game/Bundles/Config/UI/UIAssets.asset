@@ -14,11 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Game::Game.Foundation.UI.UIAssetsSO
   _entries:
   - Id: 2
-    Prefab: {fileID: 2253548828548109287, guid: 6d6bf8c3f4d604031b7b688352a74c1c, type: 3}
+    Prefab: {fileID: 5374081230721526294, guid: ffbcef4868d16477a93cb2405aed5775, type: 3}
     Path: 
   - Id: 4
-    Prefab: {fileID: 8813855551571252602, guid: 3186486cef7d74ed6bec398ec88f84a1, type: 3}
-    Path: 
+    Prefab: {fileID: 0}
+    Path: UI/OnlineUI
   - Id: 5
     Prefab: {fileID: 0}
     Path: UI/RulesUI
@@ -37,3 +37,12 @@ MonoBehaviour:
   - Id: 10
     Prefab: {fileID: 0}
     Path: UI/SurvivorsUI
+  - Id: 11
+    Prefab: {fileID: 0}
+    Path: UI/ConnectionLostUI
+  - Id: 12
+    Prefab: {fileID: 0}
+    Path: UI/LeaveRoomUI
+  - Id: 13
+    Prefab: {fileID: 0}
+    Path: UI/NoticeUI

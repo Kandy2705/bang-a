@@ -6,13 +6,12 @@ using UnityEngine.UI;
 
 namespace Game.Features.Gameplay.UI
 {
-    /// <summary>Một ô chọn nhân vật ở phòng chờ: khung ô, ảnh đầu, dấu tích khi chọn, lớp tối khi người khác đã lấy.</summary>
+    /// <summary>Một ô chọn nhân vật ở phòng chờ: khung ô, ảnh đầu, dấu tích khi chọn, mờ đi khi người khác đã lấy.</summary>
     public class CharacterItemView : MonoBehaviour
     {
         [SerializeField] Image _slot;
         [SerializeField] Image _face;
         [SerializeField] GameObject _check;
-        [SerializeField] GameObject _takenCover;
         [SerializeField] PressArea _press;
         [SerializeField] Sprite _normal;
         [SerializeField] Sprite _selected;
@@ -32,7 +31,7 @@ namespace Game.Features.Gameplay.UI
             _on = on;
         }
 
-        /// <summary>Người khác đã lấy nhân vật này: phủ tối, không bấm được.</summary>
-        public void SetTaken(bool taken) { _taken = taken; _takenCover.SetActive(taken); }
+        /// <summary>Người khác đã lấy nhân vật này: mờ đi, không bấm được.</summary>
+        public void SetTaken(bool taken) { _taken = taken; _face.color = new Color(1, 1, 1, taken ? .35f : 1); }
     }
 }

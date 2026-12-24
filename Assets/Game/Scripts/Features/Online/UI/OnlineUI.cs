@@ -17,9 +17,8 @@ using UnityEngine.UI;
 namespace Game.Features.Online.UI
 {
     /// <summary>
-    /// Màn hình online, hai trang:
-    /// Màn chính (logo, tên, Tạo phòng, Vào phòng → popup nhập mã, cài đặt máy chủ, trợ giúp) và
-    /// Phòng chờ (mã phòng, số người, chọn nhân vật, danh sách người chơi, luật của chủ phòng, Bắt đầu).
+    /// Màn hình ngoài ván, hai trang: Màn chính (SV01, kèm hộp Vào phòng SV02, Cài đặt SV03, Cách chơi SV04) và Phòng chờ (SV05).
+    /// Prefab OnlineUI chỉ ghép các prefab SV01 tới SV05 lại: muốn chỉnh hình thì mở đúng prefab SV đó.
     /// </summary>
     public class OnlineUI : BaseUI
     {
@@ -35,11 +34,15 @@ namespace Game.Features.Online.UI
 
         [Header("Popup")]
         [SerializeField] GameObject _joinPopup;
-        [SerializeField] TMP_InputField _codeInput;
+        [Tooltip("Ô gõ thật, trong suốt, nằm đè lên 4 ô chữ")] [SerializeField] TMP_InputField _codeInput;
+        [SerializeField] TMP_Text[] _codeLetters;
+        [SerializeField] Image[] _codeSlots;
         [SerializeField] ChunkyButton _joinButton;
         [SerializeField] PressArea _joinClose;
         [SerializeField] TMP_Text _joinStatus;
         [SerializeField] GameObject _settingsPopup;
+        [Tooltip("Hàng nhập máy chủ, bản web không có")] [SerializeField] RectTransform _serverRow;
+        [SerializeField] TMP_Text _serverLabel;
         [SerializeField] TMP_InputField _serverInput;
         [SerializeField] PressArea _settingsClose;
         [SerializeField] GameObject _helpPopup;
@@ -52,7 +55,6 @@ namespace Game.Features.Online.UI
         [SerializeField] GameObject _hostCrown;
         [SerializeField] PressArea _copyButton;
         [SerializeField] TMP_Text _playersLabel;
-        [SerializeField] RectTransform _playerListPanel;
         [SerializeField] RectTransform _playerList;
         [SerializeField] LobbyPlayerItemView _playerItemPrefab;
         [SerializeField] RectTransform _characterRow;
@@ -60,8 +62,8 @@ namespace Game.Features.Online.UI
         [SerializeField] CharacterItemView _characterItemPrefab;
         [Tooltip("Nút bánh răng, mở màn Luật chơi")] [SerializeField] PressArea _hostOpenButton;
         [SerializeField] ChunkyButton _startButton;
-        [SerializeField] TMP_Text _lobbyStatus;
-        [SerializeField] TMP_Text _serverHint;
+        [Tooltip("Khung chữ thay chỗ nút Bắt đầu cho người không phải chủ phòng")] [SerializeField] GameObject _waiting;
+        [SerializeField] TMP_Text _waitingText;
         [SerializeField] RectTransform _toast;
         [SerializeField] TMP_Text _toastText;
 
@@ -81,27 +83,24 @@ namespace Game.Features.Online.UI
         void Awake()
         {
             _nameInput.onValueChanged.AddListener(v => { _settings.PlayerName = v.Trim(); _settings.Save(); });
-            _serverInput.onValueChanged.AddListener(v => { _settings.ServerAddress = v.Trim(); _settings.Save(); });
-            _codeInput.onValueChanged.AddListener(v => { var up = v.ToUpperInvariant(); if (up != v) _codeInput.SetTextWithoutNotify(up); });
+            _codeInput.onValueChanged.AddListener(v => { var up = v.ToUpperInvariant(); if (up != v) _codeInput.SetTextWithoutNotify(up); JoinStatus(""); ShowCode(); });
             _codeInput.onSubmit.AddListener(_ => Join());
+            _serverInput.onValueChanged.AddListener(v => { _settings.ServerAddress = v.Trim(); _settings.Save(); });
+            if (WebHost.IsWeb)
+            {
+                // bản web luôn vào server chung: bỏ hàng nhập máy chủ, hộp thấp lại
+                _serverRow.gameObject.SetActive(false);
+                ((RectTransform)_serverRow.parent).sizeDelta -= new Vector2(0, _serverRow.sizeDelta.y);
+            }
 #if UNITY_WEBGL && !UNITY_EDITOR
             WebTextField.Attach(_nameInput); WebTextField.Attach(_codeInput, true);
-            // bản web luôn vào server chung: bỏ phần nhập máy chủ trong Cài đặt
-            _serverInput.gameObject.SetActive(false);
-            foreach (var n in new[] { "Label", "Hint" }) { var o = _serverInput.transform.parent.Find(n); if (o != null) o.gameObject.SetActive(false); }
 #endif
             _createButton.Clicked += () => { if (!_busy) CreateRequested?.Invoke(); };
-            _joinOpenButton.Clicked += () => { if (!_busy) Popup(_joinPopup, true); };
+            _joinOpenButton.Clicked += () => { if (!_busy) OpenJoin(); };
             _joinButton.Clicked += Join;
             _joinClose.Click += () => Popup(_joinPopup, false);
-            _settingsButton.Click += () => Popup(_settingsPopup, true);
+            _settingsButton.Click += OpenSettings;
             _settingsClose.Click += () => Popup(_settingsPopup, false);
-            // nút Âm thanh / Nhạc nền nằm sẵn trong prefab (SettingsPopup/Panel/SoundToggles), kéo chỉnh tay được.
-            if (_settingsPopup != null && _settingsPopup.transform.Find("Panel") is RectTransform panel)
-            {
-                SoundToggles.AddRow(panel, panel.Find("Label")?.GetComponent<TMP_Text>());   // prefab lỡ mất nút thì tạo lại
-                if (WebHost.IsWeb) SoundToggles.CloseGap(panel, panel.Find("Title") as RectTransform);   // bản web không có phần nhập máy chủ
-            }
             _helpButton.Click += () => Popup(_helpPopup, true);
             _helpClose.Click += () => Popup(_helpPopup, false);
             _backButton.Click += () => LeaveRequested?.Invoke();
@@ -115,7 +114,6 @@ namespace Game.Features.Online.UI
             };
             _startButton.Clicked += () => StartRequested?.Invoke();
             _hostOpenButton.Click += () => RulesRequested?.Invoke();
-            MicButton.Ensure((RectTransform)_backButton.transform, 140);
             _toast.localScale = Vector3.zero;
             Popup(_joinPopup, false); Popup(_settingsPopup, false); Popup(_helpPopup, false);
         }
@@ -123,23 +121,59 @@ namespace Game.Features.Online.UI
         void Update()
         {
             // logo lắc nhẹ ±2°, chu kỳ 2 giây
-            if (_logo != null && _connectPanel.activeSelf) _logo.localEulerAngles = new Vector3(0, 0, 2 * Mathf.Sin(Time.unscaledTime * Mathf.PI));
+            if (_connectPanel.activeSelf) _logo.localEulerAngles = new Vector3(0, 0, 2 * Mathf.Sin(Time.unscaledTime * Mathf.PI));
+            if (JoinOpen) ShowCode();
         }
 
         static void Popup(GameObject p, bool on)
         {
-            if (p == null) return;
             p.SetActive(on);
             if (!on) return;
-            var panel = p.transform.childCount > 1 ? p.transform.GetChild(1) : p.transform;
+            var panel = p.transform.Find("Panel");
             Tweener.Run(200, k => panel.localScale = Vector3.one * Tweener.Keys(k, new[] { 0, .7f, 1 }, new[] { .8f, 1.04f, 1f }), null, panel, unscaled: true);
         }
+
+        /* ---------- nhập mã phòng ---------- */
+        public bool JoinOpen => _joinPopup.activeSelf;
+
+        void OpenSettings()
+        {
+            if (!WebHost.IsWeb)
+            {
+                _serverInput.SetTextWithoutNotify(_settings.ServerAddress);
+                var ips = LocalServer.LanAddresses();
+                _serverLabel.text = ips.Count > 0 ? $"Máy chủ (IP máy này: {ips[0]})" : "Máy chủ";
+            }
+            Popup(_settingsPopup, true);
+        }
+
+        void OpenJoin()
+        {
+            _codeInput.SetTextWithoutNotify(""); JoinStatus("");
+            Popup(_joinPopup, true);
+            ShowCode();
+            if (!WebHost.IsWeb) _codeInput.ActivateInputField();   // bản web phải chạm vào ô thì trình duyệt mới cho gõ
+        }
+
+        /// <summary>Chép chữ đang gõ ra 4 ô, ô sắp gõ thì sáng nhấp nháy.</summary>
+        void ShowCode()
+        {
+            var code = _codeInput.text;
+            for (int i = 0; i < _codeLetters.Length; i++)
+            {
+                _codeLetters[i].text = i < code.Length ? code[i].ToString() : "";
+                bool next = i == code.Length && (_codeInput.isFocused || WebHost.IsWeb);
+                _codeSlots[i].color = next ? Color.Lerp(Color.white, NextSlot, .5f + .5f * Mathf.Sin(Time.unscaledTime * 6)) : Color.white;
+            }
+        }
+
+        static readonly Color NextSlot = new Color32(255, 205, 90, 255), Ink = new Color32(58, 37, 48, 255), Bad = new Color32(226, 59, 76, 255);
 
         void Join()
         {
             if (_busy) return;
             var code = _codeInput.text.Trim().ToUpperInvariant();
-            if (code.Length != 4) { JoinStatus("<color=#EA4848>Mã phòng có 4 ký tự</color>"); return; }
+            if (code.Length != 4) { JoinStatus("Mã phòng có 4 ký tự", true); return; }
             JoinRequested?.Invoke(code);
         }
 
@@ -148,19 +182,21 @@ namespace Game.Features.Online.UI
             _settings = settings; _config = config;
             if (_characters.Count == 0) BuildCharacters();
             _nameInput.SetTextWithoutNotify(settings.PlayerName);
-            _serverInput.SetTextWithoutNotify(settings.ServerAddress);
         }
 
         void BuildCharacters()
         {
-            for (int i = 0; i < _config.Characters.Count; i++)
+            _characterRow.GetComponentsInChildren(true, _characters);   // ô mẫu trong prefab thì dùng lại
+            while (_characters.Count < _config.Characters.Count) _characters.Add(Instantiate(_characterItemPrefab, _characterRow));
+            for (int i = 0; i < _characters.Count; i++)
             {
                 int v = i;
-                var item = Instantiate(_characterItemPrefab, _characterRow);
+                var item = _characters[i];
+                item.gameObject.SetActive(i < _config.Characters.Count);
+                if (i >= _config.Characters.Count) continue;
                 item.name = "Character " + _config.Characters[i].Id;
                 item.Bind(_config.Characters[i]);
                 item.Clicked += () => PickRequested?.Invoke(v);
-                _characters.Add(item);
             }
             if (_lockSlot != null) _lockSlot.SetAsLastSibling();
         }
@@ -168,17 +204,20 @@ namespace Game.Features.Online.UI
         public void Toast(string s)
         {
             _toastText.text = s;
-            Tweener.Run(1300, k => _toast.localScale = Vector3.one * Tweener.Keys(k, new[] { 0, .12f, .2f, .85f, 1 }, new[] { 0, 1.1f, 1, 1, 0f }), null, _toast, unscaled: true);
+            _toast.gameObject.SetActive(true);
+            var room = ((RectTransform)_toast.parent).rect.width;
+            _toast.sizeDelta = new Vector2(Mathf.Clamp(_toastText.GetPreferredValues(s).x + 110, 420, room - 80), _toast.sizeDelta.y);
+            Tweener.Run(s.Length > 20 ? 2400 : 1300, k => _toast.localScale = Vector3.one * Tweener.Keys(k, new[] { 0, .12f, .2f, .85f, 1 }, new[] { 0, 1.1f, 1, 1, 0f }), null, _toast, unscaled: true);
         }
 
         /* ---------- màn chính ---------- */
-        public void ShowConnect(string statusRich = "")
+        public void ShowConnect()
         {
             _room = null;
             _connectPanel.SetActive(true);
             _lobbyPanel.SetActive(false);
             SetBusy(false);
-            Status(statusRich);
+            Status("");
         }
 
         public void SetBusy(bool on)
@@ -189,13 +228,19 @@ namespace Game.Features.Online.UI
             _joinButton.SetFill(on ? new Color(.8f, .8f, .8f) : Color.white);
         }
 
-        public void Status(string rich)
+        /// <summary>Dòng báo đang kết nối, hoặc lỗi khi đang mở hộp nhập mã (lỗi ở màn chính thì hiện hộp thông báo riêng).</summary>
+        public void Status(string rich, bool error = false)
         {
-            _status.text = rich ?? "";
-            JoinStatus(rich);
+            _status.text = JoinOpen ? "" : rich;
+            JoinStatus(rich, error);
         }
 
-        void JoinStatus(string rich) { if (_joinStatus != null) _joinStatus.text = rich ?? ""; }
+        void JoinStatus(string rich, bool error = false)
+        {
+            _joinStatus.gameObject.SetActive(!string.IsNullOrEmpty(rich));
+            _joinStatus.text = rich;
+            _joinStatus.color = error ? Bad : Ink;
+        }
 
         /* ---------- phòng chờ ---------- */
         public void ShowRoom(NetMsg room)
@@ -204,31 +249,27 @@ namespace Game.Features.Online.UI
             _connectPanel.SetActive(false);
             Popup(_joinPopup, false); Popup(_settingsPopup, false); Popup(_helpPopup, false);
             _lobbyPanel.SetActive(true);
-            ServerHint("");
             bool host = room.you == room.host;
             int n = room.players.Length;
 
             _codeLabel.text = $"Phòng: {room.code}";
             _hostCrown.SetActive(host);
             _playersLabel.text = $"{n} / {PartyRules.MaxPeople}";
-            while (_rows.Count < n)
+            if (_rows.Count == 0)
             {
-                int seat = _rows.Count;
-                var row = Instantiate(_playerItemPrefab, _playerList);
-                row.Clicked += () => PlayerRowClicked?.Invoke(seat);
-                _rows.Add(row);
+                _playerList.GetComponentsInChildren(true, _rows);   // dòng mẫu trong prefab thì dùng lại
+                while (_rows.Count < PartyRules.MaxPeople) _rows.Add(Instantiate(_playerItemPrefab, _playerList));
+                for (int i = 0; i < _rows.Count; i++) { int seat = i; _rows[i].Clicked += () => PlayerRowClicked?.Invoke(seat); }
             }
             for (int i = 0; i < _rows.Count; i++)
             {
                 _rows[i].gameObject.SetActive(i < n);
                 if (i >= n) continue;
                 var p = room.players[i];
-                string tag = p.bot ? "Bot" : "";   // bỏ chữ "Bạn" cạnh tên mình
-                _rows[i].Bind(p.name, _config.Character(p.character), tag, i == room.you, p.bot, i == room.host);
+                _rows[i].Bind(p.name, _config.Character(p.character), p.bot, i == room.host);
                 _rows[i].SetDivider(i > 0);
                 _rows[i].SetVoice(p.voice, p.mic);
             }
-            AdaptiveRect.SetSize(_playerListPanel, -1, 26 * 2 + 8 + 88 * n);   // khớp BangABuilder.ListPad/ListRowH
 
             var taken = new HashSet<int>();
             for (int i = 0; i < n; i++) if (i != room.you) taken.Add(room.players[i].character);
@@ -241,12 +282,8 @@ namespace Game.Features.Online.UI
 
             bool playing = room.state == RoomState.Playing;
             _startButton.gameObject.SetActive(host && !playing);
-            LobbyStatus(playing ? "Phòng đang chơi…" : !host ? "Chờ chủ phòng…" : "");
+            _waiting.SetActive(!_startButton.gameObject.activeSelf);
+            _waitingText.text = playing ? "Phòng đang chơi…" : "Chờ chủ phòng…";
         }
-
-        public void LobbyStatus(string rich) => _lobbyStatus.text = rich ?? "";
-
-        /// <summary>Dòng chỉ dẫn cho người chơi khác (IP của máy chạy server).</summary>
-        public void ServerHint(string rich) { if (_serverHint != null) _serverHint.text = rich ?? ""; }
     }
 }

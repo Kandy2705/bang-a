@@ -32,6 +32,7 @@ namespace Game.Features.Gameplay
             Time.timeScale = 1;
             _begun = false; _early.Clear();
             _ui.Close(EAssetUI.PauseUI);
+            _ui.Close(EAssetUI.LeaveRoomUI);
         }
 
         /* ---------- vào màn ---------- */
@@ -44,7 +45,7 @@ namespace Game.Features.Gameplay
             _you = _room.you; _table = m.table; _online = true;
             EndGameInput();
             var info = _games.Find(m.game);
-            if (info == null) { BackToLobby(); _onlineUI.LobbyStatus("<color=#e23b4c>Bản game này chưa có trò đó, cập nhật rồi vào lại nhé</color>"); return; }
+            if (info == null) { BackToLobby(); _onlineUI.Toast("Bản game này chưa có trò đó, cập nhật rồi vào lại nhé"); return; }
             Flow(PlayRound(m, info, at));
         }
 
@@ -73,7 +74,7 @@ namespace Game.Features.Gameplay
             }
             _flow = null;
             var game = Game;
-            if (game == null) { BackToLobby(); _onlineUI.LobbyStatus("<color=#e23b4c>Không mở được trò này</color>"); yield break; }
+            if (game == null) { BackToLobby(); _onlineUI.Toast("Không mở được trò này"); yield break; }
             game.PauseRequested += TogglePause;
             game.PlayerClicked += OnPlayerRow;
             game.Begin(_ctx);

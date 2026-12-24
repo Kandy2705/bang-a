@@ -11,13 +11,13 @@ namespace Game.Features.Gameplay.UI
     /// <summary>
     /// Hai nút tròn bật/tắt "Âm thanh" và "Nhạc nền". Bật: icon thường; tắt: icon gạch chéo.
     /// Hình: Assets/Game/Resources/SoundUI/sound_on, sound_off, music_on, music_off (thay file là đổi hình).
-    /// Hàng nút nằm sẵn trong prefab, kéo chỉnh tay được: bảng Tạm dừng (PauseUI, Content/SoundToggles)
-    /// và hộp Cài đặt của màn chính (OnlineUI, SettingsPopup/Panel/SoundToggles).
+    /// Hàng nút nằm sẵn trong prefab, kéo chỉnh tay được: bảng Tạm dừng (SV12_Pause)
+    /// và hộp Cài đặt của màn chính (SV03_Settings).
     /// </summary>
     public class SoundToggles : MonoBehaviour
     {
         const string Art = "SoundUI/";
-        const float LabelH = 56, Gap = 24;
+        const float LabelH = 56;
 
         [SerializeField] Image _soundButton;
         [SerializeField] Image _musicButton;
@@ -116,62 +116,6 @@ namespace Game.Features.Gameplay.UI
             r.anchorMin = r.anchorMax = r.pivot = new Vector2(.5f, .5f);
             r.anchoredPosition = pos; r.sizeDelta = size;
             return r;
-        }
-
-        /// <summary>Thêm hàng nút có chữ vào <paramref name="box"/>, dưới phần tử thấp nhất; hộp được nới dài xuống cho vừa.</summary>
-        public static SoundToggles AddRow(RectTransform box, TMP_Text labelTemplate)
-        {
-            if (box == null || box.GetComponentInChildren<SoundToggles>(true) != null || Load("sound_on") == null) return null;
-            const float size = 150;
-            float bottom = float.MaxValue;
-            var corners = new Vector3[4];
-            foreach (RectTransform c in box)
-            {
-                if (!c.gameObject.activeSelf || c.anchorMin.y != c.anchorMax.y) continue;
-                c.GetWorldCorners(corners);
-                bottom = Mathf.Min(bottom, box.InverseTransformPoint(corners[0]).y);
-            }
-            if (bottom == float.MaxValue) bottom = box.rect.yMin + Gap;
-            float height = size + (labelTemplate != null ? LabelH : 0);
-            float d = height + Gap;
-            float y0 = bottom - box.rect.center.y;
-            GrowDown(box, d);
-            return BuildRow(box, new Vector2(0, y0 + d / 2 - Gap - height / 2), size, labelTemplate);
-        }
-
-        /// <summary>
-        /// Phần giữa tiêu đề và hàng nút bị ẩn đi (bản web không có ô máy chủ): kéo hàng nút lên sát tiêu đề và thu hộp lại.
-        /// Tính từ vị trí đang có trong prefab nên không làm mất chỉnh tay (trái/phải, cỡ nút, khoảng cách dưới đáy hộp).
-        /// </summary>
-        public static void CloseGap(RectTransform box, RectTransform title)
-        {
-            var row = box.GetComponentInChildren<SoundToggles>(true)?.transform as RectTransform;
-            if (row == null || title == null || row.parent != box) return;
-            var corners = new Vector3[4];
-            title.GetWorldCorners(corners);
-            float d = box.InverseTransformPoint(corners[0]).y - Gap;
-            row.GetWorldCorners(corners);
-            d -= box.InverseTransformPoint(corners[1]).y;
-            if (d <= 0) return;
-            box.sizeDelta -= new Vector2(0, d);
-            box.anchoredPosition += new Vector2(0, d * (1 - box.pivot.y));   // mép trên hộp đứng yên
-            row.anchoredPosition += new Vector2(0, d * row.anchorMin.y);
-        }
-
-        static void GrowDown(RectTransform box, float d)
-        {
-            box.sizeDelta += new Vector2(0, d);
-            box.anchoredPosition -= new Vector2(0, d * (1 - box.pivot.y));
-            Keep(box, d);
-        }
-
-        static void Keep(RectTransform box, float d)
-        {
-            foreach (RectTransform c in box)
-            {
-                if (c.anchorMin.y == c.anchorMax.y) c.anchoredPosition += new Vector2(0, d * (1 - c.anchorMin.y));
-                else if (c.anchorMin.y == 0 && c.anchorMax.y == 1) Keep(c, d);
-            }
         }
 
         /// <summary>Vị trí và cỡ nút cho khoảng trống dưới <paramref name="above"/> trong hộp <paramref name="box"/> (cả hai neo giữa).</summary>

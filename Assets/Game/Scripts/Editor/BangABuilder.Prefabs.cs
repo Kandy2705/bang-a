@@ -16,7 +16,7 @@ namespace Game.Editor
         class Prefabs
         {
             public GameObject Button, Chip, CharacterItem, ResultColumn, Divider;
-            public GameObject PlayUI, PauseUI, OnlineUI, LobbyPlayerItem;
+            public GameObject PlayUI, PauseUI;
             public GameObject Player, Timer, Board, BangFx, ShoutFx, FloatText, PopStar, FlyGun;
         }
 
@@ -50,10 +50,6 @@ namespace Game.Editor
             p.Divider = Save(MakeFxImage("Divider", PlayArt + "cont_divider.png", new Vector2(12, 400)), Bundles + "/UI/PlayUI/Prefabs/Divider.prefab");
             p.PlayUI = Keep(Bundles + "/UI/PlayUI/Prefabs/PlayUI.prefab");
             p.PauseUI = Save(MakePauseUI(p), Bundles + "/UI/PauseUI/Prefabs/PauseUI.prefab");
-
-            // online
-            p.LobbyPlayerItem = Save(MakeLobbyPlayerItem(), Bundles + "/UI/OnlineUI/Prefabs/LobbyPlayerItem.prefab");
-            p.OnlineUI = Keep(Bundles + "/UI/OnlineUI/Prefabs/OnlineUI.prefab");
             return p;
         }
 
