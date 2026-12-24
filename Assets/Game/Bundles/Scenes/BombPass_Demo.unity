@@ -456,6 +456,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b606c1b983ae944908fbe3c9f241c435, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Game::Game.Features.BombPass.BombPassDemo
+  _info: {fileID: 11400000, guid: 47cbd3a5f725f4e99aa3b05c25f2c953, type: 2}
   _uiAssets: {fileID: 11400000, guid: c9bd945ba90144e7dab6cd4955ddbecb, type: 2}
   _audioConfig: {fileID: 11400000, guid: 25f98573468854e2abea3879e221173f, type: 2}
   _gameplayConfig: {fileID: 11400000, guid: b3a0db7e6004243f3a78c774e3a2b4f0, type: 2}

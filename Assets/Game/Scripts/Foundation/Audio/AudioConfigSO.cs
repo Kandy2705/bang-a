@@ -2,21 +2,15 @@ using UnityEngine;
 
 namespace Game.Foundation.Audio
 {
-    /// <summary>Bộ âm thanh của game. Tiếng Bang và Á có nhiều biến thể, phát ngẫu nhiên.</summary>
+    /// <summary>Âm thanh dùng chung, luôn nạp sẵn. Tiếng riêng của trò nào thì gán ở prefab màn chơi của trò đó.</summary>
     [CreateAssetMenu(menuName = "Game/Audio/Audio Config", fileName = "AudioConfig")]
     public class AudioConfigSO : ScriptableObject
     {
         [Header("Hiệu ứng")]
-        public AudioClip[] Bang;
-        public AudioClip[] Aa;
         public AudioClip Fail, Ding, Win, Tick;
         [Tooltip("Tiếng bấm nút. Để trống thì game tự tạo một tiếng tách ngắn.")]
         public AudioClip Click;
         [Range(0, 1)] public float Volume = 1f;
-
-        [Header("Bom chuyền tay")]
-        [Tooltip("Ngòi cháy xì xì, phát lặp lại")] public AudioClip BombFuse;
-        public AudioClip BombThrow, BombCatch, BombBoom;
 
         [Header("Nhạc nền")]
         public AudioClip Music;

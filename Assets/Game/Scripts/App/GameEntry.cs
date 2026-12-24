@@ -1,5 +1,6 @@
 using Game.Features.Gameplay;
 using Game.Features.Gameplay.Data;
+using Game.Features.MiniGames;
 using Game.Foundation.Audio;
 using Game.Foundation.UI;
 using Game.Foundation.UI.Common;
@@ -16,6 +17,7 @@ namespace Game.App
         [SerializeField] UIAssetsSO _uiAssets;
         [SerializeField] AudioConfigSO _audioConfig;
         [SerializeField] GameplayConfigSO _gameplayConfig;
+        [SerializeField] MiniGameCatalogSO _miniGames;
         [SerializeField] RectTransform _uiRoot;
         [SerializeField] SfxService _sfx;
         [SerializeField] GameplayController _gameplay;
@@ -31,7 +33,7 @@ namespace Game.App
             Application.runInBackground = true;   // bấm sang cửa sổ khác vẫn giữ kết nối phòng và nghe được tiếng nói
 #endif
             AutoWire();
-            if (_uiAssets == null || _audioConfig == null || _gameplayConfig == null || _uiRoot == null || _sfx == null || _gameplay == null)
+            if (_uiAssets == null || _audioConfig == null || _gameplayConfig == null || _miniGames == null || _uiRoot == null || _sfx == null || _gameplay == null)
             {
                 Debug.LogError("[Bằng Á] GameEntry chưa được gán đủ. Hãy chạy menu Bằng Á > Dựng lại toàn bộ rồi mở scene Assets/Game/Bundles/Scenes/Gameplay.unity.");
                 enabled = false;
@@ -40,7 +42,7 @@ namespace Game.App
             CanvasFit.Ensure(_uiRoot);
             Settings = GameSettings.Load();
             _sfx.Construct(_audioConfig);
-            _gameplay.Construct(new UIManager(_uiAssets, _uiRoot), _sfx, _gameplayConfig, Settings);
+            _gameplay.Construct(new UIManager(_uiAssets, _uiRoot), new MiniGameLoader(_gameplay, _uiRoot), _miniGames, _sfx, _gameplayConfig, Settings);
         }
 
         /// <summary>
@@ -60,6 +62,7 @@ namespace Game.App
             _uiAssets = Load(UIAssetsPath, _uiAssets);
             _audioConfig = Load(AudioConfigPath, _audioConfig);
             _gameplayConfig = Load(GameplayConfigPath, _gameplayConfig);
+            _miniGames = Load(MiniGamesPath, _miniGames);
 #endif
             if (_sfx == null) _sfx = FindAnyObjectByType<SfxService>();
             if (_gameplay == null) _gameplay = FindAnyObjectByType<GameplayController>();
@@ -73,6 +76,7 @@ namespace Game.App
         const string UIAssetsPath = "Assets/Game/Bundles/Config/UI/UIAssets.asset";
         const string AudioConfigPath = "Assets/Game/Bundles/Config/Audio/AudioConfig.asset";
         const string GameplayConfigPath = "Assets/Game/Bundles/Config/Gameplay/GameplayConfig.asset";
+        const string MiniGamesPath = "Assets/Game/Bundles/Config/MiniGames/MiniGameCatalog.asset";
 
         void Start() { if (enabled && _autoStart) _gameplay.ShowOnline(); }
     }

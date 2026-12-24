@@ -1,0 +1,16 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8d55a42f0faee422aaf67a71a50cb8c0, type: 3}
+  m_Name: koala
+  m_EditorClassIdentifier: Game::Game.Features.Gameplay.CharacterPosesSO
+  Normal: {fileID: 21300000, guid: 3c9bfba9c3cfb4652f0de18011c33a7d, type: 3}
+  Yell: {fileID: 21300000, guid: 2fb275e80cb4455d388e3b54cf0e67a4, type: 3}

@@ -157,7 +157,7 @@ namespace Game.Features.Gameplay.Views
             float t = Time.time;
             bool yell = t < _yellUntil;
             var look = Look;
-            if (look != null) _body.sprite = yell && look.Yell != null ? look.Yell : HasGun && look.Gun != null ? (_gun != null ? look.AimBody : look.Gun) : look.Normal;
+            if (look != null) _body.sprite = yell && look.Yell != null ? look.Yell : HasGun && look.Guns != null ? (_gun != null ? look.Guns.AimBody : look.Guns.Gun) : look.Normal;
             UpdateAim(yell);
             UpdateMe(t);
 
@@ -229,7 +229,7 @@ namespace Game.Features.Gameplay.Views
 
         void BuildAim()
         {
-            if (Look == null || Look.AimBody == null || Look.AimGun == null || Look.AimHand == null) return;
+            if (Look?.Guns == null || Look.Guns.AimBody == null || Look.Guns.AimGun == null || Look.Guns.AimHand == null) return;
             Image Layer(string name, Sprite sprite, int order)
             {
                 var go = new GameObject(name, typeof(RectTransform), typeof(Image));
@@ -239,12 +239,12 @@ namespace Game.Features.Gameplay.Views
                 rt.SetParent(_body.transform.parent, false);
                 rt.SetSiblingIndex(_body.transform.GetSiblingIndex() + order);
                 rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one;
-                rt.pivot = new Vector2(Look.AimPivot.x / 512f, 1 - Look.AimPivot.y / 512f);
+                rt.pivot = new Vector2(Look.Guns.AimPivot.x / 512f, 1 - Look.Guns.AimPivot.y / 512f);
                 rt.offsetMin = rt.offsetMax = Vector2.zero;
                 return im;
             }
-            _gun = Layer("Gun", Look.AimGun, 1);
-            _hand = Layer("GunHand", Look.AimHand, 2);
+            _gun = Layer("Gun", Look.Guns.AimGun, 1);
+            _hand = Layer("GunHand", Look.Guns.AimHand, 2);
         }
 
         void UpdateAim(bool yell)
@@ -256,7 +256,7 @@ namespace Game.Features.Gameplay.Views
             float dt = Mathf.Min(Time.deltaTime, 1 / 30f);
             _tiltSpeed += ((Elevation - _tilt) * 260 - _tiltSpeed * 19) * dt;
             _tilt += _tiltSpeed * dt;
-            _gun.rectTransform.localEulerAngles = new Vector3(0, 0, _tilt - Look.AimAngle + Mathf.Sin(Time.time * 2.6f + _bobPhase) * 1.5f);
+            _gun.rectTransform.localEulerAngles = new Vector3(0, 0, _tilt - Look.Guns.AimAngle + Mathf.Sin(Time.time * 2.6f + _bobPhase) * 1.5f);
         }
 
         /// <summary>Giật súng: lùi 8px (theo khung 300) trong 0.08 giây rồi về.</summary>

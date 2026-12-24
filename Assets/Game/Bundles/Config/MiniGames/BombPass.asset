@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c7fb892cc91f4ddebaeb416fd82f0b9, type: 3}
+  m_Name: BombPass
+  m_EditorClassIdentifier: Game::Game.Features.MiniGames.MiniGameSO
+  Id: 1
+  Title: "Bom chuy\u1EC1n tay"
+  HasScore: 0
+  WinSubtitle: "Tr\u1EE5 l\u1EA1i cu\u1ED1i c\xF9ng!"
+  Help: "<color=#FFE14D>C\u1EA7m bom:</color> ch\u1EA1m m\u1ED9t ng\u01B0\u1EDDi
+    \u0111\u1EC3 n\xE9m cho h\u1ECD.\n<color=#FFE14D>Bom n\u1ED5 b\u1EA5t ng\u1EDD:</color>
+    \u0111ang \u1EDF tay ai th\xEC ng\u01B0\u1EDDi \u0111\xF3 b\u1ECB lo\u1EA1i.\n\nBom
+    \u0111\u1ECF m\u1EB7t l\xE0 <color=#FF6B6B>s\u1EAFp n\u1ED5</color>.\nB\u1ECB
+    lo\u1EA1i v\u1EABn xem v\xE0 n\xF3i chuy\u1EC7n \u0111\u01B0\u1EE3c.\nTr\u1EE5
+    l\u1EA1i cu\u1ED1i c\xF9ng l\xE0 <color=#7CFC8A>th\u1EAFng</color>.\n\n<color=#FFE14D>T\u1EA1m
+    d\u1EEBng:</color> P / Esc (c\u1EA3 ph\xF2ng c\xF9ng d\u1EEBng)."
+  _screen: MiniGames/BombPassUI

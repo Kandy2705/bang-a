@@ -2,7 +2,6 @@
 // Chạy trong Unity: Window > General > Test Runner > PlayMode > Run All.
 using System.Collections;
 using Game.App;
-using Game.Features.Gameplay;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -26,7 +25,7 @@ namespace Game.Tests.PlayMode
             yield return null;
             var entry = Object.FindAnyObjectByType<GameEntry>();
             Assert.IsNotNull(entry, "scene Gameplay thiếu GameEntry");
-            Assert.AreEqual(GameplayController.EPhase.None, entry.Gameplay.Phase);
+            Assert.IsNull(entry.Gameplay.Game, "chưa vào ván mà đã có màn chơi");
             Assert.IsNotNull(Object.FindAnyObjectByType<Game.Features.Online.UI.OnlineUI>(), "chưa mở màn hình online");
         }
     }

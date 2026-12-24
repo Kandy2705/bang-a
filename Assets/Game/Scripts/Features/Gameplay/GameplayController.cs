@@ -1,9 +1,7 @@
-using System;
 using System.Collections.Generic;
-using Game.Features.Gameplay.Core;
 using Game.Features.Gameplay.Data;
-using Game.Features.Gameplay.UI;
-using Game.Features.Gameplay.Views;
+using Game.Features.MiniGames;
+using Game.Features.Online.Shared;
 using Game.Features.Online.Voice;
 using Game.Foundation.Audio;
 using Game.Foundation.UI;
@@ -15,247 +13,76 @@ using UnityEngine.InputSystem;
 namespace Game.Features.Gameplay
 {
     /// <summary>
-    /// Điều khiển ván chơi online: nối luật (Core), sàn chơi (BoardView) và các màn hình UI.
-    /// Phần nhận tin từ server nằm ở GameplayController.Online.
+    /// Điều khiển phòng chơi: mở màn chơi của trò được chọn, tạm dừng, hiện người thắng, bỏ màn chơi khi xong.
+    /// Không biết gì về luật từng trò: mỗi trò là một MiniGameSO và một lớp con của MiniGame.
+    /// Phần phòng online nằm ở GameplayController.Online.
     /// </summary>
     public partial class GameplayController : MonoBehaviour
     {
         int Me => _you;   // ghế của bạn, theo số ghế của server
 
-        [SerializeField] BoardView _board;
-
         UIManager _ui;
+        MiniGameLoader _loader;
+        MiniGameCatalogSO _games;
         SfxService _sfx;
         GameplayConfigSO _config;
         GameSettings _settings;
-        PlayUI _playUI;
 
-        public enum EPhase { None, Intro, Aiming, Window, Result, Over }
-        public EPhase Phase { get; private set; } = EPhase.None;
-        public GameState State { get; private set; }
+        MiniGameContext _ctx;
+        readonly Queue<NetMsg> _early = new Queue<NetMsg>();   // tin tới trong lúc màn chơi đang được nạp
 
-        static readonly System.Random Rnd = new System.Random();
-        static double Rng() => Rnd.NextDouble();
+        /// <summary>Màn chơi đang mở, null khi ở ngoài phòng chờ hoặc đang nạp.</summary>
+        public MiniGame Game => _loader?.Current;
+        public bool Loading => _loader != null && _loader.Loading;
 
-        List<CharacterData> _cast = new List<CharacterData>();
-        int _turnId;
-        bool _firing, _gunPassing, _paused;
-        float _clock, _bangAt, _aimStart;
-        DateTime _started;
-        readonly List<(float at, Action fn)> _tasks = new List<(float, Action)>();
-
-        void After(float ms, Action fn) => _tasks.Add((_clock + ms, fn));
-
-        public void Construct(UIManager ui, SfxService sfx, GameplayConfigSO config, GameSettings settings)
+        public void Construct(UIManager ui, MiniGameLoader loader, MiniGameCatalogSO games, SfxService sfx, GameplayConfigSO config, GameSettings settings)
         {
-            _ui = ui; _sfx = sfx; _config = config; _settings = settings;
-            _board.Picked += i =>
-            {
-                if (_paused || Phase != EPhase.Aiming || State.Shooter != Me || _firing) return;
-                if (i == Rules.BlockedTarget(State)) { _board.Float(i, "Đổi người!", Color.white, .17f); return; }   // lý do đang hiện ở dòng gợi ý
-                OnlinePick(i);
-            };
-            _board.LayoutChanged += _ => UpdateHudLayout();
-            _board.gameObject.SetActive(false);
+            _ui = ui; _loader = loader; _games = games; _sfx = sfx; _config = config; _settings = settings;
             BindVoice();
         }
 
-        /* ---------- vòng chơi ---------- */
-        string NameOf(int i) => i == Me ? "Bạn" : State.Players[i].Name;
-        static string Esc(string s) => s.Replace("<", "‹").Replace(">", "›");
+        static string Esc(string s) => MiniGameContext.Esc(s);
 
-        /// <summary>Dựng sàn và giao diện trong ván.</summary>
-        void BuildTable(List<(string, CharacterData, bool)> looks, string mode)
+        /* ---------- mở, đóng màn chơi ---------- */
+        void OpenGame(MiniGameContext ctx)
         {
-            _sfx.PlayMusic(); _sfx.Duck(false);
-            _started = DateTime.Now;
-            _board.gameObject.SetActive(true);
-            _board.Build(looks);
-
-            _playUI = _ui.ShowView<PlayUI>(EAssetUI.PlayUI);
-            _playUI.PauseRequested -= TogglePause; _playUI.PauseRequested += TogglePause;
-            _playUI.PressA -= OnTouchPressA; _playUI.PressA += OnTouchPressA;
-            _playUI.PlayerRowClicked -= OnPlayerRow; _playUI.PlayerRowClicked += OnPlayerRow;
-            _playUI.SetMode(mode);
-            _playUI.Hint("");
-            _playUI.SetPauseVisible(true);
-            UpdateHudLayout();
-            UpdateScoreboard();
-        }
-
-        /// <summary>Bảng điểm bên trái: ảnh đầu, tên, điểm của mọi người.</summary>
-        void UpdateScoreboard()
-        {
-            if (_playUI == null || State == null) return;
-            var list = new List<(string, Sprite, int, bool)>();
-            for (int i = 0; i < State.Count; i++)
+            _ctx = ctx;
+            _loader.Open(ctx, game =>
             {
-                var look = i < _cast.Count ? _cast[i] : null;
-                list.Add((State.Players[i].Name, look != null ? (look.Avatar != null ? look.Avatar : look.Normal) : null, State.Scores[i], i == Me));
-            }
-            _playUI.SetScores(list);
-            RefreshVoiceBadges();
-        }
-
-        /// <summary>Chọn người bắn đầu tiên: súng nhảy qua vài người rồi dừng ở State.Shooter.</summary>
-        void PlayIntro(Action then)
-        {
-            Phase = EPhase.Intro;
-            int n = State.Count, first = State.Shooter, hops = n + first + 1;
-            _playUI.Hint("Chọn ngẫu nhiên người bắn đầu tiên…");
-            for (int k = 0; k < hops; k++) { int kk = k; After(k * 110, () => { _board.GiveGun(kk % n, false); _sfx.Tick(); }); }
-            After(hops * 110 + 100, () =>
-            {
-                _board.GiveGun(first, true);
-                _playUI.Toast(first == Me ? "<color=#1fa35a>Bạn</color> bắn trước!" : $"<b>{Esc(NameOf(first))}</b> bắn trước!", 1300);
-            });
-            if (then != null) After(hops * 110 + 1400, then);
-        }
-
-        void UpdateHudLayout()
-        {
-            if (_playUI == null || !_playUI.IsOpen) return;
-            bool touch = Application.isMobilePlatform || _board.Portrait;
-            _playUI.SetLayout(touch, _board.S, _board.ToastAnchor);
-        }
-
-        /// <summary>Phần hình ảnh đầu lượt: đồng hồ 5 giây, gợi ý, cho phép chọn người nếu bạn cầm súng.</summary>
-        int ShowAiming()
-        {
-            int tid = ++_turnId;
-            Phase = EPhase.Aiming; _firing = false; _gunPassing = false; _aimStart = _clock;
-            _board.Timer.Show(ETimerKind.Aim, State.Shooter == Me ? "Chọn người bắn" : $"{NameOf(State.Shooter)} đang ngắm");
-            if (State.Shooter == Me)
-            {
-                int blocked = Rules.BlockedTarget(State);
-                _board.SetPickable(true, Me, blocked);
-                string how = Application.isMobilePlatform ? "Chạm" : "Click";
-                _playUI.Hint(blocked >= 0
-                    ? $"<size=80%>Bạn và <b>{Esc(NameOf(blocked))}</b> đã bắn qua lại {State.PairShots} lần liền\n<color=#FFE14D>{how}</color> vào người khác để bắn</size>"
-                    : $"Bạn cầm súng! <color=#FFE14D>{how}</color> vào một người để bắn");
-            }
-            else
-            {
-                _board.SetPickable(false, -1);
-                _playUI.Hint($"<color=#FFE14D>{Esc(NameOf(State.Shooter))}</color> đang ngắm…");
-            }
-            return tid;
-        }
-
-        /// <summary>Phần hình ảnh lúc BANG: tiếng súng, mở đồng hồ cửa sổ Á.</summary>
-        void ShowBang(int target)
-        {
-            Phase = EPhase.Window; _bangAt = _clock;
-            _sfx.Duck(true); // vặn nhỏ nhạc để nghe rõ tiếng Á
-            _sfx.Bang();
-            _board.Bang(State.Shooter, target);
-            _board.Timer.Show(ETimerKind.Aa, "Bấm Á!");
-            _playUI.Hint($"Ai ngồi cạnh <color=#FFE14D>{Esc(NameOf(target))}</color> thì bấm Á!");
-        }
-
-        void OnTouchPressA() { if (!_paused && Phase != EPhase.Over) PressMe(); }
-
-        void PressMe() => OnlinePressMe();
-
-        static readonly Color Red = new Color(1f, .353f, .416f), Green = new Color(.357f, .878f, .541f);
-
-        /// <summary>Hiện kết quả lượt (ai sai, điểm), rồi chuyền súng và đợi server báo lượt sau.</summary>
-        void ShowTurnResult(TurnResult res)
-        {
-            int tid = _turnId;
-            Phase = EPhase.Result;
-            _sfx.Duck(false);
-            _board.Timer.Set(0, 0); _board.Timer.Label("Hết giờ!"); _board.Timer.Shake();
-            _playUI.Hint("");
-            bool anyLate = false;
-            foreach (var w in res.Wrong)
-            {
-                if (w.Reason != WrongReason.Late) continue;
-                anyLate = true;
-                _board.Aura(w.Player, true);
-                _board.FloatLate(w.Player, Red, State.Cfg.Penalty);
-            }
-            if (!res.Nobody) _sfx.Fail();
-            foreach (var w in res.Wrong) _board.SetScore(w.Player, res.After[w.Player]);
-
-            float t = anyLate ? 550 : 350;
-            After(t, () => { if (tid == _turnId) _board.Timer.Hide(); });
-            for (int k = 0; k < res.ShooterGain; k++)
-            {
-                int kk = k;
-                After(t + k * 260, () =>
-                {
-                    if (tid != _turnId) return;
-                    _sfx.Ding();
-                    _board.Float(res.Shooter, "+1", Green, .55f, (kk - (res.ShooterGain - 1) / 2f) * .45f);
-                    _board.SetScore(res.Shooter, Mathf.Min(res.Before[res.Shooter] + kk + 1, res.After[res.Shooter]));
-                });
-            }
-            // người bấm Á đúng: +1
-            foreach (int c in res.Correct)
-            {
-                if (!State.Cfg.CorrectBonus) break;
-                if (c == res.Shooter) continue;   // người bắn không được +1 Á
-                int cc = c;
-                After(t, () =>
-                {
-                    if (tid != _turnId) return;
-                    _board.Float(cc, "+1", Green, .55f, cc == res.Shooter ? .6f : 0);
-                    if (cc != res.Shooter) _board.SetScore(cc, res.After[cc]);
-                });
-            }
-            if (State.Cfg.CorrectBonus && res.Correct.Exists(c => c != res.Shooter)) After(t, () => { if (tid == _turnId && res.ShooterGain == 0) _sfx.Ding(); });
-            t += res.ShooterGain * 260 + 250;
-            After(t, () => { if (tid == _turnId) for (int i = 0; i < State.Count; i++) _board.SetScore(i, res.After[i], false); });
-            After(t, () => { if (tid == _turnId) { UpdateScoreboard(); } });
-            After(t + 800, () =>   // đủ để đọc +1 / −1; đổi số này thì đổi cả NetConst.ResultMs
-            {
-                if (tid != _turnId) return;
-                if (State.Phase == Core.Phase.Over) { ShowResult(); return; }
-                _board.AurasOff();
-                _gunPassing = true;
-                _board.PassGun(res.Shooter, res.Target, null);
+                if (game == null) { BackToLobby(); _onlineUI.LobbyStatus("<color=#e23b4c>Không mở được trò này</color>"); return; }
+                _ui.CloseAll();
+                _sfx.PlayMusic(); _sfx.Duck(false);
+                game.PauseRequested += TogglePause;
+                game.PlayerClicked += OnPlayerRow;
+                game.Finished += r => StartCoroutine(MiniGameEnding.Show(_ui, _loader, ctx, r, OnlineAgain, ShowOnline));
+                game.Begin(ctx);
+                RefreshVoiceBadges();
+                while (_early.Count > 0 && Game == game) OnGameMessage(_early.Dequeue());
             });
         }
 
-        void ShowResult()
+        /// <summary>Bỏ màn chơi đang mở hoặc đang nạp dở, trả RAM.</summary>
+        void CloseGame()
         {
-            Phase = EPhase.Over;
-            int w = State.Winner;
-            _board.AurasOff(); _playUI.Hint(""); _board.Timer.Hide();
-            _sfx.Duck(true); _sfx.Win();
-            var ranking = new List<(string, Sprite, int)>();
-            foreach (int p in Rules.Ranking(State))
-                ranking.Add((State.Players[p].Name + (p == Me && State.Players[p].Name != "Bạn" ? " <alpha=#88>(bạn)" : ""), _cast[p].Avatar != null ? _cast[p].Avatar : _cast[p].Normal, State.Scores[p]));
-            var result = _ui.ShowView<ResultUI>(EAssetUI.ResultUI);
-            result.Bind(w == Me ? "Bạn đã thắng!" : $"{Esc(State.Players[w].Name)} đã thắng!",
-                _cast[w], ranking, $"Chạm {State.Cfg.WinScore} điểm trước!");
-            result.AgainRequested -= OnlineAgain; result.AgainRequested += OnlineAgain;
-            result.MenuRequested -= ShowOnline; result.MenuRequested += ShowOnline;
-            var colors = new Color[_cast.Count];
-            for (int i = 0; i < colors.Length; i++) colors[i] = _cast[i].Shirt;
-            result.Confetti(colors);
+            Time.timeScale = 1;
+            _early.Clear();
+            _loader.Close();
         }
 
-        /* ---------- menu, phím ---------- */
-        public void TogglePause()
-        {
-            if (_bomb == null && (State == null || Phase == EPhase.Over || Phase == EPhase.None)) return;
-            RequestPause(!_paused);
-        }
+        /// <summary>Thông báo ngắn trên màn chơi đang mở.</summary>
+        void GameToast(string rich, float ms) { if (Game != null) Game.Toast(rich, ms); }
 
+        /* ---------- tạm dừng ---------- */
+        public void TogglePause() { if (Game != null && Game.Playing) RequestPause(!Game.Paused); }
         void Resume() => RequestPause(false);
 
-        const int KeySpace = 1, KeyPause = 2;
-
-        static bool Key(int k)
+        static bool PauseKey()
         {
 #if ENABLE_INPUT_SYSTEM
             var kb = Keyboard.current;
-            if (kb == null) return false;
-            return k == KeySpace ? kb.spaceKey.wasPressedThisFrame : kb.pKey.wasPressedThisFrame || kb.escapeKey.wasPressedThisFrame;
+            return kb != null && (kb.pKey.wasPressedThisFrame || kb.escapeKey.wasPressedThisFrame);
 #else
-            return k == KeySpace ? Input.GetKeyDown(KeyCode.Space) : Input.GetKeyDown(KeyCode.P) || Input.GetKeyDown(KeyCode.Escape);
+            return Input.GetKeyDown(KeyCode.P) || Input.GetKeyDown(KeyCode.Escape);
 #endif
         }
 
@@ -263,28 +90,7 @@ namespace Game.Features.Gameplay
         {
             _net?.Pump();
             SfxService.VoiceActive = VoiceChat.OthersSpeaking;
-            if (Phase != EPhase.None)
-            {
-                if (Key(KeySpace) && !_paused && Phase != EPhase.Over) { _playUI.PressFeedback(); PressMe(); }
-                if (Key(KeyPause)) TogglePause();
-            }
-
-            if (_bomb != null && Key(KeyPause)) TogglePause();
-
-            if (State == null || _paused) return;
-            _clock += Time.deltaTime * 1000f;
-            for (int guard = 0; guard < 100; guard++)
-            {
-                int best = -1;
-                for (int i = 0; i < _tasks.Count; i++) if (_tasks[i].at <= _clock && (best < 0 || _tasks[i].at < _tasks[best].at)) best = i;
-                if (best < 0) break;
-                var fn = _tasks[best].fn; _tasks.RemoveAt(best);
-                fn();
-            }
-            if (State == null) return;
-            if (Phase == EPhase.Aiming && State.Shooter == Me && !_firing) _board.AimAtPointer();
-            if (Phase == EPhase.Aiming) { float left = State.Cfg.AimMs - (_clock - _aimStart); _board.Timer.Set(left / State.Cfg.AimMs, left); }
-            else if (Phase == EPhase.Window) { float left = State.WindowMs - (_clock - _bangAt); _board.Timer.Set(left / State.WindowMs, left); }
+            if (PauseKey()) TogglePause();
         }
     }
 }

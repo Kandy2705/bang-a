@@ -34,7 +34,7 @@ namespace Game.Editor
             var root = Node("ResultColumn", null);
             Size(root, 300, 520);
             var le = root.gameObject.AddComponent<LayoutElement>(); le.preferredWidth = 300; le.preferredHeight = 520;
-            var body = Img(root, "Body", CharArt + "char_boy_idle.png", Color.white);
+            var body = Img(root, "Body", PoseTex + "char_boy_idle.png", Color.white);
             Place(body.rectTransform, new Vector2(.5f, 1), Vector2.zero, new Vector2(.5f, 1)); Size(body.rectTransform, 300, 300); body.preserveAspect = true;
             var tag = Img(root, "NameTag", CommonArt + "cont_name_9slice.png", Color.white, Image.Type.Sliced, 1.15f);
             Place(tag.rectTransform, new Vector2(.5f, 1), new Vector2(0, -330)); Size(tag.rectTransform, 200, 60);
@@ -120,7 +120,7 @@ namespace Game.Editor
             ch.spacing = 30; ch.childAlignment = TextAnchor.MiddleCenter;
             ch.childControlWidth = ch.childControlHeight = false; ch.childForceExpandWidth = ch.childForceExpandHeight = false;
             var nobody = Node("Nobody", panel); Center(nobody, 0, 20, 1100, 540);
-            var nb = Img(nobody, "Body", CharArt + "char_boy_idle.png", Color.white);
+            var nb = Img(nobody, "Body", PoseTex + "char_boy_idle.png", Color.white);
             Center(nb.rectTransform, 0, 70, 360, 360); nb.preserveAspect = true;
             var nt = Txt(nobody, "Text", "Không ai dính!", 90, Color.white, TextAlignmentOptions.Center, true);
             Center(nt.rectTransform, 0, -190, 1100, 120);
@@ -184,7 +184,7 @@ namespace Game.Editor
             return root.gameObject;
         }
 
-        const string HelpText = PauseUI.HelpText;
+        const string HelpText = BangAHelp;
 
         /* ---------- màn thắng ---------- */
         static GameObject MakeRankItem()

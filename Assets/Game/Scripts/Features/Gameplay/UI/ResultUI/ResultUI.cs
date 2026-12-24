@@ -59,7 +59,6 @@ namespace Game.Features.Gameplay.UI
             Tweener.Run(450, k => _title.rectTransform.localScale = Vector3.one * Tweener.Keys(k, new[] { 0, .6f, 1 }, new[] { 0, 1.15f, 1f }), null, this, unscaled: true);
         }
 
-        /// <summary>ranking: tên, ảnh đầu, điểm (đã xếp). subtitle: "Chạm 15 điểm trước!".</summary>
         /// <summary>Hai nhánh lá ôm sát hai bên chữ "… đã thắng!" (tên dài ngắn khác nhau).</summary>
         void HugTitle()
         {
@@ -82,10 +81,10 @@ namespace Game.Features.Gameplay.UI
             _laurelRight.anchoredPosition = new Vector2(x + reach, _laurelRight.anchoredPosition.y);
         }
 
-        public void Bind(string titleRich, CharacterData winner, IList<(string name, Sprite avatar, int score)> ranking, string subtitle, bool showScores = true, Sprite body = null)
+        /// <summary>ranking: tên, ảnh đầu, điểm (đã xếp). subtitle: "Chạm 15 điểm trước!".</summary>
+        public void Bind(string titleRich, Sprite winnerBody, IList<(string name, Sprite avatar, int score)> ranking, string subtitle, bool showScores)
         {
-            if (body != null) _winnerBody.sprite = body;
-            else if (winner != null) _winnerBody.sprite = winner.Win != null ? winner.Win : winner.Gun != null ? winner.Gun : winner.Normal;
+            if (winnerBody != null) _winnerBody.sprite = winnerBody;
             _title.text = titleRich;
             foreach (Transform ch in _rankList) Destroy(ch.gameObject);
             for (int i = 0; i < ranking.Count; i++)

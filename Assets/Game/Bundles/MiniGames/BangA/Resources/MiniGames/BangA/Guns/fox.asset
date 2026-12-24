@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38bd7ebb532304632a3406ab681d4cc3, type: 3}
+  m_Name: fox
+  m_EditorClassIdentifier: Game::Game.Features.BangA.GunPosesSO
+  Gun: {fileID: 21300000, guid: 5b2c43847d8b2288e03128ff481f0fd6, type: 3}
+  AimBody: {fileID: 21300000, guid: f676c6b924f443c6b8e3313fb3960c84, type: 3}
+  AimGun: {fileID: 21300000, guid: f2996f2051274af094edf6d4e768395d, type: 3}
+  AimHand: {fileID: 21300000, guid: 7ed990aa3fda47b3b6ea5a0681ee57df, type: 3}
+  AimPivot: {x: 348, y: 358}
+  AimAngle: 17

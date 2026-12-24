@@ -4,6 +4,7 @@
     "references": [
         "Game",
         "Game.Core",
+        "Game.Online.Shared",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

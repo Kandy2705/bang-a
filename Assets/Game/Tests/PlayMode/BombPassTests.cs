@@ -30,6 +30,8 @@ namespace Game.Tests.PlayMode
             var demo = Object.FindAnyObjectByType<BombPassDemo>();
             demo.Players = players; demo.Watch = watch; demo.Seed = 7;
             demo.Restart();
+            for (int f = 0; f < 600 && demo.Referee == null; f++) yield return null;   // đợi nạp màn chơi
+            Assert.IsNotNull(demo.Game, "không nạp được màn chơi");
             yield return null;
         }
 
@@ -78,6 +80,8 @@ namespace Game.Tests.PlayMode
             CollectionAssert.AreEqual(demo.Referee.State.Alive, demo.Game.State.Alive, "màn hình lệch với trọng tài");
             Assert.AreEqual(1, demo.Game.State.AliveCount);
             Assert.AreEqual(3, demo.Game.UI.Players.Count(p => p.Out));
+            for (int f = 0; f < 2000 && demo.Game != null; f++) yield return null;
+            Assert.IsNull(demo.Game, "hết ván mà màn chơi vẫn còn");
         }
     }
 }

@@ -109,7 +109,7 @@ namespace Game.Editor
             void Member(string sprite, float x, float w, float phase)
             {
                 bool mascot = sprite == "char_fox_mascot";   // Cáo giơ súng: hình riêng 856×1024, chân sát mép dưới
-                var im = Img(crew, sprite, (mascot ? OnlineArt : CharArt) + sprite + ".png", Color.white);
+                var im = Img(crew, sprite, (mascot ? OnlineArt : PoseTex) + sprite + ".png", Color.white);
                 Place(im.rectTransform, Vector2.zero, new Vector2(x, 0), new Vector2(.5f, mascot ? 0 : FeetY)); Size(im.rectTransform, mascot ? w * 856f / 1024f : w, w);
                 im.rectTransform.anchoredPosition = new Vector2(x, mascot ? -10 : w * FeetY - 10);
                 im.preserveAspect = true;

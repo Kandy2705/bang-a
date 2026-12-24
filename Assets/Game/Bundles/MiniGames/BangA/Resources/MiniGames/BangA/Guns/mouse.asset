@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38bd7ebb532304632a3406ab681d4cc3, type: 3}
+  m_Name: mouse
+  m_EditorClassIdentifier: Game::Game.Features.BangA.GunPosesSO
+  Gun: {fileID: 21300000, guid: 3c467762f05c5eff0aec02ddf29c782c, type: 3}
+  AimBody: {fileID: 21300000, guid: 946345e9fd47463ea7e5884915949def, type: 3}
+  AimGun: {fileID: 21300000, guid: 907c2b4e53bb47199c75f84eb7334333, type: 3}
+  AimHand: {fileID: 21300000, guid: 06c8757019c54f10bdb638c69f79e891, type: 3}
+  AimPivot: {x: 308, y: 348}
+  AimAngle: 14

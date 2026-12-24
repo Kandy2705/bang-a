@@ -1,8 +1,8 @@
-using System.Collections.Generic;
 using System.Linq;
 using Game.Features.Gameplay;
 using Game.Features.Gameplay.Core;
-using Game.Features.Gameplay.UI;
+using Game.Features.MiniGames;
+using Game.Features.Online.Shared;
 using Game.Foundation.Audio;
 using Game.Foundation.UI;
 using Game.Foundation.UI.Common;
@@ -16,6 +16,7 @@ namespace Game.Features.BombPass
     /// </summary>
     public class BombPassDemo : MonoBehaviour
     {
+        [SerializeField] MiniGameSO _info;
         [SerializeField] UIAssetsSO _uiAssets;
         [SerializeField] AudioConfigSO _audioConfig;
         [SerializeField] GameplayConfigSO _gameplayConfig;
@@ -27,8 +28,10 @@ namespace Game.Features.BombPass
         [Tooltip("0 là ngẫu nhiên")] public int Seed;
 
         UIManager _ui;
+        MiniGameLoader _loader;
         BombReferee _referee;
-        public BombPassGame Game { get; private set; }
+        /// <summary>Null trong lúc màn chơi đang được nạp.</summary>
+        public BombPassGame Game => _loader?.Current as BombPassGame;
         public BombReferee Referee => _referee;
         public int Me { get; private set; }
         public bool Finished { get; private set; }
@@ -40,39 +43,37 @@ namespace Game.Features.BombPass
             CanvasFit.Ensure(_uiRoot);
             _sfx.Construct(_audioConfig);
             _ui = new UIManager(_uiAssets, _uiRoot);
+            _loader = new MiniGameLoader(this, _uiRoot);
             Restart();
         }
 
         public void Restart()
         {
             _ui.CloseAll();
-            Game?.Dispose();
-            Finished = false; _clock = 0;
+            Finished = false; _clock = 0; _referee = null;
             var rnd = Seed == 0 ? new System.Random() : new System.Random(Seed);
             var cast = _gameplayConfig.PickCast(rnd.Next(_gameplayConfig.Characters.Count), Players - 1, rnd).OrderBy(_ => rnd.Next()).ToList();
             Me = rnd.Next(Players);
-            var people = cast.Select((c, i) => (i == Me ? "Bạn" : c.Name, c)).ToList();
-
-            var ui = _ui.ShowView<BombPassUI>(EAssetUI.BombPassUI);
-            Game = new BombPassGame(ui, _sfx, people, Me, "chơi thử với bot");
-            var game = Game;
-            _referee = new BombReferee(people.Select((p, i) => new PlayerInfo(i.ToString(), p.Item1)).ToList(), new BombConfig(), i => i != Me || Watch, BotLevel, rnd.NextDouble);
-            var referee = _referee;
-            referee.RoundStarted += game.OnRound;
-            referee.Thrown += game.OnThrow;
-            referee.StageChanged += game.OnStage;
-            referee.Exploded += seat => game.OnBoom(seat, referee.State.Winner);
-            game.ThrowRequested += seat => referee.Throw(Me, seat, (long)_clock);
-            game.Finished += order =>
+            var ctx = new MiniGameContext
             {
-                Finished = true;
-                _sfx.Win();
-                var result = _ui.ShowView<ResultUI>(EAssetUI.ResultUI);
-                BombPassResult.Bind(result, people, order, Me);
-                result.AgainRequested -= Restart; result.AgainRequested += Restart;
-                result.MenuRequested -= Restart; result.MenuRequested += Restart;
+                Info = _info, Sfx = _sfx, Me = Me, RoomText = "chơi thử với bot",
+                Players = cast.Select((c, i) => new MiniGamePlayer { Name = i == Me ? "Bạn" : c.Name, Look = c }).ToList(),
+                Send = m => { if (m.t == NetType.Throw) _referee?.Throw(Me, m.target, (long)_clock); },
             };
-            _sfx.PlayMusic();
+            _sfx.PlayMusic(); _sfx.Duck(false);
+            _loader.Open(ctx, game => { if (game != null) Run(game, ctx, rnd); });
+        }
+
+        /// <summary>Trọng tài chạy tại chỗ, báo cho màn chơi bằng đúng những tin mà server sẽ gửi.</summary>
+        void Run(MiniGame game, MiniGameContext ctx, System.Random rnd)
+        {
+            game.Finished += r => { Finished = true; StartCoroutine(MiniGameEnding.Show(_ui, _loader, ctx, r, Restart, Restart)); };
+            game.Begin(ctx);
+            var referee = _referee = new BombReferee(ctx.Players.Select((p, i) => new PlayerInfo(i.ToString(), p.Name)).ToList(), new BombConfig(), i => i != Me || Watch, BotLevel, rnd.NextDouble);
+            referee.RoundStarted += (round, seat, ms) => game.OnMessage(new NetMsg(NetType.BombRound) { turn = round, seat = seat, ms = ms });
+            referee.Thrown += (from, to, ms) => game.OnMessage(new NetMsg(NetType.Throw) { shooter = from, target = to, ms = ms });
+            referee.StageChanged += stage => game.OnMessage(new NetMsg(NetType.BombStage) { stage = stage });
+            referee.Exploded += seat => game.OnMessage(new NetMsg(NetType.Boom) { seat = seat, winner = referee.State.Winner });
             referee.Start(0);
         }
 
@@ -81,19 +82,7 @@ namespace Game.Features.BombPass
             _clock += Time.deltaTime * 1000;
             _referee?.Tick((long)_clock);
         }
-    }
 
-    /// <summary>Đổ kết quả Bom chuyền tay vào màn thắng dùng chung với Bằng Á (bảng xếp hạng không có điểm).</summary>
-    public static class BombPassResult
-    {
-        public static void Bind(ResultUI ui, IList<(string name, CharacterData look)> people, List<int> order, int me)
-        {
-            int w = order[0];
-            var rows = order.Select(i => (people[i].name + (i == me && people[i].name != "Bạn" ? " <alpha=#88>(bạn)" : ""),
-                people[i].look.Avatar != null ? people[i].look.Avatar : people[i].look.Normal, 0)).ToList();
-            string name = people[w].name.Replace("<", "‹").Replace(">", "›");
-            ui.Bind(w == me ? "Bạn đã thắng!" : $"{name} đã thắng!", people[w].look, rows, "Trụ lại cuối cùng!", showScores: false, body: people[w].look.Yell);   // tư thế thắng của Bằng Á cầm súng, trò này giơ tay thôi
-            ui.Confetti(people.Select(p => p.look.Shirt).ToArray());
-        }
+        void OnDestroy() => _loader?.Close(false);
     }
 }

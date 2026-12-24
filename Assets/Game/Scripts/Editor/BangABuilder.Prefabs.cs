@@ -55,7 +55,7 @@ namespace Game.Editor
             // màn thắng
             p.RankItem = Save(MakeRankItem(), Bundles + "/UI/ResultUI/Prefabs/RankItem.prefab");
             p.Confetti = Save(MakeFxImage("Confetti", ResultArt + "fx_confetti_gold.png", new Vector2(26, 30)), Bundles + "/UI/ResultUI/Prefabs/Confetti.prefab");
-            p.ResultUI = Save(MakeResultUI(p), Bundles + "/UI/ResultUI/Prefabs/ResultUI.prefab");
+            p.ResultUI = Save(MakeResultUI(p), Bundles + "/UI/ResultUI/Resources/UI/ResultUI.prefab");
 
             // online
             p.LobbyPlayerItem = Save(MakeLobbyPlayerItem(), Bundles + "/UI/OnlineUI/Prefabs/LobbyPlayerItem.prefab");
@@ -235,7 +235,7 @@ namespace Game.Editor
             Place(target.rectTransform, feet, Vector2.zero); Size(target.rectTransform, 300, 150);
 
             var bob = Node("Bob", root); Stretch(bob); bob.pivot = feet;
-            var body = Img(bob, "Body", CharArt + "char_boy_idle.png", Color.white);
+            var body = Img(bob, "Body", PoseTex + "char_boy_idle.png", Color.white);
             Stretch(body.rectTransform); body.preserveAspect = true;
 
             var ex = Img(root, "Exclaim", GameplayArt + "fx_marks_yellow.png", new Color(1, 1, 1, 0));

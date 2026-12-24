@@ -16,21 +16,27 @@ Assets/Game
 │  ├─ Foundation
 │  │  ├─ UI/  BaseUI, UIManager.ShowView, UIAssetsSO, Enums/EAssetUI, Common/(ChunkyButton, PressArea)
 │  │  ├─ Audio/ SfxService, AudioConfigSO
+│  │  ├─ Assets/ ResourcePath (ô kéo thả chỉ lưu đường dẫn), AssetRelease (trả RAM)
 │  │  └─ Tween/ Tweener (thay PrimeTween vì project chưa cài)
+│  ├─ Features/MiniGames        khung chung: MiniGameSO, MiniGameCatalogSO, MiniGame, MiniGameLoader, MiniGameEnding
+│  ├─ Features/BangA, BombPass   mỗi trò một thư mục
 │  ├─ Features/Gameplay
 │  │  ├─ Core/  Rules, Bots (luật thuần C#, Game.Core.asmdef, không dùng UnityEngine)
 │  │  ├─ Data/  GameSettings (PlayerPrefs)
 │  │  ├─ SOs/   GameplayConfigSO (màu, tên bot, mốc điểm)
 │  │  ├─ Views/ BoardView, PlayerView, TimerView, BangFx/ShoutFx/FloatText
 │  │  ├─ UI/<Tên>UI/  SetupUI (+ToggleRow), PlayUI, PauseUI, ResultUI (+RankItemView)
-│  │  └─ GameplayController.cs (+ .Debug.cs cho kiểm thử)
+│  │  └─ GameplayController.cs (+ .Online.cs): phòng chơi, không biết luật trò nào
 │  └─ Editor/BangABuilder.cs     dựng prefab, atlas, SO, scene
 ├─ Bundles
 │  ├─ Scenes/Gameplay.unity
 │  ├─ Gameplay/Arts/Atlas/{Gameplay,Board,Characters}/*.png + atlas_gameplay, atlas_board, atlas_characters
+│  ├─ Gameplay/Resources/Characters/<id>.asset (hình cả người từng con, chỉ nạp con đang ngồi trong ván)
+│  ├─ MiniGames/<Trò>/Resources/MiniGames/ prefab màn chơi, chỉ nạp khi chơi
 │  ├─ Gameplay/Prefabs/ PlayerView, BoardView, TimerView, Fx/*
 │  ├─ UI/Common/{Arts/Common, Prefabs/Elements/Button}
 │  ├─ UI/<Tên>UI/{Arts/Atlas/<Tên>UI, Prefabs/<Tên>UI.prefab}
+│  ├─ Config/MiniGames/ MiniGameCatalog + mỗi trò một file
 │  ├─ Config/{UI/UIAssets, Gameplay/GameplayConfig, Audio/AudioConfig}.asset
 │  ├─ Audio/SFX/*.wav (8 tiếng Bang, 10 tiếng Á, sai, đúng, thắng, tích tắc)
 │  ├─ Audio/Music/bgm_main_loop.wav (nhạc nền, tự vặn nhỏ khi đồng hồ bấm Á chạy)
@@ -40,15 +46,24 @@ Assets/Game
 
 Tên hình theo quy ước Solitaire: `btn_`, `ico_`, `cont_`, `bg_`, `fx_`, `char_`, `deco_`; hình co giãn 9 phần có đuôi `_9slice`.
 
+## Thêm một trò mới
+1. Prefab màn chơi để ở `Bundles/MiniGames/<Trò>/Resources/MiniGames/`, gốc prefab gắn một lớp con của `MiniGame` (xem `BombPassGame`).
+   Hình, tiếng riêng của trò chỉ gán trong prefab này. Gán ở scene, `AudioConfig` hay `GameplayConfig` là chúng sẽ nằm trong RAM suốt.
+2. Chuột phải > Create > Game > Mini Game > Trò chơi, để ở `Bundles/Config/MiniGames`: điền số, tên, cách chơi, kéo prefab vào ô Màn chơi.
+3. Kéo file đó vào `MiniGameCatalog`. Phòng chờ tự có thêm nút chọn trò.
+4. Server: thêm số và tên vào `NetGame` (Online/Shared), luật và trọng tài ở `Gameplay/Core`, nhánh bắt đầu ván trong `Server/BangA.Server/Room.cs`.
+
+Màn chơi được tạo khi ván bắt đầu và bị huỷ khi hết ván hoặc rời phòng, nên không giữ gì trong đó cho ván sau.
+
 ## Sửa giao diện
 - Prefab là file thật: mở và chỉnh trực tiếp trong Unity.
 - Lưu ý: **Bằng Á > Dựng lại toàn bộ** sẽ ghi đè prefab theo code của builder. Khi đã chỉnh tay thì đừng chạy lại menu đó (hoặc sửa luôn trong builder).
 - Thay hình tạm bằng hình thật: ghi đè file PNG cùng tên, prefab tự nhận.
 
 ## Nhân vật
-15 nhân vật (Bi, Thỏ, Cáo, Vịt, Mèo, Gấu, Gấu Trúc, Heo, Ếch, Cún, Chuột, Cánh Cụt, Khỉ, Hổ, Na) nằm ở
-`Bundles/Gameplay/Arts/Atlas/Characters`, mỗi con 2 hình: `char_<id>_normal.png` (ngồi) và `char_<id>_yell.png` (hét Á).
-Tay là hình trắng `char_hand.png` tô theo màu từng nhân vật; tư thế cầm súng và giơ hai tay do PlayerView ráp từ các phần đó.
+15 nhân vật. Ảnh đầu `char_<id>_avatar.png` ở `Bundles/Gameplay/Arts/Atlas/Characters` (luôn nạp sẵn).
+Hình cả người ở `Bundles/Gameplay/Arts/Textures/Characters`, để rời từng file để nạp riêng từng con: `_idle` (ngồi), `_aa` (giơ tay),
+`_shooter` và `_aim_*` (cầm súng, chỉ Bằng Á dùng). Hình thắng cầm súng `_win` ở `Bundles/MiniGames/BangA/Resources`.
 Danh sách nhân vật, màu áo, màu tay nằm trong `Config/Gameplay/GameplayConfig.asset` (sửa được trong Inspector).
 
 ## Vẽ lại hình và âm thanh

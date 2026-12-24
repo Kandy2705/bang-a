@@ -12,7 +12,7 @@ using UnityEngine.UI;
 namespace Game.Features.BombPass
 {
     /// <summary>
-    /// Màn chơi Bom chuyền tay (prefab MiniGames/BombPass/Prefabs/BombPassUI): sân, người ngồi quanh, quả bom, vụ nổ, chữ hướng dẫn.
+    /// Màn chơi Bom chuyền tay (prefab MiniGames/BombPass/Resources/MiniGames/BombPassUI): sân, người ngồi quanh, quả bom, vụ nổ, chữ hướng dẫn.
     /// Chỉ lo phần hình. Luật và thứ tự sự việc nằm ở BombPassGame.
     /// Kéo SeatArea để đổi chỗ vòng người ngồi (màn ngang và màn dọc lưu riêng); chân mọi người nằm trên elip vừa khít khung đó.
     /// </summary>

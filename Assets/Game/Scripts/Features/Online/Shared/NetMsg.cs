@@ -41,7 +41,7 @@ namespace Game.Features.Online.Shared
         public const string Lobby = "lobby", Playing = "playing", Over = "over";
     }
 
-    /// <summary>Trò chơi chủ phòng chọn (NetSettings.game).</summary>
+    /// <summary>Số của từng trò (NetSettings.game), khớp với MiniGameSO.Id bên Unity. Tên hiện trong game lấy ở MiniGameSO.</summary>
     public static class NetGame
     {
         public const int BangA = 0, BombPass = 1;

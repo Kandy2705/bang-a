@@ -4,6 +4,7 @@ using Game.Features.Gameplay;
 using Game.Features.Gameplay.Core;
 using Game.Features.Gameplay.Data;
 using Game.Features.Gameplay.UI;
+using Game.Features.MiniGames;
 using Game.Features.Online.Shared;
 using Game.Features.Online.Voice;
 using Game.Foundation.Tween;
@@ -85,6 +86,7 @@ namespace Game.Features.Online.UI
 
         GameSettings _settings;
         GameplayConfigSO _config;
+        MiniGameCatalogSO _games;
         NetMsg _room;
         bool _busy;
         readonly List<CharacterItemView> _characters = new List<CharacterItemView>();
@@ -157,9 +159,9 @@ namespace Game.Features.Online.UI
             JoinRequested?.Invoke(code);
         }
 
-        public void Bind(GameSettings settings, GameplayConfigSO config)
+        public void Bind(GameSettings settings, GameplayConfigSO config, MiniGameCatalogSO games)
         {
-            _settings = settings; _config = config;
+            _settings = settings; _config = config; _games = games;
             if (_characters.Count == 0) BuildChips();
             _nameInput.SetTextWithoutNotify(settings.PlayerName);
             _serverInput.SetTextWithoutNotify(settings.ServerAddress);
@@ -167,7 +169,7 @@ namespace Game.Features.Online.UI
 
         void BuildChips()
         {
-            for (int i = 0; i < NetGame.Names.Length && _gameRow != null; i++) { int v = i; _gameChips.Add(Chip(_gameRow, NetGame.Names[i], s => s.game = v)); FitLabel(_gameChips[i].Label); }
+            if (_gameRow != null) foreach (var g in _games.Games) { int v = g.Id; var chip = Chip(_gameRow, g.Title, s => s.game = v); FitLabel(chip.Label); _gameChips.Add(chip); }
             for (int n = NetConst.MinPlayers; n <= NetConst.MaxPlayers; n++) { int v = n; _fillChips.Add(Chip(_fillRow, n.ToString(), s => s.fillTo = v)); }
             for (int i = 0; i < Bots.Levels.Count; i++) { int v = i; _levelChips.Add(Chip(_levelRow, Bots.Levels[i].Label, s => s.level = v)); }
             foreach (var w in _config.WinScoreOptions) { int v = w; _winChips.Add(Chip(_winRow, w.ToString(), s => s.winScore = v)); }
@@ -288,8 +290,9 @@ namespace Game.Features.Online.UI
             }
 
             var s = room.settings;
-            for (int i = 0; i < _gameChips.Count; i++) Style(_gameChips[i], i == s.game, host);
-            bool scored = s.game == NetGame.BangA;   // chỉ Bằng Á chơi theo điểm
+            for (int i = 0; i < _gameChips.Count; i++) Style(_gameChips[i], _games.Games[i].Id == s.game, host);
+            var game = _games.Find(s.game);
+            bool scored = game != null && game.HasScore;   // trò không tính điểm thì ẩn hàng "Chơi tới"
             _winRow.gameObject.SetActive(scored);
             if (_winLabel != null) _winLabel.SetActive(scored);
             for (int i = 0; i < _fillChips.Count; i++) Style(_fillChips[i], i + NetConst.MinPlayers == s.fillTo, host);
@@ -299,7 +302,7 @@ namespace Game.Features.Online.UI
             _startButton.gameObject.SetActive(host);
             int bots = Mathf.Max(0, Mathf.Max(s.fillTo, NetConst.MinPlayers) - n);
             string wait = host ? (bots > 0 ? $"Sẽ thêm {bots} bot" : "Đủ người!") : "Chờ chủ phòng…";
-            LobbyStatus($"<color=#FFE14D>{NetGame.Names[Mathf.Clamp(s.game, 0, NetGame.Names.Length - 1)]}</color> · {wait}");
+            LobbyStatus($"<color=#FFE14D>{(game != null ? game.Title : "Trò mới")}</color> · {wait}");
         }
 
         public void LobbyStatus(string rich) => _lobbyStatus.text = rich ?? "";

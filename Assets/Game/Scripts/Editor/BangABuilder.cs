@@ -9,6 +9,7 @@ using System.IO;
 using System.Linq;
 using Game.App;
 using Game.Features.Gameplay;
+using Game.Features.MiniGames;
 using Game.Features.Gameplay.UI;
 using Game.Features.Gameplay.Views;
 using Game.Features.Online.UI;
@@ -49,7 +50,7 @@ namespace Game.Editor
         const string OnlineTex = Bundles + "/UI/OnlineUI/Arts/Textures/";
         const string GameplayTex = Bundles + "/Gameplay/Arts/Textures/";
         /// <summary>Tư thế thắng 1024² để ngoài atlas nhân vật cho atlas khỏi quá 4096.</summary>
-        const string CharWinTex = Bundles + "/Gameplay/Arts/Textures/Characters/";
+        const string CharWinTex = Bundles + "/MiniGames/BangA/Resources/MiniGames/BangA/Win/";
         /// <summary>Điểm chân trong khung hình nhân vật (8px trên 512px, tính từ dưới lên).</summary>
         const float FeetY = .015625f;
         const string FontShadowPath = Bundles + "/Fonts/Baloo2-ExtraBold SDF Shadow.mat";
@@ -217,7 +218,7 @@ namespace Game.Editor
                 ti.alphaIsTransparency = true;
                 ti.maxTextureSize = 2048;
                 ti.wrapMode = file == "bg_floor_tile" ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
-                ti.textureCompression = path.Contains("/Arts/Textures/") ? TextureImporterCompression.CompressedHQ : TextureImporterCompression.Compressed;
+                ti.textureCompression = (path.Contains("/Arts/Textures/") || path.StartsWith(CharWinTex)) ? TextureImporterCompression.CompressedHQ : TextureImporterCompression.Compressed;
                 var st = new TextureImporterSettings();
                 ti.ReadTextureSettings(st);
                 st.spriteMeshType = file.EndsWith("_aim_gun") || file.EndsWith("_aim_hand") ? SpriteMeshType.Tight : SpriteMeshType.FullRect;   // hai lớp này phần lớn là trống: Tight để atlas cắt bớt
@@ -357,7 +358,7 @@ namespace Game.Editor
         {
             Atlas(Bundles + "/Gameplay/Arts/atlas_gameplay.spriteatlasv2", GameplayArt);
             Atlas(Bundles + "/Gameplay/Arts/atlas_board.spriteatlasv2", BoardArt);
-            Atlas(Bundles + "/Gameplay/Arts/atlas_characters.spriteatlasv2", CharArt, 4, 4096);
+            Atlas(Bundles + "/Gameplay/Arts/atlas_characters.spriteatlasv2", CharArt, 4);   // chỉ ảnh đầu; hình cả người để rời ở PoseTex
             Atlas(Bundles + "/UI/OnlineUI/Arts/atlas_online.spriteatlasv2", OnlineArt);
             Atlas(Bundles + "/UI/Common/Arts/atlas_common.spriteatlasv2", CommonArt);
             Atlas(Bundles + "/UI/PlayUI/Arts/atlas_play_ui.spriteatlasv2", PlayArt);
@@ -413,29 +414,23 @@ namespace Game.Editor
                 Audio = LoadOrCreate<AudioConfigSO>(Bundles + "/Config/Audio/AudioConfig.asset"),
                 Gameplay = LoadOrCreate<GameplayConfigSO>(Bundles + "/Config/Gameplay/GameplayConfig.asset"),
             };
-            c.UI.Set(EAssetUI.PlayUI, p.PlayUI.GetComponent<BaseUI>());
             c.UI.Set(EAssetUI.PauseUI, p.PauseUI.GetComponent<BaseUI>());
-            c.UI.Set(EAssetUI.ResultUI, p.ResultUI.GetComponent<BaseUI>());
+            c.UI.Set(EAssetUI.ResultUI, null, "UI/ResultUI");   // hình nền to, chỉ nạp lúc có người thắng
             c.UI.Set(EAssetUI.OnlineUI, p.OnlineUI.GetComponent<BaseUI>());
             EditorUtility.SetDirty(c.UI);
 
-            AudioClip A(string n) => AssetDatabase.LoadAssetAtPath<AudioClip>(SfxDir + n + ".wav");
-            c.Audio.Bang = new[] { "sfx_bang_01", "sfx_bang_02", "sfx_bang_03", "sfx_bang_04", "sfx_bang_pop_01", "sfx_bang_pop_02", "sfx_bang_water_01", "sfx_bang_pang_01" }.Select(A).Where(x => x != null).ToArray();
-            c.Audio.Aa = Enumerable.Range(1, 10).Select(i => A($"sfx_aa_{i:00}")).Where(x => x != null).ToArray();
             c.Audio.Music = AssetDatabase.LoadAssetAtPath<AudioClip>(MusicDir + "bgm_main_loop.wav");
-            c.Audio.Fail = A("sfx_fail"); c.Audio.Ding = A("sfx_ding"); c.Audio.Win = A("sfx_win"); c.Audio.Tick = A("sfx_tick");
+            c.Audio.Fail = Clip("sfx_fail"); c.Audio.Ding = Clip("sfx_ding"); c.Audio.Win = Clip("sfx_win"); c.Audio.Tick = Clip("sfx_tick");
             EditorUtility.SetDirty(c.Audio);
             c.Gameplay.Characters = Characters.Select(t => new CharacterData
             {
                 Id = t.id, Name = t.name, Shirt = Hex(t.shirt), Hand = Hex(t.hand),
-                Normal = Sp(CharArt + $"char_{t.id}_idle.png"), Yell = Sp(CharArt + $"char_{t.id}_aa.png"),
-                Gun = Sp(CharArt + $"char_{t.id}_shooter.png"),
-                AimBody = Sp(CharArt + $"char_{t.id}_aim_body.png"), AimGun = Sp(CharArt + $"char_{t.id}_aim_gun.png"), AimHand = Sp(CharArt + $"char_{t.id}_aim_hand.png"),
-                AimPivot = new Vector2(AimPivots[t.id].x, AimPivots[t.id].y), AimAngle = AimPivots[t.id].angle,
                 Avatar = Sp(CharArt + $"char_{t.id}_avatar.png"),
-                Win = Sp(CharWinTex + $"char_{t.id}_win.png"),
             }).ToList();
             EditorUtility.SetDirty(c.Gameplay);
+            BuildPoses();
+            BuildBangAScreen();
+            BuildMiniGames();
             return c;
         }
 
@@ -494,7 +489,7 @@ namespace Game.Editor
                 Audio = AssetDatabase.LoadAssetAtPath<AudioConfigSO>(Bundles + "/Config/Audio/AudioConfig.asset"),
                 Gameplay = AssetDatabase.LoadAssetAtPath<GameplayConfigSO>(Bundles + "/Config/Gameplay/GameplayConfig.asset"),
             };
-            var boardPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(GameplayPrefabs + "BoardView.prefab");
+            var games = AssetDatabase.LoadAssetAtPath<MiniGameCatalogSO>(GamesConfig + "MiniGameCatalog.asset");
 
             var cam = new GameObject("Main Camera", typeof(Camera), typeof(AudioListener)).GetComponent<Camera>();
             cam.tag = "MainCamera";
@@ -523,8 +518,6 @@ namespace Game.Editor
             scaler.matchWidthOrHeight = .5f;
             var crt = (RectTransform)canvasGo.transform;
 
-            var board = (GameObject)PrefabUtility.InstantiatePrefab(boardPrefab, crt);
-            board.name = "Board";
             var uiRoot = Node("UIRoot", crt); Stretch(uiRoot);
 
             var sfxGo = new GameObject("Sfx", typeof(SfxService));
@@ -534,10 +527,9 @@ namespace Game.Editor
             Wire(sfx, ("_config", c.Audio), ("_source", sfxSource), ("_music", musicSource));
 
             var gameplay = new GameObject("Gameplay", typeof(GameplayController)).GetComponent<GameplayController>();
-            Wire(gameplay, ("_board", board.GetComponent<BoardView>()));
 
             var entry = new GameObject("GameEntry", typeof(GameEntry)).GetComponent<GameEntry>();
-            Wire(entry, ("_uiAssets", c.UI), ("_audioConfig", c.Audio), ("_gameplayConfig", c.Gameplay),
+            Wire(entry, ("_uiAssets", c.UI), ("_audioConfig", c.Audio), ("_gameplayConfig", c.Gameplay), ("_miniGames", games),
                 ("_uiRoot", uiRoot), ("_sfx", sfx), ("_gameplay", gameplay));
 
             Directory.CreateDirectory(Path.GetDirectoryName(ScenePath));

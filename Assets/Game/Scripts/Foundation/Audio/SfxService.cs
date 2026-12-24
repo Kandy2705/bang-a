@@ -52,27 +52,23 @@ namespace Game.Foundation.Audio
             _music.playOnAwake = false; _music.loop = true;
         }
 
-        void Play(AudioClip c, float vol = 1f) { if (!Muted && _sfxOn && c != null && _config != null) _source.PlayOneShot(c, vol * _config.Volume); }
-        static AudioClip Pick(AudioClip[] a) => a == null || a.Length == 0 ? null : a[UnityEngine.Random.Range(0, a.Length)];
+        /// <summary>Phát một tiếng (trò chơi đưa tiếng riêng của mình vào đây).</summary>
+        public void Play(AudioClip c, float vol = 1f) { if (!Muted && _sfxOn && c != null && _config != null) _source.PlayOneShot(c, vol * _config.Volume); }
+        /// <summary>Phát ngẫu nhiên một trong các tiếng.</summary>
+        public void PlayAny(AudioClip[] a, float vol = 1f) { if (a != null && a.Length > 0) Play(a[UnityEngine.Random.Range(0, a.Length)], vol); }
 
-        public void Bang() => Play(Pick(_config?.Bang));
-        public void Aa() => Play(Pick(_config?.Aa), .9f);
         public void Fail() => Play(_config?.Fail);
         public void Ding() => Play(_config?.Ding);
         public void Win() => Play(_config?.Win);
         public void Tick() => Play(_config?.Tick, .6f);
-        public void BombThrow() => Play(_config?.BombThrow, .8f);
-        public void BombCatch() => Play(_config?.BombCatch, .7f);
-        public void BombBoom() => Play(_config?.BombBoom);
 
-        /* ---------- tiếng lặp (ngòi bom cháy) ---------- */
+        /* ---------- tiếng lặp ---------- */
         AudioSource _loop;
         float _loopVolume;
 
-        /// <summary>Tiếng ngòi cháy, gọi lại để đổi độ to và độ gấp.</summary>
-        public void BombFuse(float volume, float pitch)
+        /// <summary>Phát lặp một tiếng (vd. ngòi bom cháy), gọi lại để đổi độ to và độ gấp.</summary>
+        public void Loop(AudioClip clip, float volume, float pitch)
         {
-            var clip = _config?.BombFuse;
             if (clip == null) return;
             if (_loop == null) { _loop = gameObject.AddComponent<AudioSource>(); _loop.playOnAwake = false; _loop.loop = true; }
             _loopVolume = volume; _loop.pitch = pitch;
@@ -81,7 +77,7 @@ namespace Game.Foundation.Audio
             _loop.Play();
         }
 
-        public void StopLoop() { if (_loop != null) _loop.Stop(); }
+        public void StopLoop() { if (_loop != null) { _loop.Stop(); _loop.clip = null; } }   // bỏ clip để tiếng không bị giữ trong RAM
 
         /// <summary>Tiếng bấm nút (bỏ qua nếu vừa phát cách đây chưa tới 50ms, tránh chồng tiếng).</summary>
         public void Click()
