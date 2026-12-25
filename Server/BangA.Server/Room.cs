@@ -18,6 +18,7 @@ namespace BangA.Server
             public bool Bot;
             public string Voice = "";  // mã trong kênh nói
             public bool Mic;
+            public long ReactAt;       // lần thả cảm xúc gần nhất
             public bool Connected => Conn != null;
         }
 
@@ -144,6 +145,13 @@ namespace BangA.Server
                     return;
                 case NetType.TugHit:
                     if (!_paused && at >= 0) _tug?.Hit(at, m.turn, m.ms, _clock.ElapsedMilliseconds);
+                    return;
+                case NetType.React:
+                    // chỉ người đang ngồi xem; đồng hồ phòng đứng lúc tạm dừng nên đo bằng đồng hồ máy
+                    if (at >= 0 || _state != RoomState.Playing || m.stage < 0 || m.stage >= NetConst.Reactions) return;
+                    if (Environment.TickCount64 - seat.ReactAt < NetConst.ReactGapMs) return;
+                    seat.ReactAt = Environment.TickCount64;
+                    Broadcast(new NetMsg(NetType.React) { seat = me, stage = m.stage });
                     return;
                 case NetType.Again:
                     if (seat != _host || _state != RoomState.Over) return;

@@ -118,7 +118,7 @@ namespace Game.Features.TugOfWar
             int k = Mathf.Max(1, _views.Count / 2);
             // tính theo cỡ nhân vật: người đầu cách cờ bao xa, người sau cách người trước bao xa, dây đi được bao xa
             float first = wide ? .68f : .6f, step = wide ? .6f : .46f, travel = wide ? .42f : .36f;
-            _s = Mathf.Min(full.x / 2 / (first + travel + .57f + step * (k - 1)), wide ? full.y * .33f : full.x * .34f);
+            _s = Mathf.Min(full.x / 2 / (first + travel + .74f + step * (k - 1)), wide ? full.y * .33f : full.x * .34f);
             _travel = travel * _s;
             _ropeY = -full.y / 2 + full.y * .385f;
 
@@ -132,7 +132,8 @@ namespace Game.Features.TugOfWar
 
             float thick = .115f * _s / _rope.sizeDelta.y;
             _rope.localScale = Vector3.one * thick;
-            _rope.sizeDelta = new Vector2(2 * (first + step * (k - 1) + .5f) * _s / thick, _rope.sizeDelta.y);
+            // hai đầu dây thắt nút là con của dây, neo ở hai mép nên tự ló ra sau người cuối
+            _rope.sizeDelta = new Vector2(2 * (first + step * (k - 1) + .54f) * _s / thick, _rope.sizeDelta.y);
             _flag.localScale = Vector3.one * (_s * .4f / _flag.sizeDelta.x);
             _flag.anchoredPosition = new Vector2(0, .04f * _s);
 
@@ -142,7 +143,7 @@ namespace Game.Features.TugOfWar
             {
                 _lines[i].anchoredPosition = new Vector2((i == 0 ? -1 : 1) * _travel, bottom + bgH * .283f);
                 _lines[i].sizeDelta = new Vector2(Mathf.Min(bgH * .014f, .07f * _s), bgH * .124f);
-                float mid = (first + step * (k - 1) / 2f + .12f) * _s, back = (first + step * (k - 1) + .55f) * _s, side = i == 0 ? -1 : 1;
+                float mid = (first + step * (k - 1) / 2f + .12f) * _s, back = (first + step * (k - 1) + .74f) * _s, side = i == 0 ? -1 : 1;
                 _cheers[i].rectTransform.anchoredPosition = new Vector2(side * mid, _ropeY + (wide ? .98f : 1.15f) * _s);
                 _cheers[i].rectTransform.sizeDelta = new Vector2(1.35f, 1.35f * 480 / 1024) * _s;
                 _dusts[i].rectTransform.anchoredPosition = new Vector2(side * back, -.22f * _s);

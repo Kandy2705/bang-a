@@ -26,7 +26,11 @@ namespace Game.Features.TugOfWar
         [SerializeField] GameObject _outMark;
         [Tooltip("Mũi tên trên đầu bạn")] [SerializeField] RectTransform _arrow;
         [Tooltip("Vòng dưới chân: đội trái, đội phải")] [SerializeField] Sprite[] _rings;
-        [Tooltip("Màu bảng tên của bạn: đội trái, đội phải")] [SerializeField] Color[] _meTagColors = { new Color(.13f, .6f, .98f), new Color(.93f, .27f, .24f) };
+        [Tooltip("Điểm của người khác, trong bảng tên")] [SerializeField] TMP_Text _score;
+        [Tooltip("Điểm của bạn, to, trên mũi tên")] [SerializeField] TMP_Text _myScore;
+        [SerializeField] Color _meTagColor = new Color(.13f, .6f, .98f);
+        [Tooltip("Bảng tên của người đang ít điểm nhất đội")] [SerializeField] Color _lowTagColor = new Color(.88f, .2f, .18f);
+        [SerializeField] Color _scoreColor = new Color(1, .88f, .3f), _lowScoreColor = new Color(1, .42f, .36f);
         [SerializeField] float _lean = 7, _pullLean = 13;
         [SerializeField] Color _outColor = new Color(.6f, .58f, .67f, 1);
 
@@ -40,13 +44,15 @@ namespace Game.Features.TugOfWar
         CharacterData _look;
         TugPosesSO _pose;
         Vector2 _arrowAt, _tagAt;
+        Color _tagColor;
+        bool _me;
         float _dir = 1, _pull, _slip, _cheerUntil;
         Coroutine _anim;
 
         /// <param name="row">Bảng tên ở hàng nào: người ngồi sát nhau thì so le cho khỏi đè.</param>
         public void Setup(int index, string playerName, CharacterData look, TugPosesSO pose, int team, bool me, int row, RectTransform handLayer)
         {
-            Index = index; Team = team; _look = look; _pose = pose;
+            Index = index; Team = team; _me = me; _look = look; _pose = pose;
             _dir = team == 0 ? 1 : -1;
             var pivot = pose != null ? pose.Pivot : new Vector2(.6f, .32f);
             foreach (var i in new[] { _body, _hand }) { i.rectTransform.pivot = pivot; i.rectTransform.anchoredPosition = Vector2.zero; }
@@ -61,11 +67,16 @@ namespace Game.Features.TugOfWar
             float x = -_dir * (pivot.x - .5f) * DesignSize, foot = -(pivot.y - .07f) * DesignSize;
             _ring.rectTransform.anchoredPosition = new Vector2(x, foot);
             _ring.sprite = _rings[team];
-            _tagAt = new Vector2(x, foot - 56 - row * 52);
+            _tagAt = new Vector2(x, -134 - row * 54);   // cùng một độ cao cho mọi con, để hai hàng không đè lên nhau
             _dizzy.anchoredPosition = new Vector2(x, foot + 250);
             _arrow.anchoredPosition = _arrowAt = new Vector2(x, foot + 312);
             _arrow.gameObject.SetActive(me);
-            if (me) _tagBg.color = _meTagColors[team];
+            if (me) _tagBg.color = _meTagColor;
+            _tagColor = _tagBg.color;
+            _score.gameObject.SetActive(!me); _myScore.gameObject.SetActive(me);
+            _myScore.rectTransform.anchoredPosition = _arrowAt + new Vector2(0, 68);
+            if (me) _name.rectTransform.offsetMax = new Vector2(-_name.rectTransform.offsetMin.x, _name.rectTransform.offsetMax.y);   // bảng tên của bạn không có điểm nên tên nằm giữa
+            SetScore(0); SetLow(false);
             _name.text = playerName;
             _dizzy.gameObject.SetActive(false); _outMark.SetActive(false);
             Pose();
@@ -80,6 +91,22 @@ namespace Game.Features.TugOfWar
             Tweener.Stop(_anim);
             float pull = grade == TugGrade.Perfect ? 1 : grade == TugGrade.Good ? .65f : 0, slip = grade == TugGrade.Miss ? 1 : 0;
             _anim = Tweener.Run(330, k => { float a = Tweener.Keys(k, new[] { 0, .25f, 1 }, new[] { 0f, 1, 0 }); _pull = pull * a; _slip = slip * a; }, null, this);
+        }
+
+        TMP_Text ScoreText => _me ? _myScore : _score;
+
+        public void SetScore(int points)
+        {
+            var t = ScoreText;
+            t.text = points.ToString();
+            if (points > 0) Tweener.Run(200, k => t.rectTransform.localScale = Vector3.one * (1 + .25f * Mathf.Sin(k * Mathf.PI)), null, t);
+        }
+
+        /// <summary>Đang ít điểm nhất đội: thua là bị loại.</summary>
+        public void SetLow(bool on)
+        {
+            _tagBg.color = on ? _lowTagColor : _tagColor;
+            ScoreText.color = on && _me ? _lowScoreColor : _scoreColor;   // trong bảng tên đỏ thì số vẫn vàng cho dễ đọc
         }
 
         public void Cheer(float seconds) => _cheerUntil = Time.time + seconds;

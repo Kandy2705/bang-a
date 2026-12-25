@@ -260,6 +260,7 @@ namespace Game.Features.Gameplay
                 case NetType.Begin: OnBegin(m); break;
                 case NetType.RoundEnd: OnRoundEnd(m); break;
                 case NetType.PartyEnd: OnPartyEnd(m); break;
+                case NetType.React: OnReact(m); break;
                 case NetType.Pong: _pongVersion = m.version; break;
                 default:
                     if (!_online) break;

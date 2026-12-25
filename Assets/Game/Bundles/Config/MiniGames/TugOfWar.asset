@@ -22,8 +22,9 @@ MonoBehaviour:
     Nh\u1ECBp <color=#FFE14D>nhanh d\u1EA7n</color>.\nM\u1ED7i nh\u1ECBp ch\u1EC9
     b\u1EA5m <color=#FF6B6B>m\u1ED9t l\u1EA7n</color>, b\u1EA5m lo\u1EA1n l\xE0 tr\u01B0\u1EE3t.\n\nC\u1EDD
     qua v\u1EA1ch ho\u1EB7c h\u1EBFt nh\u1ECBp th\xEC \u0111\u1ED9i b\u1ECB k\xE9o
-    thua.\nCh\u1EC9 ng\u01B0\u1EDDi <color=#FF6B6B>b\u1EA5m k\xE9m nh\u1EA5t \u0111\u1ED9i
-    thua b\u1ECB lo\u1EA1i</color>.\n\n<color=#FFE14D>T\u1EA1m d\u1EEBng:</color>
+    thua.\nCh\u1EC9 ng\u01B0\u1EDDi <color=#FF6B6B>\xEDt \u0111i\u1EC3m nh\u1EA5t
+    \u0111\u1ED9i thua b\u1ECB lo\u1EA1i</color>, \u0111ang th\u1EA5p nh\u1EA5t th\xEC
+    b\u1EA3ng t\xEAn \u0111\u1ECF.\n\n<color=#FFE14D>T\u1EA1m d\u1EEBng:</color>
     P / Esc (c\u1EA3 ph\xF2ng c\xF9ng d\u1EEBng)."
   _screen: MiniGames/TugOfWarUI
   _icon: MiniGames/Icons/ico_game_tug

@@ -36,7 +36,7 @@ Assets/Game
 │  ├─ MiniGames/<Trò>/Resources/MiniGames/ prefab màn chơi, chỉ nạp khi chơi
 │  ├─ Gameplay/Prefabs/ PlayerView, BoardView, TimerView, Fx/*
 │  ├─ UI/Common/{Arts/Common, Prefabs/Elements/Button}
-│  ├─ UI/<Tên>UI/{Arts, Prefabs, Resources/UI}: OnlineUI (màn chính, phòng chờ, hộp thông báo), SetupUI (luật chơi), RoundUI (giới thiệu, kết quả màn, bị loại),
+│  ├─ UI/<Tên>UI/{Arts, Prefabs, Resources/UI}: OnlineUI (màn chính, phòng chờ, hộp thông báo), SetupUI (luật chơi), RoundUI (giới thiệu, kết quả màn, bị loại), ReactionUI (người xem thả cảm xúc),
 │  │     PlayUI, PauseUI, ResultUI (người thắng). Resources/UI là các màn chỉ nạp lúc mở
 │  ├─ Config/MiniGames/ MiniGameCatalog + mỗi trò một file
 │  ├─ Config/{UI/UIAssets, Gameplay/GameplayConfig, Audio/AudioConfig}.asset

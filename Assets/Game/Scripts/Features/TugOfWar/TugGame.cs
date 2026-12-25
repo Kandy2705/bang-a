@@ -31,6 +31,7 @@ namespace Game.Features.TugOfWar
         bool _running, _over;
         int _drummed = -1;   // nhịp cuối đã gõ trống
         int _pressed = -1;   // nhịp cuối bạn đã bấm
+        int[] _points = new int[0];   // điểm từng người, 10 là một nhịp thật chuẩn
         int _hits;           // số lần bạn bấm trúng
 
         public TugUI UI => _ui;
@@ -47,6 +48,7 @@ namespace Game.Features.TugOfWar
             int n = Ctx.Players.Count;
             _team = Ctx.Begin.scores != null && Ctx.Begin.scores.Length == n ? Ctx.Begin.scores : Enumerable.Range(0, n).Select(i => i % 2).ToArray();
             _grades = Enumerable.Range(0, _cfg.MaxBeats).Select(_ => new TugGrade[n]).ToArray();
+            _points = new int[n];
             _ui = GetComponent<TugUI>();
             _ui.PauseRequested += AskPause;
             _ui.PullPressed += Press;
@@ -94,8 +96,29 @@ namespace Game.Features.TugOfWar
             if (seat < 0 || seat >= _team.Length || beat < 0 || beat >= _cfg.MaxBeats || _grades[beat][seat] != TugGrade.None) return;
             _grades[beat][seat] = g;
             _ui.Players[seat].Pull(g);
+            if (g != TugGrade.Miss)
+            {
+                _points[seat] += (int)Math.Round((g == TugGrade.Perfect ? _cfg.PerfectPull : _cfg.GoodPull) * 10);
+                _ui.Players[seat].SetScore(_points[seat]);
+            }
             var mates = Enumerable.Range(0, _team.Length).Where(i => _team[i] == _team[seat]).Select(i => _grades[beat][i]).ToList();
             if (mates.All(x => x == TugGrade.Good || x == TugGrade.Perfect) && mates.Contains(TugGrade.Perfect)) _ui.Cheer(_team[seat]);
+        }
+
+        /// <summary>
+        /// Đánh dấu người đang ít điểm nhất mỗi đội. Bằng điểm thì trọng tài còn xét độ lệch nhịp mà máy này không biết,
+        /// nên đánh dấu hết những người bằng nhau; cả đội bằng nhau, hoặc đội một người, thì không đánh dấu ai.
+        /// </summary>
+        void MarkLowest()
+        {
+            for (int team = 0; team < 2; team++)
+            {
+                var seats = Enumerable.Range(0, _team.Length).Where(i => _team[i] == team).ToList();
+                if (seats.Count == 0) continue;
+                int low = seats.Min(i => _points[i]);
+                bool all = seats.All(i => _points[i] == low);
+                foreach (int i in seats) _ui.Players[i].SetLow(!all && _points[i] == low);
+            }
         }
 
         public override void OnMessage(NetMsg m)
@@ -108,6 +131,7 @@ namespace Game.Features.TugOfWar
                     // máy này bị khựng, hoặc nạp màn lâu nên bắt đầu trễ: chạy theo lại đồng hồ của trọng tài
                     if (m.ms - _clock > 100 || m.ms - _clock < -400) _clock = m.ms;
                     _ui.SetRope(m.left / 1000.0);
+                    if (m.turn >= 2) MarkLowest();   // vài nhịp đầu chưa nói lên gì
                     break;
                 case NetType.TugEnd: OnEnd(m.shooter, m.seat); break;
             }

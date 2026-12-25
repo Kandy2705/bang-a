@@ -104,7 +104,7 @@ namespace Game.Editor
             "Càng đúng nhịp kéo càng mạnh. Nhịp <color=#FFE14D>nhanh dần</color>.\n" +
             "Mỗi nhịp chỉ bấm <color=#FF6B6B>một lần</color>, bấm loạn là trượt.\n\n" +
             "Cờ qua vạch hoặc hết nhịp thì đội bị kéo thua.\n" +
-            "Chỉ người <color=#FF6B6B>bấm kém nhất đội thua bị loại</color>.\n\n" + PauseHelp;
+            "Chỉ người <color=#FF6B6B>ít điểm nhất đội thua bị loại</color>, đang thấp nhất thì bảng tên đỏ.\n\n" + PauseHelp;
 
         const string BombHelp =
             "<color=#FFE14D>Cầm bom:</color> chạm người ngồi cạnh để ném.\n" +

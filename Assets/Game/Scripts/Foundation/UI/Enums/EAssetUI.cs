@@ -15,5 +15,6 @@ namespace Game.Foundation.UI
         ConnectionLostUI = 11,
         LeaveRoomUI = 12,
         NoticeUI = 13,
+        ReactionUI = 14,
     }
 }

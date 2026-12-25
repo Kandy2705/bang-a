@@ -46,3 +46,6 @@ MonoBehaviour:
   - Id: 13
     Prefab: {fileID: 0}
     Path: UI/NoticeUI
+  - Id: 14
+    Prefab: {fileID: 0}
+    Path: UI/ReactionUI

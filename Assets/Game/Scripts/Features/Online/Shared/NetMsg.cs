@@ -20,6 +20,7 @@ namespace Game.Features.Online.Shared
         public const string Pause = "pause";     // on (true dừng / false chơi tiếp). Server gửi lại cho cả phòng kèm seat (ai bấm)
         public const string Voice = "voice";     // voice (mã của mình trong kênh nói), on (mic đang mở)
         public const string Ping = "ping";
+        public const string React = "react";     // người đang xem thả cảm xúc: stage (hình thứ mấy). Server gửi lại cho cả phòng kèm seat (số ghế trong phòng)
         public const string Throw = "throw";     // Bom chuyền tay: target. Server gửi lại cho cả phòng: shooter (người ném), target, ms (bay bao lâu), left, on (bom dội khiên chứ không phải ném)
         public const string Shield = "shield";   // Bom chuyền tay, mở khiên: on (trên máy mình bom đang bay tới mình). Server gửi lại cho cả phòng: seat, ms (mở bao lâu)
 
@@ -112,13 +113,13 @@ namespace Game.Features.Online.Shared
     {
         public const int DefaultPort = 5080;
         /// <summary>Tăng khi gói tin hoặc luật bắn đổi; máy khách thấy server cũ hơn thì bật lại server trên máy.</summary>
-        public const int Protocol = 17;
+        public const int Protocol = 18;
         /// <summary>Màn giới thiệu trò: đủ đọc luật và đếm 3, 2, 1.</summary>
         public const int RoundIntroMs = 4600;
         /// <summary>Xem kết quả màn rồi tự sang màn sau; màn cuối thì ngắn hơn, sang luôn màn người thắng.</summary>
         public const int RoundEndMs = 7000, LastRoundEndMs = 4500;
         /// <summary>Hết màn rồi còn để nguyên bàn chơi chừng này cho mọi người thấy ai bị loại.</summary>
-        public const int BangAOverMs = 1600, BoomOverMs = 3000, TugOverMs = 3400;
+        public const int BangAOverMs = 1600, BoomOverMs = 3000, TugOverMs = 3400, Reactions = 4, ReactGapMs = 400;
         /// <summary>Thời gian màn chọn người bắn đầu (súng nhảy qua các ghế), giống bản bot.</summary>
         public static int IntroMs(int players, int firstShooter) => (players + firstShooter + 1) * 110 + 1400;
         /// <summary>Thời gian hiện +1 / −1 và chuyền súng trước khi sang lượt mới. Người bắn được mấy điểm thì hiện bấy nhiêu chữ +1, mỗi chữ 0,26 giây.</summary>

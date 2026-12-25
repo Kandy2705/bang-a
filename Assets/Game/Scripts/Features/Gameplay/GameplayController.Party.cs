@@ -67,6 +67,7 @@ namespace Game.Features.Gameplay
                 Send = msg => _net?.Send(msg),
             };
             _loader.Open(_ctx, _ => loaded = true);
+            _ui.Prepare(EAssetUI.ReactionUI);
             while (!loaded || Now < until)
             {
                 if (intro.SetCount(Mathf.CeilToInt(until - Now))) _sfx.Tick();
@@ -80,8 +81,27 @@ namespace Game.Features.Gameplay
             game.Begin(_ctx);
             _begun = true;
             _ui.CloseAll();
+            OpenReactions();
             RefreshVoiceBadges();
             while (_early.Count > 0 && Game == game) OnGameMessage(_early.Dequeue());
+        }
+
+        /* ---------- thả cảm xúc ---------- */
+        void OpenReactions()
+        {
+            var view = _ui.ShowView<ReactionUI>(EAssetUI.ReactionUI);
+            if (view == null) return;
+            view.SetWatching(_ctx.Watching);
+            view.Picked -= SendReact; view.Picked += SendReact;
+        }
+
+        void SendReact(int kind) => _net?.Send(new NetMsg(NetType.React) { stage = kind });
+
+        void OnReact(NetMsg m)
+        {
+            if (!_online || !_begun || !(_ui.Find(EAssetUI.ReactionUI) is ReactionUI view) || !view.IsOpen) return;
+            var p = Seat(m.seat);
+            if (p != null) view.Fly(m.stage, m.seat == _you ? "Bạn" : Esc(p.name));
         }
 
         /* ---------- hết màn ---------- */
