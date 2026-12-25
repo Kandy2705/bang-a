@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 namespace Game.Features.Party
 {
-    /// <summary>Giới thiệu màn sắp chơi (SV07): màn mấy, trò gì, đếm 3 2 1. Trò được nạp phía sau trong lúc này.</summary>
+    /// <summary>Giới thiệu màn sắp chơi: màn mấy, trò gì, đếm 3 2 1. Trò được nạp phía sau trong lúc này.</summary>
     public class RoundIntroUI : BaseUI
     {
         [SerializeField] TMP_Text _round;

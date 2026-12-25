@@ -11,8 +11,8 @@ namespace Game.Features.Gameplay.UI
     /// <summary>
     /// Hai nút tròn bật/tắt "Âm thanh" và "Nhạc nền". Bật: icon thường; tắt: icon gạch chéo.
     /// Hình: Assets/Game/Resources/SoundUI/sound_on, sound_off, music_on, music_off (thay file là đổi hình).
-    /// Hàng nút nằm sẵn trong prefab, kéo chỉnh tay được: bảng Tạm dừng (SV12_Pause)
-    /// và hộp Cài đặt của màn chính (SV03_Settings).
+    /// Hàng nút nằm sẵn trong prefab, kéo chỉnh tay được: bảng Tạm dừng (PauseUI)
+    /// và hộp Cài đặt của màn chính (SettingsPanel).
     /// </summary>
     public class SoundToggles : MonoBehaviour
     {

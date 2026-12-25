@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace Game.Features.Party
 {
-    /// <summary>Kết quả một màn (SV08): ai đi tiếp, ai bị loại và vì sao, màn sau chơi gì.</summary>
+    /// <summary>Kết quả một màn: ai đi tiếp, ai bị loại và vì sao, màn sau chơi gì.</summary>
     public class RoundResultUI : BaseUI
     {
         [SerializeField] TMP_Text _title;

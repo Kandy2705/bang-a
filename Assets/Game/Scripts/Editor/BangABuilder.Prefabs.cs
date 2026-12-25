@@ -15,7 +15,7 @@ namespace Game.Editor
     {
         class Prefabs
         {
-            public GameObject Button, Chip, CharacterItem, ResultColumn, Divider;
+            public GameObject Button, CharacterItem;
             public GameObject PlayUI, PauseUI;
             public GameObject Player, Timer, Board, BangFx, ShoutFx, FloatText, PopStar, FlyGun;
         }
@@ -41,15 +41,12 @@ namespace Game.Editor
             p.FlyGun = Save(MakeFxImage("FlyGun", GameplayArt + "gun_blaster.png", new Vector2(150, 96)), GameplayPrefabs + "Fx/FlyGun.prefab");
             p.Board = Save(MakeBoard(p), GameplayPrefabs + "BoardView.prefab");
 
-            // ô chọn và ô nhân vật (phòng chờ)
-            p.Chip = Save(MakeChip(p), Bundles + "/UI/SetupUI/Prefabs/Chip.prefab");
+            // ô nhân vật (phòng chờ)
             p.CharacterItem = Save(MakeCharacterItem(), Bundles + "/UI/SetupUI/Prefabs/CharacterItem.prefab");
 
             // trong ván
-            p.ResultColumn = Save(MakeResultColumn(), Bundles + "/UI/PlayUI/Prefabs/ResultColumn.prefab");
-            p.Divider = Save(MakeFxImage("Divider", PlayArt + "cont_divider.png", new Vector2(12, 400)), Bundles + "/UI/PlayUI/Prefabs/Divider.prefab");
             p.PlayUI = Keep(Bundles + "/UI/PlayUI/Prefabs/PlayUI.prefab");
-            p.PauseUI = Save(MakePauseUI(p), Bundles + "/UI/PauseUI/Prefabs/PauseUI.prefab");
+            p.PauseUI = Keep(Bundles + "/UI/PauseUI/Prefabs/PauseUI.prefab");
             return p;
         }
 

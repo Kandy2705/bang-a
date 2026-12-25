@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 namespace Game.Features.Party
 {
-    /// <summary>Báo riêng cho người vừa bị loại (SV09): hạng mấy, xem tiếp hay rời phòng.</summary>
+    /// <summary>Báo riêng cho người vừa bị loại: hạng mấy, xem tiếp hay rời phòng.</summary>
     public class EliminatedUI : BaseUI
     {
         [SerializeField] Image _avatar;

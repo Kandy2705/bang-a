@@ -26,7 +26,7 @@ Assets/Game
 │  │  ├─ Data/  GameSettings (PlayerPrefs)
 │  │  ├─ SOs/   GameplayConfigSO (màu, tên bot, mốc điểm)
 │  │  ├─ Views/ BoardView, PlayerView, TimerView, BangFx/ShoutFx/FloatText
-│  │  ├─ UI/<Tên>UI/  SetupUI (+ToggleRow), PlayUI, PauseUI, ResultUI (+RankItemView)
+│  │  ├─ UI/<Tên>UI/  SetupUI (+ToggleRow), PlayUI, PauseUI
 │  │  └─ GameplayController.cs (+ .Online.cs): phòng chơi, không biết luật trò nào
 │  └─ Editor/BangABuilder.cs     dựng prefab, atlas, SO, scene
 ├─ Bundles
@@ -36,7 +36,8 @@ Assets/Game
 │  ├─ MiniGames/<Trò>/Resources/MiniGames/ prefab màn chơi, chỉ nạp khi chơi
 │  ├─ Gameplay/Prefabs/ PlayerView, BoardView, TimerView, Fx/*
 │  ├─ UI/Common/{Arts/Common, Prefabs/Elements/Button}
-│  ├─ UI/<Tên>UI/{Arts/Atlas/<Tên>UI, Prefabs/<Tên>UI.prefab}
+│  ├─ UI/<Tên>UI/{Arts, Prefabs, Resources/UI}: OnlineUI (màn chính, phòng chờ, hộp thông báo), SetupUI (luật chơi), RoundUI (giới thiệu, kết quả màn, bị loại),
+│  │     PlayUI, PauseUI, ResultUI (người thắng). Resources/UI là các màn chỉ nạp lúc mở
 │  ├─ Config/MiniGames/ MiniGameCatalog + mỗi trò một file
 │  ├─ Config/{UI/UIAssets, Gameplay/GameplayConfig, Audio/AudioConfig}.asset
 │  ├─ Audio/SFX/*.wav (8 tiếng Bang, 10 tiếng Á, sai, đúng, thắng, tích tắc)
@@ -61,7 +62,7 @@ Màn chơi được tạo khi vào màn và bị huỷ khi hết màn hoặc r�
 
 ## Sửa giao diện
 - Prefab là file thật: mở và chỉnh trực tiếp trong Unity.
-- Lưu ý: **Bằng Á > Dựng lại toàn bộ** sẽ ghi đè prefab theo code của builder (trừ `PlayUI` và các màn trong `UI/SunVillage`, chỉ sửa tay; `OnlineUI` ghép từ `SV01` tới `SV05`, muốn chỉnh thì mở đúng prefab SV đó). Khi đã chỉnh tay thì đừng chạy lại menu đó (hoặc sửa luôn trong builder).
+- Lưu ý: **Bằng Á > Dựng lại toàn bộ** sẽ ghi đè prefab theo code của builder (trừ các màn trong `UI`, chỉ sửa tay; `OnlineUI` ghép từ các prefab trong `UI/OnlineUI/Prefabs`, muốn chỉnh thì mở đúng prefab ở đó). Khi đã chỉnh tay thì đừng chạy lại menu đó (hoặc sửa luôn trong builder).
 - Thay hình tạm bằng hình thật: ghi đè file PNG cùng tên, prefab tự nhận.
 
 ## Nhân vật

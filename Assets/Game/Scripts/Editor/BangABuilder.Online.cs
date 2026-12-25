@@ -1,25 +1,13 @@
-// Bộ giao diện v2: ô chọn nhân vật, chip.
+// Bộ giao diện v2: ô chọn nhân vật.
 using Game.Features.Gameplay.UI;
 using Game.Foundation.UI.Common;
 using UnityEngine;
 using UnityEngine.UI;
-using Object = UnityEngine.Object;
 
 namespace Game.Editor
 {
     public static partial class BangABuilder
     {
-        static GameObject MakeChip(Prefabs p)
-        {
-            var holder = Node("tmp", null);
-            var chip = Button(p, holder, "Chip", "4", BtnPurple, 160, 80, 34, null, 1.9f);
-            var le = chip.gameObject.AddComponent<LayoutElement>();
-            le.preferredWidth = 160; le.preferredHeight = 80;
-            chip.transform.SetParent(null, false);
-            Object.DestroyImmediate(holder.gameObject);
-            return chip.gameObject;
-        }
-
         static GameObject MakeCharacterItem()
         {
             var root = Node("CharacterItem", null);

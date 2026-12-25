@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace Game.Features.Online.UI
 {
-    /// <summary>Hộp một câu và một hai nút: mất kết nối (SV13), hỏi trước khi rời phòng (SV14), thông báo (SV15).</summary>
+    /// <summary>Hộp một câu và một hai nút: mất kết nối, hỏi trước khi rời phòng, thông báo.</summary>
     public class MessageUI : BaseUI
     {
         [SerializeField] TMP_Text _text;

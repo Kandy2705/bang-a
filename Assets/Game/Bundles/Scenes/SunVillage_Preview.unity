@@ -323,38 +323,38 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Game::Game.Features.SunVillage.ScreenPreview
   Screens:
-  - Title: "01 M\xE0n ch\xEDnh"
+  - Title: "M\xE0n ch\xEDnh"
     Prefab: {fileID: 4619067106213901899, guid: 0222342cd0fb64ba4965e9e4dbaf18e3, type: 3}
     Under: {fileID: 0}
     On: []
     Off: []
-  - Title: "02 V\xE0o ph\xF2ng"
+  - Title: "V\xE0o ph\xF2ng"
     Prefab: {fileID: 8744238147367710747, guid: 3b50e0c3fec1444b2b731ed3dfc2f7e7, type: 3}
     Under: {fileID: 4619067106213901899, guid: 0222342cd0fb64ba4965e9e4dbaf18e3, type: 3}
     On: []
     Off: []
-  - Title: "02 V\xE0o ph\xF2ng: sai m\xE3"
+  - Title: "V\xE0o ph\xF2ng: sai m\xE3"
     Prefab: {fileID: 8744238147367710747, guid: 3b50e0c3fec1444b2b731ed3dfc2f7e7, type: 3}
     Under: {fileID: 4619067106213901899, guid: 0222342cd0fb64ba4965e9e4dbaf18e3, type: 3}
     On:
     - Panel/ErrorText
     Off: []
-  - Title: "03 C\xE0i \u0111\u1EB7t"
+  - Title: "C\xE0i \u0111\u1EB7t"
     Prefab: {fileID: 100520487370055028, guid: e86b3bfc71aac4395af99e6bcfe28537, type: 3}
     Under: {fileID: 4619067106213901899, guid: 0222342cd0fb64ba4965e9e4dbaf18e3, type: 3}
     On: []
     Off: []
-  - Title: "04 C\xE1ch ch\u01A1i"
+  - Title: "C\xE1ch ch\u01A1i"
     Prefab: {fileID: 1040288761314249231, guid: cc0ddc14e87de48ef887b2e632d4eb97, type: 3}
     Under: {fileID: 4619067106213901899, guid: 0222342cd0fb64ba4965e9e4dbaf18e3, type: 3}
     On: []
     Off: []
-  - Title: "05 Ph\xF2ng ch\u1EDD: ch\u1EE7 ph\xF2ng"
+  - Title: "Ph\xF2ng ch\u1EDD: ch\u1EE7 ph\xF2ng"
     Prefab: {fileID: 1443870956410937303, guid: d70236f1923b1407d82ff67009430502, type: 3}
     Under: {fileID: 0}
     On: []
     Off: []
-  - Title: "05 Ph\xF2ng ch\u1EDD: kh\xE1ch"
+  - Title: "Ph\xF2ng ch\u1EDD: kh\xE1ch"
     Prefab: {fileID: 1443870956410937303, guid: d70236f1923b1407d82ff67009430502, type: 3}
     Under: {fileID: 0}
     On:
@@ -362,22 +362,17 @@ MonoBehaviour:
     Off:
     - StartButton
     - SettingsButton
-  - Title: "06 Ch\u1EDD m\u1ECDi ng\u01B0\u1EDDi v\xE0o m\xE0n"
-    Prefab: {fileID: 6233511736774879357, guid: 88e34ce63d8884bb4807c37f4e21db82, type: 3}
-    Under: {fileID: 0}
-    On: []
-    Off: []
-  - Title: "07 Gi\u1EDBi thi\u1EC7u m\xE0n"
+  - Title: "Gi\u1EDBi thi\u1EC7u m\xE0n"
     Prefab: {fileID: 4756121077856833292, guid: 606e748a58a1645d9b0c41ed8c1347e5, type: 3}
     Under: {fileID: 0}
     On: []
     Off: []
-  - Title: "08 K\u1EBFt qu\u1EA3 m\xE0n"
+  - Title: "K\u1EBFt qu\u1EA3 m\xE0n"
     Prefab: {fileID: 490871717529524, guid: fd339d30e60c94b2f9c0f3c03b85ce32, type: 3}
     Under: {fileID: 0}
     On: []
     Off: []
-  - Title: "08 K\u1EBFt qu\u1EA3 m\xE0n: c\xF2n 2 ng\u01B0\u1EDDi"
+  - Title: "K\u1EBFt qu\u1EA3 m\xE0n: c\xF2n 2 ng\u01B0\u1EDDi"
     Prefab: {fileID: 490871717529524, guid: fd339d30e60c94b2f9c0f3c03b85ce32, type: 3}
     Under: {fileID: 0}
     On: []
@@ -387,105 +382,46 @@ MonoBehaviour:
     - Panel/SafeZone/Cells/Player5
     - Panel/SafeZone/Cells/Player6
     - Panel/SafeZone/Cells/Player7
-  - Title: "09 B\u1EA1n b\u1ECB lo\u1EA1i"
+  - Title: "B\u1EA1n b\u1ECB lo\u1EA1i"
     Prefab: {fileID: 9043319660250856559, guid: 54f8e4299088f49ca9649daa49955a15, type: 3}
-    Under: {fileID: 8471244854699557417, guid: b81b2c1ed53964d13a5a364763906e06, type: 3}
-    On: []
-    Off: []
-  - Title: "10 \u0110ang xem"
-    Prefab: {fileID: 8471244854699557417, guid: b81b2c1ed53964d13a5a364763906e06, type: 3}
     Under: {fileID: 0}
     On: []
     Off: []
-  - Title: "11 Ng\u01B0\u1EDDi th\u1EAFng"
+  - Title: "Ng\u01B0\u1EDDi th\u1EAFng"
     Prefab: {fileID: 5557494442158719927, guid: fcfd4eb6bf49244daa40c6064f89ea28, type: 3}
     Under: {fileID: 0}
     On: []
     Off: []
-  - Title: "12 T\u1EA1m d\u1EEBng"
+  - Title: "T\u1EA1m d\u1EEBng"
     Prefab: {fileID: 7656961640298452898, guid: ffbcef4868d16477a93cb2405aed5775, type: 3}
-    Under: {fileID: 8471244854699557417, guid: b81b2c1ed53964d13a5a364763906e06, type: 3}
+    Under: {fileID: 0}
     On: []
     Off: []
-  - Title: "13 M\u1EA5t k\u1EBFt n\u1ED1i"
+  - Title: "M\u1EA5t k\u1EBFt n\u1ED1i"
     Prefab: {fileID: 9067742878960103611, guid: 4892cddef61a844728ff005c24f02413, type: 3}
-    Under: {fileID: 8471244854699557417, guid: b81b2c1ed53964d13a5a364763906e06, type: 3}
+    Under: {fileID: 0}
     On: []
     Off: []
-  - Title: "14 H\u1ECFi tr\u01B0\u1EDBc khi r\u1EDDi ph\xF2ng"
+  - Title: "H\u1ECFi tr\u01B0\u1EDBc khi r\u1EDDi ph\xF2ng"
     Prefab: {fileID: 5635928004007485617, guid: 1e1ba2a44cb784e258487cf958c4bf18, type: 3}
-    Under: {fileID: 8471244854699557417, guid: b81b2c1ed53964d13a5a364763906e06, type: 3}
+    Under: {fileID: 0}
     On: []
     Off: []
-  - Title: "15 Th\xF4ng b\xE1o (ph\xF2ng \u0111\xE3 \u0111\xF3ng)"
+  - Title: "Th\xF4ng b\xE1o (ph\xF2ng \u0111\xE3 \u0111\xF3ng)"
     Prefab: {fileID: 3370820255155385619, guid: 37017caa18ccf45189215b3564ef667a, type: 3}
     Under: {fileID: 4619067106213901899, guid: 0222342cd0fb64ba4965e9e4dbaf18e3, type: 3}
     On: []
     Off: []
-  - Title: "16 Lu\u1EADt ch\u01A1i"
+  - Title: "Lu\u1EADt ch\u01A1i"
     Prefab: {fileID: 2637335620928220782, guid: 1bb836450442d46fea326f86440700fb, type: 3}
     Under: {fileID: 1443870956410937303, guid: d70236f1923b1407d82ff67009430502, type: 3}
     On: []
     Off: []
-  - Title: "16 Lu\u1EADt ch\u01A1i: ch\u1EC9 c\xF3 3 ng\u01B0\u1EDDi"
-    Prefab: {fileID: 2637335620928220782, guid: 1bb836450442d46fea326f86440700fb, type: 3}
-    Under: {fileID: 1443870956410937303, guid: d70236f1923b1407d82ff67009430502, type: 3}
-    On:
-    - Panel/PeopleChips/Chip_3/On
-    - Panel/PeopleChips/Chip_8/Off
-    - Panel/RoundsChips/Chip_2/On
-    - Panel/Summary/TextSmall
-    - Panel/Games/Game_BangA/Need
-    - Panel/Games/Game_BangA/Lock
-    - Panel/RoundsChips/Chip_3/Locked
-    - Panel/RoundsChips/Chip_4/Locked
-    - Panel/RoundsChips/Chip_5/Locked
-    - Panel/RoundsChips/Chip_6/Locked
-    - Panel/RoundsChips/Chip_7/Locked
-    Off:
-    - Panel/PeopleChips/Chip_3/Off
-    - Panel/PeopleChips/Chip_8/On
-    - Panel/RoundsChips/Chip_2/Off
-    - Panel/RoundsChips/Chip_5/On
-    - Panel/Summary/Text
-    - Panel/Games/Game_BangA/Rule
-    - Panel/Games/Game_BangA/Tick
-    - Panel/RoundsChips/Chip_3/Off
-    - Panel/RoundsChips/Chip_4/Off
-    - Panel/RoundsChips/Chip_5/Off
-    - Panel/RoundsChips/Chip_6/Off
-    - Panel/RoundsChips/Chip_7/Off
-  - Title: "17 Nhi\u1EC1u ng\u01B0\u1EDDi tr\u1EE5 l\u1EA1i"
+  - Title: "Nhi\u1EC1u ng\u01B0\u1EDDi tr\u1EE5 l\u1EA1i"
     Prefab: {fileID: 6707498470746040781, guid: 978b8c220cea04e0fada3a69b0548729, type: 3}
     Under: {fileID: 0}
     On: []
     Off: []
-  - Title: "18 B\u1EB1ng \xC1: m\u1ED9t m\xE0n"
-    Prefab: {fileID: 6337827559527867923, guid: 3ad7b0c8f5f1e4f6985758e12dc5c5a2, type: 3}
-    Under: {fileID: 0}
-    On: []
-    Off: []
-  - Title: "18 B\u1EB1ng \xC1: ho\xE0 \u0111i\u1EC3m th\u1EA5p nh\u1EA5t"
-    Prefab: {fileID: 6586185566513864837, guid: 77b906cdbeeff408da55a63a783f54f2, type: 3}
-    Under: {fileID: 0}
-    On: []
-    Off: []
-  - Title: "19 Bom: n\xE9m cho ng\u01B0\u1EDDi k\u1EBF b\xEAn"
-    Prefab: {fileID: 7499642049401901681, guid: c09ea34904afc48c7840474af7d0cffa, type: 3}
-    Under: {fileID: 0}
-    On: []
-    Off: []
-  - Title: "19 Bom: ch\u1EB7n chuy\u1EC1n qua l\u1EA1i"
-    Prefab: {fileID: 7499642049401901681, guid: c09ea34904afc48c7840474af7d0cffa, type: 3}
-    Under: {fileID: 0}
-    On:
-    - HintBlocked
-    - SamplePlayers/Player7/Blocked
-    - SamplePlayers/Player7/BlockedBody
-    Off:
-    - Hint
-    - SamplePlayers/Player7/PickRing
-    - SamplePlayers/Player7/Arrow
   Index: 0
 --- !u!114 &1589360315
 MonoBehaviour:

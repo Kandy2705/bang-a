@@ -414,8 +414,8 @@ namespace Game.Editor
                 Audio = LoadOrCreate<AudioConfigSO>(Bundles + "/Config/Audio/AudioConfig.asset"),
                 Gameplay = LoadOrCreate<GameplayConfigSO>(Bundles + "/Config/Gameplay/GameplayConfig.asset"),
             };
-            c.UI.Set(EAssetUI.PauseUI, Keep(Bundles + "/UI/SunVillage/Prefabs/SV12_Pause.prefab").GetComponent<BaseUI>());
-            // các màn Sun Village: nặng nên chỉ nạp lúc mở
+            c.UI.Set(EAssetUI.PauseUI, Keep(Bundles + "/UI/PauseUI/Prefabs/PauseUI.prefab").GetComponent<BaseUI>());
+            // các màn còn lại: nặng nên chỉ nạp lúc mở
             foreach (var id in new[] { EAssetUI.OnlineUI, EAssetUI.ConnectionLostUI, EAssetUI.LeaveRoomUI, EAssetUI.NoticeUI, EAssetUI.RulesUI, EAssetUI.RoundIntroUI, EAssetUI.RoundResultUI, EAssetUI.EliminatedUI, EAssetUI.WinnerUI, EAssetUI.SurvivorsUI }) c.UI.Set(id, null, "UI/" + id);
             EditorUtility.SetDirty(c.UI);
 

@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 namespace Game.Features.Gameplay.UI
 {
-    /// <summary>Một dòng bảng điểm trong màn Bằng Á (prefab SvScoreRow): ảnh đầu, chấm vàng theo điểm, số điểm. Người thấp nhất nền đỏ.</summary>
+    /// <summary>Một dòng bảng điểm trong màn Bằng Á (prefab ScoreRow): ảnh đầu, chấm vàng theo điểm, số điểm. Người thấp nhất nền đỏ.</summary>
     public class ScoreRowView : MonoBehaviour
     {
         [SerializeField] GameObject _low;

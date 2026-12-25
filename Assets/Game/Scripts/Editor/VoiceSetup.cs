@@ -6,7 +6,7 @@ using UnityEngine;
 namespace Game.Editor
 {
     /// <summary>
-    /// Gắn nút mic vào prefab PlayUI (cạnh nút tạm dừng) và OnlineUI (phòng chờ, cạnh nút quay lại), một lần.
+    /// Gắn nút mic vào prefab PlayUI (cạnh nút tạm dừng), một lần.
     /// Chỉ thêm đúng nút đó, đã có thì bỏ qua. Bản trước khi gắn được chép vào Backups/TruocNutMic.
     /// Cũng ghi lý do dùng mic cho macOS và iOS nếu còn trống (thiếu thì máy không cho mở mic).
     /// </summary>
@@ -14,7 +14,6 @@ namespace Game.Editor
     static class VoiceSetup
     {
         const string PlayPrefab = "Assets/Game/Bundles/UI/PlayUI/Prefabs/PlayUI.prefab";
-        const string OnlinePrefab = "Assets/Game/Bundles/UI/OnlineUI/Prefabs/OnlineUI.prefab";
 
         static VoiceSetup() => EditorApplication.delayCall += Run;
 
@@ -25,7 +24,6 @@ namespace Game.Editor
             if (string.IsNullOrEmpty(PlayerSettings.iOS.microphoneUsageDescription))
                 PlayerSettings.iOS.microphoneUsageDescription = "Bằng Á dùng mic để bạn nói chuyện với mọi người trong phòng.";
             Add(PlayPrefab, "Content/PauseButton", -130);
-            Add(OnlinePrefab, "Content/LobbyPanel/BackButton", 140);
         }
 
         static void Add(string path, string besidePath, float dx)

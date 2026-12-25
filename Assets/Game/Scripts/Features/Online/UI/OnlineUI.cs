@@ -17,8 +17,8 @@ using UnityEngine.UI;
 namespace Game.Features.Online.UI
 {
     /// <summary>
-    /// Màn hình ngoài ván, hai trang: Màn chính (SV01, kèm hộp Vào phòng SV02, Cài đặt SV03, Cách chơi SV04) và Phòng chờ (SV05).
-    /// Prefab OnlineUI chỉ ghép các prefab SV01 tới SV05 lại: muốn chỉnh hình thì mở đúng prefab SV đó.
+    /// Màn hình ngoài ván, hai trang: Màn chính (kèm hộp Vào phòng, Cài đặt, Cách chơi) và Phòng chờ.
+    /// Prefab OnlineUI chỉ ghép các prefab trong UI/OnlineUI/Prefabs lại: muốn chỉnh hình thì mở đúng prefab ở đó.
     /// </summary>
     public class OnlineUI : BaseUI
     {

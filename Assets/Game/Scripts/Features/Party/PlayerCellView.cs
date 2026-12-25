@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 namespace Game.Features.Party
 {
-    /// <summary>Một người ở màn kết quả (prefab SvPlayerCell): ảnh đầu, tên, dấu đi tiếp hoặc bị loại, điểm nếu trò có tính điểm.</summary>
+    /// <summary>Một người ở màn kết quả (prefab PlayerCell): ảnh đầu, tên, dấu đi tiếp hoặc bị loại, điểm nếu trò có tính điểm.</summary>
     public class PlayerCellView : MonoBehaviour
     {
         [SerializeField] Image _avatar;

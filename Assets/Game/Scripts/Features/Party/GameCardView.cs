@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 namespace Game.Features.Party
 {
-    /// <summary>Thẻ một trò ở màn Luật chơi (prefab SvGameCard): hình, tên, số người chơi được. Chạm để chọn hoặc bỏ.</summary>
+    /// <summary>Thẻ một trò ở màn Luật chơi (prefab GameCard): hình, tên, số người chơi được. Chạm để chọn hoặc bỏ.</summary>
     public class GameCardView : MonoBehaviour
     {
         [SerializeField] Image _back;

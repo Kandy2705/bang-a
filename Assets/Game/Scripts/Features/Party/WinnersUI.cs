@@ -10,7 +10,7 @@ using UnityEngine.UI;
 namespace Game.Features.Party
 {
     /// <summary>
-    /// Hết các màn. Hai prefab dùng chung lớp này: SV11 khi còn một người (_single), SV17 khi nhiều người cùng trụ lại (_grid).
+    /// Hết các màn. Hai prefab dùng chung lớp này: WinnerUI khi còn một người (_single), SurvivorsUI khi nhiều người cùng trụ lại (_grid).
     /// </summary>
     public class WinnersUI : BaseUI
     {

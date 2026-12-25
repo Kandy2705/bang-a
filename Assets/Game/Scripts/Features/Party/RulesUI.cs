@@ -11,7 +11,7 @@ using UnityEngine;
 namespace Game.Features.Party
 {
     /// <summary>
-    /// Màn Luật chơi (SV16): chọn trò và số người. Chỉ chủ phòng đổi được, người khác mở ra xem.
+    /// Màn Luật chơi: chọn trò và số người. Chỉ chủ phòng đổi được, người khác mở ra xem.
     /// Trò nào không hợp số người thì khoá. Không chọn số màn: ván nào cũng chơi tới khi còn một người thắng.
     /// </summary>
     public class RulesUI : BaseUI
