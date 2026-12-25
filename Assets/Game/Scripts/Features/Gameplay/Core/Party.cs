@@ -11,9 +11,13 @@ namespace Game.Features.Gameplay.Core
     {
         public readonly int Id, Min, Max;
         public readonly string Name;
-        public PartyGame(int id, string name, int min, int max) { Id = id; Name = name; Min = min; Max = max; }
+        /// <summary>Chỉ chơi được khi số người chẵn (chia hai đội).</summary>
+        public readonly bool EvenOnly;
+        /// <summary>Lớn hơn 0: hễ chơi được thì trò này trúng với tỉ lệ chừng đó, các trò khác chia nhau phần còn lại.</summary>
+        public readonly double Share;
+        public PartyGame(int id, string name, int min, int max, bool evenOnly = false, double share = 0) { Id = id; Name = name; Min = min; Max = max; EvenOnly = evenOnly; Share = share; }
         public int Bit => 1 << Id;
-        public bool Fits(int people) => people >= Min && people <= Max;
+        public bool Fits(int people) => people >= Min && people <= Max && (!EvenOnly || people % 2 == 0);
     }
 
     public static class PartyGames
@@ -68,7 +72,21 @@ namespace Game.Features.Gameplay.Core
         static int Draw(PartyState s, Func<double> rng)
         {
             var fit = s.Round >= s.Rounds || s.AliveCount < 2 ? new List<PartyGame>() : Playable(s.Games, s.AliveCount);
-            return fit.Count == 0 ? -1 : fit[Math.Min(fit.Count - 1, (int)(rng() * fit.Count))].Id;
+            return fit.Count == 0 ? -1 : Pick(fit, rng).Id;
+        }
+
+        /// <summary>Bốc một trò trong những trò chơi được.</summary>
+        public static PartyGame Pick(IList<PartyGame> fit, Func<double> rng)
+        {
+            double r = rng();
+            var hot = fit.FirstOrDefault(g => g.Share > 0);
+            var rest = fit.Where(g => g != hot).ToList();
+            if (hot != null)
+            {
+                if (rest.Count == 0 || r < hot.Share) return hot;
+                r = (r - hot.Share) / (1 - hot.Share);
+            }
+            return rest[Math.Min(rest.Count - 1, (int)(r * rest.Count))];
         }
 
         /// <summary>Sang màn sau. False nếu đã hết màn.</summary>
