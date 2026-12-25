@@ -82,8 +82,9 @@ namespace Game.Editor
             }
             var bangA = Make("BangA", PartyGames.BangA, "Bằng Á", "MiniGames/Icons/ico_game_banga", "MiniGames/BangAScreen", BangAHelp);
             var bomb = Make("BombPass", PartyGames.BombPass, "Bom chuyền tay", "MiniGames/Icons/ico_game_bomb", "MiniGames/BombPassUI", BombHelp);
+            var tug = Make("TugOfWar", PartyGames.TugOfWar, "Kéo co", "MiniGames/Icons/ico_game_tug", "MiniGames/TugOfWarUI", TugHelp);
             var catalog = LoadOrCreate<MiniGameCatalogSO>(GamesConfig + "MiniGameCatalog.asset");
-            foreach (var g in new[] { bangA, bomb }) if (!catalog.Games.Contains(g)) catalog.Games.Add(g);
+            foreach (var g in new[] { bangA, bomb, tug }) if (!catalog.Games.Contains(g)) catalog.Games.Add(g);
             EditorUtility.SetDirty(catalog);
             return catalog;
         }
@@ -97,6 +98,13 @@ namespace Game.Editor
             "Đúng <color=#7CFC8A>+1</color>, sai hoặc chậm <color=#FF6B6B>−1</color>.\n" +
             "Người bắn <color=#7CFC8A>+1</color> cho mỗi người sai.\n" +
             "Có người đủ <color=#FFE14D>5 điểm</color> thì ai <color=#FF6B6B>thấp nhất bị loại</color>.\n\n" + PauseHelp;
+
+        const string TugHelp =
+            "<color=#FFE14D>Hai đội kéo dây:</color> nốt chạy vào giữa trống thì bấm <b>Space</b> (điện thoại bấm nút kéo).\n" +
+            "Càng đúng nhịp kéo càng mạnh. Nhịp <color=#FFE14D>nhanh dần</color>.\n" +
+            "Mỗi nhịp chỉ bấm <color=#FF6B6B>một lần</color>, bấm loạn là trượt.\n\n" +
+            "Cờ qua vạch hoặc hết nhịp thì đội bị kéo thua.\n" +
+            "Chỉ người <color=#FF6B6B>bấm kém nhất đội thua bị loại</color>.\n\n" + PauseHelp;
 
         const string BombHelp =
             "<color=#FFE14D>Cầm bom:</color> chạm người ngồi cạnh để ném.\n" +

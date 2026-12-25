@@ -71,11 +71,21 @@ namespace Game.Features.Party
         {
             int people = People;
             if (people < g.MinPlayers || people > g.MaxPlayers) return;
-            var on = PartyRules.Playable(_s.games, people);
-            bool ticked = on.Any(x => x.Id == g.Id);
+            var on = Ticked(people);
+            bool ticked = on.Contains(g.Id);
             if (ticked && on.Count == 1) return;   // phải còn ít nhất một trò
             int games = ticked ? _s.games & ~(1 << g.Id) : _s.games | 1 << g.Id;
             Change(s => s.games = games);
+        }
+
+        /// <summary>
+        /// Những trò đang được chọn. Ván càng chơi càng vơi người nên trò cần số người chẵn vẫn chọn được khi đang có số lẻ:
+        /// màn nào số người chẵn thì nó mới ra.
+        /// </summary>
+        List<int> Ticked(int people)
+        {
+            var on = _catalog.Games.Where(g => (_s.games & 1 << g.Id) != 0 && people >= g.MinPlayers && people <= g.MaxPlayers).Select(g => g.Id).ToList();
+            return on.Count > 0 ? on : PartyRules.Playable(_s.games, people).Select(g => g.Id).ToList();
         }
 
         void Change(Action<NetSettings> set)
@@ -91,11 +101,11 @@ namespace Game.Features.Party
         void Refresh()
         {
             int people = People;
-            var on = PartyRules.Playable(_s.games, people);
+            var on = Ticked(people);
             for (int i = 0; i < _catalog.Games.Count; i++)
             {
                 var g = _catalog.Games[i];
-                _cards[i].SetState(on.Any(x => x.Id == g.Id), people < g.MinPlayers || people > g.MaxPlayers);
+                _cards[i].SetState(on.Contains(g.Id), people < g.MinPlayers || people > g.MaxPlayers);
             }
             foreach (var c in _people) c.SetState(c.Value == people, _locked || c.Value < _inRoom);
         }

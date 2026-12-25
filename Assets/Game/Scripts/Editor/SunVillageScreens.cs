@@ -13,6 +13,7 @@ namespace Game.Editor
     {
         public const string ScenePath = "Assets/Game/Bundles/Scenes/SunVillage_Preview.unity";
         public const string BombScenePath = "Assets/Game/Bundles/Scenes/BombPass_Demo.unity";
+        public const string TugScenePath = "Assets/Game/Bundles/Scenes/TugOfWar_Demo.unity";
 
         // Cỡ tính theo đơn vị thiết kế, để khung trong Prefab Mode cũng đúng tỉ lệ
         static readonly (string name, uint w, uint h)[] Sizes =
@@ -26,10 +27,15 @@ namespace Game.Editor
         static void Open() { GetWindow<SunVillageScreens>("Sun Village"); OpenScene(); }
 
         [MenuItem("Sun Village/Chơi thử Bom chuyền tay", priority = 20)]
-        static void PlayBomb()
+        static void PlayBomb() => PlayScene(BombScenePath);
+
+        [MenuItem("Sun Village/Chơi thử Kéo co", priority = 21)]
+        static void PlayTug() => PlayScene(TugScenePath);
+
+        static void PlayScene(string path)
         {
             if (Application.isPlaying || !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
-            EditorSceneManager.OpenScene(BombScenePath);
+            EditorSceneManager.OpenScene(path);
             EditorApplication.EnterPlaymode();
         }
 

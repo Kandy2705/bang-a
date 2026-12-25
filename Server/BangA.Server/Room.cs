@@ -1,4 +1,4 @@
-// Một phòng chơi: phòng chờ, rồi chơi nhiều màn (Room.Party.cs). File này lo người vào ra và phần Bằng Á; Bom chuyền tay ở Room.Bomb.cs.
+// Một phòng chơi: phòng chờ, rồi chơi nhiều màn (Room.Party.cs). File này lo người vào ra và phần Bằng Á; Bom chuyền tay ở Room.Bomb.cs, Kéo co ở Room.Tug.cs.
 // Server là trọng tài: nhận "shoot" và "aa" từ người chơi, tự lên lịch cho bot,
 // đóng cửa sổ Á, tính điểm rồi gửi kết quả cho mọi người.
 // Mọi hàm ở đây chạy dưới khoá Hub.Gate (tin nhắn tới hoặc hẹn giờ đều khoá trước khi gọi).
@@ -142,6 +142,9 @@ namespace BangA.Server
                 case NetType.Shield:
                     if (!_paused && at >= 0) _bomb?.Shield(at, m.on, _clock.ElapsedMilliseconds);
                     return;
+                case NetType.TugHit:
+                    if (!_paused && at >= 0) _tug?.Hit(at, m.turn, m.ms, _clock.ElapsedMilliseconds);
+                    return;
                 case NetType.Again:
                     if (seat != _host || _state != RoomState.Over) return;
                     BackToLobby();
@@ -240,6 +243,7 @@ namespace BangA.Server
         {
             if (_paused) return;
             TickBomb();
+            TickTug();
             if (_timers.Count == 0) return;
             long now = _clock.ElapsedMilliseconds;
             for (int guard = 0; guard < 64; guard++)
@@ -262,7 +266,7 @@ namespace BangA.Server
             _timers.Clear();
             _paused = false; _clock.Start();
             _seats.RemoveAll(s => !s.Connected);
-            _game = null; _bomb = null; _party = null; _table.Clear();
+            _game = null; _bomb = null; _tug = null; _party = null; _table.Clear();
             _state = RoomState.Lobby;
             _settings = Sanitize(_settings);
             BroadcastRoom();

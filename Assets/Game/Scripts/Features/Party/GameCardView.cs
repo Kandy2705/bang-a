@@ -1,4 +1,6 @@
 using System;
+using System.Linq;
+using Game.Features.Gameplay.Core;
 using Game.Features.MiniGames;
 using Game.Foundation.UI.Common;
 using TMPro;
@@ -31,7 +33,9 @@ namespace Game.Features.Party
             _icon.sprite = icon; _icon.enabled = icon != null;
             _name.text = game.Title;
             if (_peopleColor.a == 0) _peopleColor = _people.color;
-            _people.text = $"{game.MinPlayers} - {game.MaxPlayers}";
+            _people.text = PartyGames.Find(game.Id)?.EvenOnly == true
+                ? string.Join(", ", Enumerable.Range(game.MinPlayers, game.MaxPlayers - game.MinPlayers + 1).Where(n => n % 2 == 0))
+                : $"{game.MinPlayers} - {game.MaxPlayers}";
         }
 
         /// <param name="locked">Số người đang chọn không hợp với trò này: hiện ổ khoá, số người tô đỏ.</param>

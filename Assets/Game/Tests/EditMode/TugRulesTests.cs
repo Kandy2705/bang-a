@@ -141,8 +141,8 @@ namespace Game.Tests
         [Test]
         public void EvenPeople_DrawTugMoreOften_OddNever()
         {
-            var tug = new PartyGame(9, "Kéo co", 2, 8, evenOnly: true, share: .6);
-            var all = PartyGames.All.Append(tug).ToArray();
+            var tug = PartyGames.Find(PartyGames.TugOfWar);
+            var all = PartyGames.All;
             var rnd = new Random(8);
             for (int people = 2; people <= 8; people++)
             {
@@ -150,7 +150,7 @@ namespace Game.Tests
                 Assert.AreEqual(people % 2 == 0, fit.Contains(tug));
                 var count = all.ToDictionary(g => g.Id, _ => 0);
                 for (int k = 0; k < 6000; k++) count[PartyRules.Pick(fit, rnd.NextDouble).Id]++;
-                if (people % 2 == 0) Assert.That(count[9] / 6000f, Is.InRange(.57f, .63f));
+                if (people % 2 == 0) Assert.That(count[tug.Id] / 6000f, Is.InRange(.57f, .63f));
                 var others = fit.Where(g => g != tug).Select(g => count[g.Id]).ToList();
                 Assert.Less(others.Max() - others.Min(), 400, "các trò còn lại chia đều");
             }

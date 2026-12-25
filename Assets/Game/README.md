@@ -6,7 +6,7 @@ Bố cục theo Solitaire Classic: code ở `Scripts`, hình/âm thanh/prefab/sc
 1. Mở project. Lần đầu, công cụ `Scripts/Editor/BangABuilder.cs` sẽ tự dựng mọi thứ (nhập TMP Essentials, cài hình, font, atlas, prefab, scene).
    Nếu không thấy nó chạy: menu **Bằng Á > Dựng lại toàn bộ (prefab, atlas, scene)**.
 2. Mở `Bundles/Scenes/Gameplay.unity` (hoặc **Bằng Á > Mở scene Gameplay**) rồi bấm Play.
-3. Phím: Enter bắt đầu, Space kêu Á, A/D (hoặc ←/→, </>) chuyền bom sang trái/phải, P/Esc tạm dừng. Điện thoại có nút Á và hai nút chuyền bom trên màn hình (`Features/MiniGames/Controls.cs`; xem trong Unity thì đổi khung Game sang Simulator).
+3. Phím: Enter bắt đầu, Space kêu Á (Bằng Á), mở khiên (Bom), kéo dây đúng nhịp (Kéo co), A/D (hoặc ←/→, </>) chuyền bom sang trái/phải, P/Esc tạm dừng. Điện thoại có nút Á và hai nút chuyền bom trên màn hình (`Features/MiniGames/Controls.cs`; xem trong Unity thì đổi khung Game sang Simulator).
 
 ## Thư mục
 ```
@@ -20,7 +20,7 @@ Assets/Game
 │  │  └─ Tween/ Tweener (thay PrimeTween vì project chưa cài)
 │  ├─ Features/MiniGames        khung chung: MiniGameSO, MiniGameCatalogSO, MiniGame, MiniGameLoader
 │  ├─ Features/Party            chơi theo màn: luật chơi, giới thiệu màn, kết quả màn, bị loại, người thắng
-│  ├─ Features/BangA, BombPass   mỗi trò một thư mục
+│  ├─ Features/BangA, BombPass, TugOfWar   mỗi trò một thư mục
 │  ├─ Features/Gameplay
 │  │  ├─ Core/  Rules, Bots (luật thuần C#, Game.Core.asmdef, không dùng UnityEngine)
 │  │  ├─ Data/  GameSettings (PlayerPrefs)
