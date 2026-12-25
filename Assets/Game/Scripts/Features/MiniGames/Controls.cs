@@ -44,12 +44,26 @@ namespace Game.Features.MiniGames
         {
             get { var k = Keyboard.current; return k != null && (k.dKey.wasPressedThisFrame || k.rightArrowKey.wasPressedThisFrame || k.periodKey.wasPressedThisFrame); }
         }
+        /// <summary>Phím lên: W hoặc ↑.</summary>
+        public static bool UpPressed
+        {
+            get { var k = Keyboard.current; return k != null && (k.wKey.wasPressedThisFrame || k.upArrowKey.wasPressedThisFrame); }
+        }
+        /// <summary>Phím xuống: S hoặc ↓.</summary>
+        public static bool DownPressed
+        {
+            get { var k = Keyboard.current; return k != null && (k.sKey.wasPressedThisFrame || k.downArrowKey.wasPressedThisFrame); }
+        }
         public static bool SpacePressed => Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame;
+        public static bool SpaceHeld => Keyboard.current != null && Keyboard.current.spaceKey.isPressed;
 #else
         static bool Tapped() => Input.touchCount > 0;
         public static bool LeftPressed => Input.GetKeyDown(KeyCode.A) || Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.Comma);
         public static bool RightPressed => Input.GetKeyDown(KeyCode.D) || Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.Period);
+        public static bool UpPressed => Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.UpArrow);
+        public static bool DownPressed => Input.GetKeyDown(KeyCode.S) || Input.GetKeyDown(KeyCode.DownArrow);
         public static bool SpacePressed => Input.GetKeyDown(KeyCode.Space);
+        public static bool SpaceHeld => Input.GetKey(KeyCode.Space);
 #endif
     }
 }

@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c7fb892cc91f4ddebaeb416fd82f0b9, type: 3}
+  m_Name: Peek
+  m_EditorClassIdentifier: Game::Game.Features.MiniGames.MiniGameSO
+  Id: 4
+  Title: "Th\xF2 th\u1EE5t"
+  MinPlayers: 2
+  MaxPlayers: 8
+  Help: "L\xE0m theo <color=#FFE14D>con Ch\u1ED3n \u1EDF gi\u1EEFa</color>:\nn\xF3
+    <color=#7CFC8A>th\xF2</color> th\xEC b\u1EA5m <b>W</b>, n\xF3 <color=#FF6B6B>th\u1EE5t</color>
+    th\xEC b\u1EA5m <b>S</b> (\u0111i\u1EC7n tho\u1EA1i b\u1EA5m hai n\xFAt m\u0169i
+    t\xEAn).\n\n<color=#FFE14D>Nh\xECn ch\u1EE9 \u0111\u1EEBng nghe:</color> n\xF3
+    hay h\xF4 ng\u01B0\u1EE3c, h\xF4 tr\u1EC5, nh\u1EE9 n\u1EEDa ch\u1EEBng r\u1ED3i
+    \u0111\u1ED5i.\nL\xE0m sai ho\u1EB7c kh\xF4ng k\u1ECBp b\u1EA5m th\xEC m\u1EA5t
+    <color=#FF6B6B>1 tim</color>.\n\nAi <color=#FF6B6B>h\u1EBFt 3 tim tr\u01B0\u1EDBc
+    th\xEC b\u1ECB lo\u1EA1i</color>.\n\n<color=#FFE14D>T\u1EA1m d\u1EEBng:</color>
+    P / Esc (c\u1EA3 ph\xF2ng c\xF9ng d\u1EEBng)."
+  _screen: MiniGames/PeekUI
+  _icon: MiniGames/Icons/ico_game_peek

@@ -17,10 +17,10 @@ namespace Game.Tests
             int[] Ids(int games, int people) => PartyRules.Playable(games, people).Select(g => g.Id).ToArray();
             CollectionAssert.AreEqual(new[] { PartyGames.BangA, PartyGames.BombPass }, Ids(A | B, 8));
             CollectionAssert.AreEqual(new[] { PartyGames.BangA }, Ids(A, 4));
-            CollectionAssert.AreEqual(new[] { PartyGames.BombPass }, Ids(A, 3), "Bằng Á cần ít nhất 4 người, còn 3 thì chơi Bom");
+            CollectionAssert.AreEqual(new[] { PartyGames.BombPass, PartyGames.LightRace, PartyGames.Peek }, Ids(A, 3), "Bằng Á cần ít nhất 4 người, còn 3 thì chơi trò khác cho hợp");
             CollectionAssert.AreEqual(new[] { PartyGames.BombPass }, Ids(B, 8));
             for (int people = PartyRules.MinPeople; people <= PartyRules.MaxPeople; people++)
-                for (int games = 0; games < 4; games++) Assert.IsNotEmpty(PartyRules.Playable(games, people));
+                for (int games = 0; games < 1 << PartyGames.All.Length; games++) Assert.IsNotEmpty(PartyRules.Playable(games, people));
         }
 
         [Test]
@@ -49,7 +49,7 @@ namespace Game.Tests
             var rnd = new Random(9); var games = new HashSet<int>();
             for (int k = 0; k < 2000; k++)
             {
-                int people = 2 + k % 7, pick = k % 4;
+                int people = 2 + k % 7, pick = k % (1 << PartyGames.All.Length);
                 var s = PartyRules.Create(people, pick, rnd.NextDouble);
                 while (PartyRules.NextRound(s))
                 {

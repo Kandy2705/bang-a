@@ -26,6 +26,9 @@ namespace Game.Features.Online.Shared
 
         public const string TugHit = "thit";     // Kéo co, vừa bấm: turn (nhịp mấy), ms (lệch nhịp bao nhiêu, âm là sớm). Server gửi lại cho cả phòng: seat, turn, stage (TugGrade)
 
+        public const string Run = "run";          // Đèn xanh đèn đỏ, vừa nhảy hoặc vừa dừng: on, ms (lúc mấy giờ theo đồng hồ của màn). Server gửi lại cho cả phòng: seat, on, left (đang ở đâu, 0 tới 100000), ms (nhảy từ lúc nào)
+        public const string PeekPress = "kpress"; // Thò thụt, vừa bấm: turn (lượt mấy), stage (PeekAct), ms (bấm lúc nào, tính từ lúc lượt hiện ra). Server gửi lại cho cả phòng: seat, turn, stage
+
         // server → client
         public const string Room = "room";       // code, you, host, state, players, settings
         public const string Error = "error";     // msg
@@ -47,6 +50,16 @@ namespace Game.Features.Online.Shared
         public const string TugStart = "tstart"; // ms: đồng hồ của màn đang ở đâu, từ đây máy khách tự gõ nhịp theo TugConfig
         public const string TugBeat = "tbeat";   // turn (nhịp vừa chốt), left (dây ở đâu, -1000 tới 1000), ms (đồng hồ của màn)
         public const string TugEnd = "tend";     // shooter (đội thắng), seat bị loại
+        // Đèn xanh đèn đỏ
+        public const string LightStart = "lstart"; // ms: đồng hồ của màn đang ở đâu
+        public const string Light = "light";     // stage (LightColor), ms (đổi đèn lúc nào theo đồng hồ của màn)
+        public const string LightBack = "lback"; // seat bị đưa về vạch xuất phát
+        public const string LightGoal = "lgoal"; // seat tới đích, rank
+        public const string LightEnd = "lend";   // seat bị loại
+        // Thò thụt
+        public const string PeekCue = "kcue";    // turn (lượt mấy), stage (động tác thật), target (nhứ gì), left (bao lâu sau mới làm thật), shooter (hô gì), ms (hô lúc nào so với động tác thật), windowMs (có bao lâu để bấm)
+        public const string PeekClose = "kclose"; // turn, scores (mạng còn lại của từng người)
+        public const string PeekEnd = "kend";    // seat bị loại
     }
 
     public static class RoomState
@@ -113,13 +126,13 @@ namespace Game.Features.Online.Shared
     {
         public const int DefaultPort = 5080;
         /// <summary>Tăng khi gói tin hoặc luật bắn đổi; máy khách thấy server cũ hơn thì bật lại server trên máy.</summary>
-        public const int Protocol = 18;
+        public const int Protocol = 19;
         /// <summary>Màn giới thiệu trò: đủ đọc luật và đếm 3, 2, 1.</summary>
         public const int RoundIntroMs = 4600;
         /// <summary>Xem kết quả màn rồi tự sang màn sau; màn cuối thì ngắn hơn, sang luôn màn người thắng.</summary>
         public const int RoundEndMs = 7000, LastRoundEndMs = 4500;
         /// <summary>Hết màn rồi còn để nguyên bàn chơi chừng này cho mọi người thấy ai bị loại.</summary>
-        public const int BangAOverMs = 1600, BoomOverMs = 3000, TugOverMs = 3400, Reactions = 4, ReactGapMs = 400;
+        public const int BangAOverMs = 1600, BoomOverMs = 3000, TugOverMs = 3400, LightOverMs = 3000, PeekOverMs = 3000, Reactions = 4, ReactGapMs = 400;
         /// <summary>Thời gian màn chọn người bắn đầu (súng nhảy qua các ghế), giống bản bot.</summary>
         public static int IntroMs(int players, int firstShooter) => (players + firstShooter + 1) * 110 + 1400;
         /// <summary>Thời gian hiện +1 / −1 và chuyền súng trước khi sang lượt mới. Người bắn được mấy điểm thì hiện bấy nhiêu chữ +1, mỗi chữ 0,26 giây.</summary>

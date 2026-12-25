@@ -12,7 +12,7 @@ namespace BangA.Server
         List<int> _table = new();
 
         Seat At(int i) => _seats[_table[i]];
-        bool InRound => _game != null || _bomb != null || _tug != null;
+        bool InRound => _game != null || _bomb != null || _tug != null || _light != null || _peek != null;
         List<PlayerInfo> TablePlayers() => _table.Select((s, i) => new PlayerInfo(i.ToString(), _seats[s].Name)).ToList();
 
         void StartParty()
@@ -53,6 +53,8 @@ namespace BangA.Server
             };
             if (_party.Game == PartyGames.BombPass) SetupBomb(begin);
             else if (_party.Game == PartyGames.TugOfWar) SetupTug(begin);
+            else if (_party.Game == PartyGames.LightRace) SetupLight(begin);
+            else if (_party.Game == PartyGames.Peek) SetupPeek(begin);
             else SetupBangA(begin);
             Broadcast(begin);
         }
@@ -61,7 +63,7 @@ namespace BangA.Server
         void EndRound(int at, int[] scores, int showMs)
         {
             _epoch++;
-            _game = null; _bomb = null; _tug = null;
+            _game = null; _bomb = null; _tug = null; _light = null; _peek = null;
             int seat = _table[at];
             PartyRules.Knock(_party, seat, Rng);
             Hub.Log($"Phòng {Code}: màn {_party.Round}/{_party.Rounds} {PartyGames.Find(_party.Game).Name}, {_seats[seat].Name} bị loại");

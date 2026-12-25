@@ -1,5 +1,5 @@
 // Chơi theo màn: mỗi màn một trò bốc ngẫu nhiên, mỗi màn loại một người, chơi tới khi còn một người thắng. Thuần C#, dùng chung cho Unity và server.
-// Luật riêng của từng trò nằm ở Rules (Bằng Á) và BombRules (Bom chuyền tay), TugRules (Kéo co); ở đây chỉ lo ai còn chơi và màn sau chơi trò gì.
+// Luật riêng của từng trò nằm ở Rules (Bằng Á) và BombRules (Bom chuyền tay), TugRules (Kéo co), LightRules (Đèn xanh đèn đỏ), PeekRules (Thò thụt); ở đây chỉ lo ai còn chơi và màn sau chơi trò gì.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -22,13 +22,15 @@ namespace Game.Features.Gameplay.Core
 
     public static class PartyGames
     {
-        public const int BangA = 0, BombPass = 1, TugOfWar = 2;
+        public const int BangA = 0, BombPass = 1, TugOfWar = 2, LightRace = 3, Peek = 4;
 
         public static readonly PartyGame[] All =
         {
             new PartyGame(BangA, "Bằng Á", new GameConfig().MinPlayers, new GameConfig().MaxPlayers),
             new PartyGame(BombPass, "Bom chuyền tay", new BombConfig().MinPlayers, new BombConfig().MaxPlayers),
             new PartyGame(TugOfWar, "Kéo co", new TugConfig().MinPlayers, new TugConfig().MaxPlayers, evenOnly: true, share: .6),
+            new PartyGame(LightRace, "Đèn xanh đèn đỏ", new LightConfig().MinPlayers, new LightConfig().MaxPlayers),
+            new PartyGame(Peek, "Thò thụt", new PeekConfig().MinPlayers, new PeekConfig().MaxPlayers),
         };
 
         public static PartyGame Find(int id) => Array.Find(All, g => g.Id == id);

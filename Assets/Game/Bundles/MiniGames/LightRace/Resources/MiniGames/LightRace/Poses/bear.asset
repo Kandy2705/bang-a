@@ -1,0 +1,15 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 578d80300917f47c5864d3a62ed2b25c, type: 3}
+  m_Name: bear
+  m_EditorClassIdentifier: Game::Game.Features.LightRace.LightPosesSO
+  Side: {fileID: 21300000, guid: 71383a5b600744a48e5557193b3eb1e9, type: 3}

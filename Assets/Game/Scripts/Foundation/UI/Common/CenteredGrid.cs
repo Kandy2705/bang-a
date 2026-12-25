@@ -12,6 +12,7 @@ namespace Game.Foundation.UI.Common
         [Tooltip("Cỡ một ô")] public Vector2 Cell = new Vector2(160, 190);
         public Vector2 Spacing = new Vector2(16, 16);
         [Tooltip("Kéo ô rộng ra cho đầy hàng (danh sách tên)")] public bool Stretch;
+        [Tooltip("Hàng cuối thiếu ô thì vẫn canh giữa (khi kéo ô cho đầy hàng)")] public bool CenterLast;
 
         int Columns
         {
@@ -50,7 +51,7 @@ namespace Game.Foundation.UI.Common
             {
                 int row = i / cols;
                 if (axis == 1) { SetChildAlongAxis(rectChildren[i], 1, top + row * (Cell.y + Spacing.y), Cell.y); continue; }
-                int inRow = Stretch ? cols : Mathf.Min(cols, n - row * cols);
+                int inRow = Stretch && !CenterLast ? cols : Mathf.Min(cols, n - row * cols);
                 float left = padding.left + (inner - inRow * w - (inRow - 1) * Spacing.x) / 2;
                 SetChildAlongAxis(rectChildren[i], 0, left + i % cols * (w + Spacing.x), w);
             }

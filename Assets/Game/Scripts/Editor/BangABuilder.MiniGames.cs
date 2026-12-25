@@ -83,8 +83,10 @@ namespace Game.Editor
             var bangA = Make("BangA", PartyGames.BangA, "Bằng Á", "MiniGames/Icons/ico_game_banga", "MiniGames/BangAScreen", BangAHelp);
             var bomb = Make("BombPass", PartyGames.BombPass, "Bom chuyền tay", "MiniGames/Icons/ico_game_bomb", "MiniGames/BombPassUI", BombHelp);
             var tug = Make("TugOfWar", PartyGames.TugOfWar, "Kéo co", "MiniGames/Icons/ico_game_tug", "MiniGames/TugOfWarUI", TugHelp);
+            var light = Make("LightRace", PartyGames.LightRace, "Đèn xanh đèn đỏ", "MiniGames/Icons/ico_game_light", "MiniGames/LightRaceUI", LightHelp);
+            var peek = Make("Peek", PartyGames.Peek, "Thò thụt", "MiniGames/Icons/ico_game_peek", "MiniGames/PeekUI", PeekHelp);
             var catalog = LoadOrCreate<MiniGameCatalogSO>(GamesConfig + "MiniGameCatalog.asset");
-            foreach (var g in new[] { bangA, bomb, tug }) if (!catalog.Games.Contains(g)) catalog.Games.Add(g);
+            foreach (var g in new[] { bangA, bomb, tug, light, peek }) if (!catalog.Games.Contains(g)) catalog.Games.Add(g);
             EditorUtility.SetDirty(catalog);
             return catalog;
         }
@@ -105,6 +107,20 @@ namespace Game.Editor
             "Mỗi nhịp chỉ bấm <color=#FF6B6B>một lần</color>, bấm loạn là trượt.\n\n" +
             "Cờ qua vạch hoặc hết nhịp thì đội bị kéo thua.\n" +
             "Chỉ người <color=#FF6B6B>ít điểm nhất đội thua bị loại</color>, đang thấp nhất thì bảng tên đỏ.\n\n" + PauseHelp;
+
+        const string LightHelp =
+            "<color=#7CFC8A>Đèn xanh:</color> giữ <b>Space</b> để nhảy về đích (điện thoại giữ nút nhảy).\n" +
+            "<color=#FFE14D>Đèn vàng:</color> sắp đỏ, thả ra.\n" +
+            "<color=#FF6B6B>Đèn đỏ</color> mà còn nhảy thì <color=#FF6B6B>về lại đầu</color>.\n\n" +
+            "Người <color=#FF6B6B>tới đích sau cùng bị loại</color>, đang cuối thì bảng tên đỏ.\n" +
+            "Quá 75 giây thì loại người xa đích nhất.\n\n" + PauseHelp;
+
+        const string PeekHelp =
+            "Làm theo <color=#FFE14D>con Chồn ở giữa</color>:\n" +
+            "nó <color=#7CFC8A>thò</color> thì bấm <b>W</b>, nó <color=#FF6B6B>thụt</color> thì bấm <b>S</b> (điện thoại bấm hai nút mũi tên).\n\n" +
+            "<color=#FFE14D>Nhìn chứ đừng nghe:</color> nó hay hô ngược, hô trễ, nhứ nửa chừng rồi đổi.\n" +
+            "Làm sai hoặc không kịp bấm thì mất <color=#FF6B6B>1 tim</color>.\n\n" +
+            "Ai <color=#FF6B6B>hết 3 tim trước thì bị loại</color>.\n\n" + PauseHelp;
 
         const string BombHelp =
             "<color=#FFE14D>Cầm bom:</color> chạm người ngồi cạnh để ném.\n" +

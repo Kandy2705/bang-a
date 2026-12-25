@@ -14,6 +14,8 @@ namespace Game.Editor
         public const string ScenePath = "Assets/Game/Bundles/Scenes/SunVillage_Preview.unity";
         public const string BombScenePath = "Assets/Game/Bundles/Scenes/BombPass_Demo.unity";
         public const string TugScenePath = "Assets/Game/Bundles/Scenes/TugOfWar_Demo.unity";
+        public const string LightScenePath = "Assets/Game/Bundles/Scenes/LightRace_Demo.unity";
+        public const string PeekScenePath = "Assets/Game/Bundles/Scenes/Peek_Demo.unity";
 
         // Cỡ tính theo đơn vị thiết kế, để khung trong Prefab Mode cũng đúng tỉ lệ
         static readonly (string name, uint w, uint h)[] Sizes =
@@ -31,6 +33,12 @@ namespace Game.Editor
 
         [MenuItem("Sun Village/Chơi thử Kéo co", priority = 21)]
         static void PlayTug() => PlayScene(TugScenePath);
+
+        [MenuItem("Sun Village/Chơi thử Đèn xanh đèn đỏ", priority = 22)]
+        static void PlayLight() => PlayScene(LightScenePath);
+
+        [MenuItem("Sun Village/Chơi thử Thò thụt", priority = 23)]
+        static void PlayPeek() => PlayScene(PeekScenePath);
 
         static void PlayScene(string path)
         {

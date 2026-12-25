@@ -30,7 +30,7 @@ namespace Game.Features.Gameplay.Core
         public int Index;
         public PeekAct Act;               // động tác thật, phải làm theo cái này
         public PeekAct Feint;             // nhứ trước động tác này rồi mới làm thật, None là không nhứ
-        public int FeintMs;               // nhứ bao lâu
+        public int FeintMs;               // động tác thật ra sau chừng này: thời gian nhứ, hoặc tiếng hô đi trước
         public PeekAct Say;               // miệng hô gì, None là im
         public int SayMs;                 // hô lúc nào so với động tác thật, âm là hô trước
         public int WindowMs;              // có bao lâu để bấm, tính từ động tác thật
@@ -138,6 +138,8 @@ namespace Game.Features.Gameplay.Core
                 cue.Feint = Chance(.8) ? PeekRules.Other(cue.Act) : cue.Act;
                 cue.FeintMs = Between(260, 480);
             }
+            // hô sớm mà không nhứ: lượt mở ra bằng tiếng hô, một lát sau mới thấy động tác
+            if (cue.Feint == PeekAct.None && cue.SayMs < 0) cue.FeintMs = -cue.SayMs;
             return cue;
         }
 

@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c7fb892cc91f4ddebaeb416fd82f0b9, type: 3}
+  m_Name: LightRace
+  m_EditorClassIdentifier: Game::Game.Features.MiniGames.MiniGameSO
+  Id: 3
+  Title: "\u0110\xE8n xanh \u0111\xE8n \u0111\u1ECF"
+  MinPlayers: 2
+  MaxPlayers: 8
+  Help: "<color=#7CFC8A>\u0110\xE8n xanh:</color> gi\u1EEF <b>Space</b> \u0111\u1EC3
+    nh\u1EA3y v\u1EC1 \u0111\xEDch (\u0111i\u1EC7n tho\u1EA1i gi\u1EEF n\xFAt nh\u1EA3y).\n<color=#FFE14D>\u0110\xE8n
+    v\xE0ng:</color> s\u1EAFp \u0111\u1ECF, th\u1EA3 ra.\n<color=#FF6B6B>\u0110\xE8n
+    \u0111\u1ECF</color> m\xE0 c\xF2n nh\u1EA3y th\xEC <color=#FF6B6B>v\u1EC1 l\u1EA1i
+    \u0111\u1EA7u</color>.\n\nNg\u01B0\u1EDDi <color=#FF6B6B>t\u1EDBi \u0111\xEDch
+    sau c\xF9ng b\u1ECB lo\u1EA1i</color>, \u0111ang cu\u1ED1i th\xEC b\u1EA3ng t\xEAn
+    \u0111\u1ECF.\nQu\xE1 75 gi\xE2y th\xEC lo\u1EA1i ng\u01B0\u1EDDi xa \u0111\xEDch
+    nh\u1EA5t.\n\n<color=#FFE14D>T\u1EA1m d\u1EEBng:</color> P / Esc (c\u1EA3 ph\xF2ng
+    c\xF9ng d\u1EEBng)."
+  _screen: MiniGames/LightRaceUI
+  _icon: MiniGames/Icons/ico_game_light
